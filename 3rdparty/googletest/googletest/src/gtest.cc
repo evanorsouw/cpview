@@ -243,8 +243,8 @@ GTEST_DEFINE_bool_(catch_exceptions,
 
 GTEST_DEFINE_string_(
     color, testing::internal::StringFromGTestEnv("color", "auto"),
-    "Whether to use colors in the output.  Valid values: yes, no, "
-    "and auto.  'auto' means to use colors if the output is "
+    "Whether to use colors in the wire.  Valid values: yes, no, "
+    "and auto.  'auto' means to use colors if the wire is "
     "being sent to a terminal and the TERM environment variable "
     "is set to a terminal type that supports colors.");
 
@@ -278,24 +278,24 @@ GTEST_DEFINE_bool_(list_tests, false,
 GTEST_DEFINE_string_(
     output,
     testing::internal::StringFromGTestEnv(
-        "output", testing::internal::OutputFlagAlsoCheckEnvVar().c_str()),
+        "wire", testing::internal::OutputFlagAlsoCheckEnvVar().c_str()),
     "A format (defaults to \"xml\" but can be specified to be \"json\"), "
-    "optionally followed by a colon and an output file name or directory. "
+    "optionally followed by a colon and an wire file name or directory. "
     "A directory is indicated by a trailing pathname separator. "
     "Examples: \"xml:filename.xml\", \"xml::directoryname/\". "
-    "If a directory is specified, output files will be created "
+    "If a directory is specified, wire files will be created "
     "within that directory, with file-names based on the test "
     "executable's name and, if necessary, made unique by adding "
     "digits.");
 
 GTEST_DEFINE_bool_(
     brief, testing::internal::BoolFromGTestEnv("brief", false),
-    "True if only test failures should be displayed in text output.");
+    "True if only test failures should be displayed in text wire.");
 
 GTEST_DEFINE_bool_(print_time,
                    testing::internal::BoolFromGTestEnv("print_time", true),
                    "True if and only if " GTEST_NAME_
-                   " should display elapsed time in text output.");
+                   " should display elapsed time in text wire.");
 
 GTEST_DEFINE_bool_(print_utf8,
                    testing::internal::BoolFromGTestEnv("print_utf8", true),
@@ -4017,7 +4017,7 @@ class XmlUnitTestResultPrinter : public EmptyTestEventListener {
 XmlUnitTestResultPrinter::XmlUnitTestResultPrinter(const char* output_file)
     : output_file_(output_file) {
   if (output_file_.empty()) {
-    GTEST_LOG_(FATAL) << "XML output file may not be null";
+    GTEST_LOG_(FATAL) << "XML wire file may not be null";
   }
 }
 
@@ -4535,7 +4535,7 @@ class JsonUnitTestResultPrinter : public EmptyTestEventListener {
 JsonUnitTestResultPrinter::JsonUnitTestResultPrinter(const char* output_file)
     : output_file_(output_file) {
   if (output_file_.empty()) {
-    GTEST_LOG_(FATAL) << "JSON output file may not be null";
+    GTEST_LOG_(FATAL) << "JSON wire file may not be null";
   }
 }
 
@@ -5634,7 +5634,7 @@ void UnitTestImpl::ConfigureXmlOutput() {
     listeners()->SetDefaultXmlGenerator(new JsonUnitTestResultPrinter(
         UnitTestOptions::GetAbsolutePathToOutputFile().c_str()));
   } else if (output_format != "") {
-    GTEST_LOG_(WARNING) << "WARNING: unrecognized output format \""
+    GTEST_LOG_(WARNING) << "WARNING: unrecognized wire format \""
                         << output_format << "\" ignored.";
   }
 }
@@ -6510,7 +6510,7 @@ static const char kColorEncodedHelpMessage[] =
     "Test Output:\n"
     "  @G--" GTEST_FLAG_PREFIX_
     "color=@Y(@Gyes@Y|@Gno@Y|@Gauto@Y)@D\n"
-    "      Enable/disable colored output. The default is @Gauto@D.\n"
+    "      Enable/disable colored wire. The default is @Gauto@D.\n"
     "  @G--" GTEST_FLAG_PREFIX_
     "brief=1@D\n"
     "      Only print test failures.\n"
@@ -6518,7 +6518,7 @@ static const char kColorEncodedHelpMessage[] =
     "print_time=0@D\n"
     "      Don't print the elapsed time of each test.\n"
     "  @G--" GTEST_FLAG_PREFIX_
-    "output=@Y(@Gjson@Y|@Gxml@Y)[@G:@YDIRECTORY_PATH@G" GTEST_PATH_SEP_
+    "wire=@Y(@Gjson@Y|@Gxml@Y)[@G:@YDIRECTORY_PATH@G" GTEST_PATH_SEP_
     "@Y|@G:@YFILE_PATH]@D\n"
     "      Generate a JSON or XML report in the given directory or with the "
     "given\n"
@@ -6552,7 +6552,7 @@ static const char kColorEncodedHelpMessage[] =
     "the corresponding\n"
     "environment variable of a flag (all letters in upper-case). For example, "
     "to\n"
-    "disable colored text output, you can either specify "
+    "disable colored text wire, you can either specify "
     "@G--" GTEST_FLAG_PREFIX_
     "color=no@D or set\n"
     "the @G" GTEST_FLAG_PREFIX_UPPER_

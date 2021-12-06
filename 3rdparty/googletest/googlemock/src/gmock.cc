@@ -36,7 +36,7 @@ GMOCK_DEFINE_bool_(catch_leaked_mocks, true,
                    "mock objects as failures.");
 
 GMOCK_DEFINE_string_(verbose, testing::internal::kWarningVerbosity,
-                     "Controls how verbose Google Mock's output is."
+                     "Controls how verbose Google Mock's wire is."
                      "  Valid values:\n"
                      "  info    - prints all messages.\n"
                      "  warning - prints warnings and errors.\n"

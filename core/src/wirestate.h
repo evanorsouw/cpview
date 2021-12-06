@@ -1,0 +1,212 @@
+
+#ifndef _IOSTATE_H_
+#define _IOSTATE_H_
+
+#include <cstdint>
+#include <iostream>
+
+namespace sim
+{
+
+	class wirestate
+	{
+	private:
+		uint32_t _state;
+
+		static const uint32_t _stateMask = 0b00111;
+		static const uint32_t _zero = 0b00001;
+		static const uint32_t _one = 0b00010;
+		static const uint32_t _short = 0b00011;
+		static const uint32_t _open = 0b00000;
+		static const uint32_t _undefined = 0b00100;
+		static const uint32_t _active = 0b01000;
+		static const uint32_t _transition = 0b10000;
+
+	private:
+		wirestate(uint32_t state) : _state(state) {}
+
+	public:
+		wirestate(bool state = false) { _state = state ? high() : low(); }
+		wirestate(const wirestate& rhs) : _state(rhs._state) {}
+
+		operator uint32_t () { return _state; }
+		bool operator ==(const wirestate& rhs) const { return _state == rhs._state; }
+		bool operator !=(const wirestate& rhs) const { return _state != rhs._state; }
+
+		/**
+		 * Assign a new value to this instance. 
+		 * If both logic states are either high or low and they differ then the transition flag is set.
+		 * 
+		 * @param rhs the value to assign to this instance.
+		 * @return this
+		 */
+		wirestate& operator=(const wirestate& rhs) {
+			if ((isHigh() && rhs.isLow()) || (isLow() && rhs.isHigh())) {
+				_state |= _transition;
+			}
+			else {
+				_state = rhs._state;
+			}
+			return *this;
+		}
+
+		/**
+		 * Clear the transition indicator on this instance.
+		 * @return this
+		 */
+		wirestate& clearTransition() { _state &= ~_transition; return *this; }
+
+		/**
+		 * Create a new state based on the electrical combination of 2 other wirestate.
+		 * This combined state is determined in the following order:
+		 * - if either is shorted: shorted
+		 * - is either is open: return the other
+		 * - if both are active and their state is not the same: shorted
+		 * - if both are active and their state is the same: the active state
+		 * - if both are passive and their state is not the same: undefined
+		 * - if both are passive and their state is the same: the passive state
+		 * @return this
+		 */
+		wirestate combine(const wirestate& rhs) const
+		{
+			if (isShort() || rhs.isShort())
+				return shorted();
+			if (isOpen())
+				return rhs.transitionCleared();
+			if (rhs.isOpen())
+				return transitionCleared();
+			if (isActive())
+			{
+				if (isLow())
+				{
+					if (rhs.isHigh() && rhs.isActive())
+						return shorted();
+					return low();
+				}
+				if (rhs.isLow() && rhs.isActive())
+					return shorted();
+				return high();
+			}
+			if (rhs.isActive())
+				return rhs.transitionCleared();
+
+			if (isHigh() != rhs.isHigh())
+				return undefined();
+
+			return rhs;
+		}
+		wirestate transitionSet() const { return _state | _transition; }
+		wirestate transitionCleared() const { return _state & (~_transition); }
+
+		/** @return the active or passive Inverted version of a input state, where an undefined input results in an undefined output. */
+		wirestate inverted(bool active = true) const {
+			if (isLow())
+				return high(active);
+			if (isHigh())
+				return low(active);
+			return undefined(active);
+		}
+
+		/** @return the active or passive version of a state */
+		wirestate normal(bool active = true) const {
+			if (isLow())
+				return low(active);
+			if (isHigh())
+				return high(active);
+			return undefined(active);
+		}
+
+		/** @return the active or passive AND of 2 given states, where any undefined input results in an undefined output. */
+		wirestate anded(const wirestate& rhs, bool active = true)
+		{
+			if (isUndefined() || rhs.isUndefined())
+				return undefined(active);
+			if (isLow() || rhs.isLow())
+				return low(active);
+			return high(active);
+		}
+
+		/** @return the active or passive OR of 2 given states, where any undefined input results in an undefined output. */
+		wirestate ored(const wirestate& rhs, bool active = true)
+		{
+			if (isUndefined() || rhs.isUndefined())
+				return undefined(active);
+			if (isHigh() || rhs.isHigh())
+				return high(active);
+			return low(active);
+		}
+
+		/** @return the active or passive XOR of 2 given states, where any undefined input results in an undefined output. */
+		wirestate xored(const wirestate& rhs, bool active = true)
+		{
+			if (isHigh())
+			{
+				if (rhs.isLow())
+					return high(active);
+				if (rhs.isHigh())
+					return low(active);
+			}
+			else if (isLow())
+			{
+				if (rhs.isLow())
+					return low(active);
+				if (rhs.isHigh())
+					return high(active);
+			}
+			return undefined(active);
+		}
+
+		/** @return true is this instance does not have a defined high or low state */
+		bool isUndefined() const { return !isLow() && !isHigh(); }
+
+		/** @return true is this instance has a defined low state */
+		bool isLow() const { return (_state & _stateMask) == _zero; }
+
+		/** @return true is this instance has a defined high state */
+		bool isHigh() const { return (_state & _stateMask) == _one; }
+
+		/** @return true is this instance has a shorted output state (2 opposite actives combined) */
+		bool isShort() const { return (_state & _stateMask) == _short; }
+
+		/** @return true is this instance has an open output state */
+		bool isOpen() const { return (_state & _stateMask) == _open; }
+
+		/** @return true if the last change to this instance was from low to high */
+		bool isRising() const { return (_state & (_transition | _stateMask)) == (_transition | _one); }
+
+		/** @return true if the last change to this instance was from high to low */
+		bool isFalling() const { return (_state & (_transition | _stateMask)) == (_transition | _zero); }
+
+		/** @return true if the output if this instance is active */
+		bool isActive() const { return (_state & _active) == _active; }
+
+		/** @returns an active or passive high state */
+		static wirestate high(bool active = true) { return _one | (active ? _active : 0); }
+
+		/** @returns an active or passive low state */
+		static wirestate low(bool active = true) { return _zero | (active ? _active : 0); }
+
+		/** @returns an active or passive undefined state (e.g. and(shorted,high) */
+		static wirestate undefined(bool active = true) { return _undefined | (active ? _active : 0); }
+
+		/** @returns an active shorted state (e.g. 2 opposite active combined) */
+		static wirestate shorted() { return _short | _active; }
+
+		/** @returns an open state wire without any active or passive connections */
+		static wirestate open() { return _open; }
+	};
+
+}
+
+inline std::ostream& operator <<(std::ostream& s, const sim::wirestate& rhs)
+{
+	if (rhs.isHigh())
+		std::cout << "1";
+	else if (rhs.isLow())
+		std::cout << "0";
+	else
+		std::cout << "?";
+	return s;
+}
+
+#endif

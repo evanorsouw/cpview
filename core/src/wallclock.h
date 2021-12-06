@@ -2,6 +2,7 @@
 #ifndef _WALLCLOCK_H_
 #define _WALLCLOCK_H_
 
+#include <cstdint>
 #include <iostream>
 
 namespace sim {	
