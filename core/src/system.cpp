@@ -12,6 +12,7 @@ namespace sim
 	{
 		_wirestates[createwire().id()].set(wirestate::low(), 0);
 		_wirestates[createwire().id()].set(wirestate::high(), 0);
+		_wirestates[createwire().id()].set(wirestate::high(), 0);
 		_wirestates[createwire().id()].set(wirestate::undefined(), 0);
 	}
 

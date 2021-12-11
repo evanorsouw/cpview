@@ -121,7 +121,7 @@ TEST(land_tests, process)
     verifyFunction(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
 }
 
-TEST(and_tests, process_latency)
+TEST(land_tests, process_latency)
 {
     // arrange
     auto sys = std::make_shared<sim::system>();
@@ -137,13 +137,10 @@ TEST(and_tests, process_latency)
     auto s2 = sys->getwirestate(gate);
     sys->step(1);
     auto s3 = sys->getwirestate(gate);
-    sys->step(1);
-    auto s4 = sys->getwirestate(gate);
 
     // assert
-    EXPECT_EQ(s1, wirestate::low());
-    EXPECT_EQ(s2, wirestate::low());
-    EXPECT_EQ(s3, wirestate::low());
-    EXPECT_EQ(s4, wirestate::high());
+    EXPECT_EQ(s1, wirestate::low().transitionCleared());
+    EXPECT_EQ(s2, wirestate::low().transitionCleared());
+    EXPECT_EQ(s3, wirestate::high().transitionSet());
 }
 
