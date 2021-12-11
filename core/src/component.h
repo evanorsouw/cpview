@@ -31,23 +31,26 @@ namespace sim
 		component(std::shared_ptr<system> sys, simtype type, std::string name, uint32_t latency, uint32_t ninputs, uint32_t noutputs);
 
 	public:
+		void setinput(uint32_t idx, wire input);
 		void addinputs(std::initializer_list<wire> inputs);
 		void addinputs(const vector& inputs);
 
+		/** First output is the default output of the component */
 		operator wire() const { return getoutput(0); }
 
+		void setlatency(uint32_t latency) { _state->latency = latency; }
+		uint32_t getlatency() const { return _state->latency; }
+		const std::string& name() const { return _state->name; }
 		size_t getninputs() const { return _state->inputs.size(); }
-		wire getinput(uint32_t idx) const { return _state->inputs[idx]; }
 		size_t getnoutputs() const { return _state->outputs.size(); }
+
+		wire getinput(uint32_t idx) const { return _state->inputs[idx]; }
 		wire getoutput(uint32_t idx) const;
-		wirestate state(wire wire) const;
+		wirestate getwirestate(wire wire) const;
+		wallclock setwirestate(wire wire, wirestate state);
 
 		virtual wallclock process(const std::vector<wirestate>& cachedoutputs) { return wallclock::max(); }
-
-	protected:
-		wallclock changeWireState(wire wire, wirestate newstate);
 	};
-
 }
 
 #endif

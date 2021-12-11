@@ -180,3 +180,28 @@ TEST(wirestate_tests, xored)
     EXPECT_EQ(wirestate::undefined().xored(wirestate::high()), wirestate::undefined());
     EXPECT_EQ(wirestate::low().xored(wirestate::undefined()), wirestate::undefined());
 }
+
+TEST(wirestate_tests, assignment)
+{
+    auto verify = [](wirestate oldstate, wirestate newstate, wirestate expectedstate) {
+        oldstate = newstate;
+        EXPECT_EQ(oldstate, expectedstate);
+    };
+
+    verify(wirestate::low(), wirestate::high(), wirestate::high().transitionSet());
+    verify(wirestate::low().transitionSet(), wirestate::low(), wirestate::low());
+    verify(wirestate::low(), wirestate::low().transitionSet(), wirestate::low());
+
+    verify(wirestate::high(), wirestate::low(), wirestate::low().transitionSet());
+    verify(wirestate::high().transitionSet(), wirestate::high(), wirestate::high());
+    verify(wirestate::high(), wirestate::high().transitionSet(), wirestate::high());
+
+    verify(wirestate::low(false), wirestate::high(true).transitionSet(), wirestate::high(true).transitionSet());
+    verify(wirestate::low(true), wirestate::high(false).transitionSet(), wirestate::high(false).transitionSet());
+
+    verify(wirestate::high(false), wirestate::low(true).transitionSet(), wirestate::low(true).transitionSet());
+    verify(wirestate::high(true), wirestate::low(false).transitionSet(), wirestate::low(false).transitionSet());
+
+    verify(wirestate::undefined(false), wirestate::low(true).transitionSet(), wirestate::low(true).transitionCleared());
+    verify(wirestate::high(true), wirestate::undefined(false).transitionSet(), wirestate::undefined(false).transitionCleared());
+}

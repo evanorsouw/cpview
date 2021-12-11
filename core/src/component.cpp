@@ -1,4 +1,5 @@
 
+#include <math.h>
 #include <string>
 
 #include "component.h"  
@@ -21,7 +22,7 @@ namespace sim
 		_state->latency = latency;
 		_system->registercomponent(_state);
 
-		while (ninputs-- > 0) 
+		while (ninputs-- > 0)
 		{
 			_state->inputs.push_back(_system->undefined().id());
 		}
@@ -31,6 +32,14 @@ namespace sim
 		}
 	}
 
+	void component::setinput(uint32_t idx, wire input)
+	{
+		if (idx >= getninputs())
+			throw std::invalid_argument("component input index='" + std::to_string(idx) + "' is out of range");
+		_state->inputs[idx] = input.id();
+	}
+
+
 	void component::addinputs(std::initializer_list<wire> inputs)
 	{
 		for (auto wire : inputs)
@@ -38,7 +47,7 @@ namespace sim
 			_state->inputs.push_back(wire.id());
 		}
 	}
-	
+
 	void component::addinputs(const vector& inputs)
 	{
 		for (auto wire : inputs)
@@ -46,7 +55,7 @@ namespace sim
 			_state->inputs.push_back(wire.id());
 		}
 	}
-	
+
 	wire component::getoutput(uint32_t idx) const
 	{
 		if (idx >= _state->outputs.size())
@@ -54,22 +63,13 @@ namespace sim
 		return _system->getwire(_state->outputs[idx]);
 	}
 
-	wirestate component::state(wire wire) const
+	wirestate component::getwirestate(wire wire) const
 	{
-		//return _system->getwirevalue(wire);
-		return wirestate(false);
+		return _system->getwirestate(wire);
 	}
 
-	wallclock component::changeWireState(wire wire, wirestate newstate)
+	wallclock component::setwirestate(wire wire, wirestate state)
 	{
-		auto& oldstate = _system->getwirestate(wire);
-		if (oldstate == newstate)
-			return wallclock::max();
-		auto nextstable = _system->getstabletime(_state->latency);
-		_system->setwirestate(wire, newstate, nextstable);
-		return nextstable;
-
+		return _system->setwirestate(wire, state, getlatency());
 	}
-
 }
-

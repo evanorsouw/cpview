@@ -1,19 +1,28 @@
 
+#include <iostream>
 #include <memory>
 
-#include "and.h"
+#include "land.h"
 #include "system.h"
 
-void main()
+int main()
 {
 	auto sys = std::make_shared<sim::system>();
 
-	auto a1 = sim:: and (sys, 2);
-	auto a2 = sim:: and (sys, 2);
-	auto a3 = sim:: and (sys, a1, a2);
+	auto a1 = sim::land(sys, 2);
+	auto a2 = sim::land(sys, 2);
+	auto a3 = sim::land(sys, a1, a2);
 
-	sys->step(1);
-	sys->step(1);
-	sys->step(1);
-	sys->step(1);
+	a1.setinput(0, sys->high());
+	a1.setinput(1, sys->high());
+
+	auto print = [&]() {
+		std::cout << a1 << a2 << a3 << "\n";
+	};
+
+	for (;;)
+	{
+		sys->step(1);
+		print();
+	}
 }

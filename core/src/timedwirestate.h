@@ -19,7 +19,7 @@ namespace sim
 		public:
 			shareddata() : state(wirestate::low()) {}
 			wirestate state;
-			wallclock tset;
+			wallclock tget;
 		};
 		std::shared_ptr<shareddata> _state;
 
@@ -29,11 +29,11 @@ namespace sim
 		timedwirestate() : _state(std::make_shared<shareddata>()) {}
 
 		wirestate get() const { return _state->state; }
-		wallclock tset() const { return _state->tset; }
+		wallclock tget() const { return _state->tget; }
 		void set(wirestate state, const wallclock& when)
 		{
 			_state->state = state;
-			_state->tset = when;
+			_state->tget = when;
 		}
 	};
 

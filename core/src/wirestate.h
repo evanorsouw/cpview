@@ -42,10 +42,10 @@ namespace sim
 		 */
 		wirestate& operator=(const wirestate& rhs) {
 			if ((isHigh() && rhs.isLow()) || (isLow() && rhs.isHigh())) {
-				_state |= _transition;
+				_state = rhs._state | _transition;
 			}
 			else {
-				_state = rhs._state;
+				_state = rhs._state & (~_transition);
 			}
 			return *this;
 		}
@@ -198,7 +198,7 @@ namespace sim
 
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::wirestate& rhs)
+inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 {
 	if (rhs.isHigh())
 		std::cout << "1";

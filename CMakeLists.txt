@@ -7,7 +7,7 @@ message("configuring ${PROJECT_NAME} - ${CMAKE_BUILD_TYPE} (${CMAKE_ROOT})")
 
 message("setting std=c++17 for all targets")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(gtest_force_shared_crt ON)
 
 enable_testing()

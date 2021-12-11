@@ -10,3 +10,4 @@ add_executable(${BINARY} ${SOURCES})
 add_test(NAME ${BINARY} COMMAND ${BINARY})
 
 target_link_libraries(${BINARY} PUBLIC core gtest_main)
+

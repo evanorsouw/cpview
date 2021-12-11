@@ -5,7 +5,7 @@
 #include <memory>
 #include <vector>
 
-#include "and.h"
+#include "land.h"
 #include "componentstate.h"
 #include "wirestate.h"
 #include "timedwirestate.h"
@@ -35,9 +35,8 @@ namespace sim
 		wire undefined() const { return wire(2); }
 		wire createwire();
 		wire getwire(uint32_t idx) const { return idx; }
-		wirestate getwirestate(wire wire) const { return _cachedwirestates[wire.id()]; }
-		void setwirestate(wire wire, wirestate state, wallclock stabletime);
-		wallclock getstabletime(uint32_t latency);
+		wirestate getwirestate(wire wire) const;
+		wallclock setwirestate(wire wire, wirestate state, uint32_t latency);
 
 		void step(uint32_t ticks) { step(_now + ticks); }
 		void step(const wallclock& targettime);

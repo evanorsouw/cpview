@@ -1,5 +1,6 @@
 
 #include <exception>
+#include <math.h>
 #include <memory>
 
 #include "componentstate.h" 
@@ -9,9 +10,9 @@ namespace sim
 {
 	system::system()
 	{
-		_cachedwirestates[createwire().id()] = wirestate::low();
-		_cachedwirestates[createwire().id()] = wirestate::high();
-		_cachedwirestates[createwire().id()] = wirestate::undefined();
+		_wirestates[createwire().id()].set(wirestate::low(), 0);
+		_wirestates[createwire().id()].set(wirestate::high(), 0);
+		_wirestates[createwire().id()].set(wirestate::undefined(), 0);
 	}
 
 	wire system::createwire() 
@@ -22,21 +23,28 @@ namespace sim
 		return id;
 	}
 
-	void system::setwirestate(wire wire, wirestate state, wallclock stabletime)
+	wirestate system::getwirestate(wire wire) const
 	{
-		auto& output = _wirestates[wire.id()];
-		output.set(state, stabletime);
+		auto& state = _wirestates[wire.id()];
+		if (state.tget() <= _now)
+			return state.get();
+		return _cachedwirestates[wire.id()];
 	}
 
-	wallclock system::getstabletime(uint32_t latency)
+	wallclock system::setwirestate(wire wire, wirestate state, uint32_t latency)
 	{
-		return _now + latency + (uint32_t)(rand() % _fluctuation);
+		auto oldstate = _wirestates[wire.id()];
+		if (oldstate.get() == state)
+			return wallclock::max();
+
+		auto nextstable = _now + latency + (uint32_t)(rand() % _fluctuation);
+		_wirestates[wire.id()].set(state, nextstable);
+		return nextstable;
 	}
 
 	void system::registercomponent(::std::shared_ptr<componentstate> component)
 	{
 		component->id = (uint32_t)_components.size();
-		_components.push_back(component);
 
 		if (component->name.empty() || component->name[0] == '/')
 		{
@@ -52,6 +60,7 @@ namespace sim
 					throw std::invalid_argument("a component with name='" + component->name + "' already exists");
 			}
 		}
+		_components.push_back(component);
 	}
 
 	void system::step(const wallclock& targettime)
@@ -75,7 +84,7 @@ namespace sim
 		{
 			auto& state = _wirestates[i];
 			auto& cachedstate = _cachedwirestates[i];
-			auto wait = state.tset();
+			auto wait = state.tget();
 			if (wait <= now)
 			{
 				cachedstate = state.get();
