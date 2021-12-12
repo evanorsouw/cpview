@@ -19,16 +19,16 @@ public:
 	wallclock& operator=(long long value) { _value = value; return *this; }
 	static wallclock max() { return wallclock(std::numeric_limits<long long>::max()); }
 	long long ticks() const { return _value; }
-	bool operator<(const wallclock& rhs) { return _value < rhs._value; }
-	bool operator<=(const wallclock& rhs) { return _value <= rhs._value; }
-	bool operator>(const wallclock& rhs) { return _value > rhs._value; }
-	bool operator>=(const wallclock& rhs) { return _value >= rhs._value; }
-	bool operator==(const wallclock& rhs) { return _value == rhs._value; }
-	bool operator!=(const wallclock& rhs) { return _value != rhs._value; }
+	bool operator<(const wallclock& rhs) const { return _value < rhs._value; }
+	bool operator<=(const wallclock& rhs) const { return _value <= rhs._value; }
+	bool operator>(const wallclock& rhs) const { return _value > rhs._value; }
+	bool operator>=(const wallclock& rhs) const { return _value >= rhs._value; }
+	bool operator==(const wallclock& rhs) const { return _value == rhs._value; }
+	bool operator!=(const wallclock& rhs) const { return _value != rhs._value; }
 	long long operator-(const wallclock& rhs) { return _value - rhs._value; }
-	wallclock operator+(long long v) { return wallclock(_value+v); }
-	wallclock operator+(int v) { return wallclock(_value + v); }
-	wallclock operator+(uint32_t v) { return wallclock(_value + v); }
+	wallclock operator+(long long v) const { return wallclock(_value+v); }
+	wallclock operator+(int v) const { return wallclock(_value + v); }
+	wallclock operator+(uint32_t v) const { return wallclock(_value + v); }
 	wallclock operator+=(long long v) { _value += v; return *this; }
 	wallclock operator+=(int v) { _value += v; return *this; }
 	wallclock operator+=(uint32_t v) { _value += v; return *this; }

@@ -101,6 +101,7 @@ static void verifyFunction(wirestate s1, wirestate s2, wirestate s3, wirestate e
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
     sim::lxor gate(sys, i1, i2, i3);
+    sys->step(1);
 
     // act
     sys->step(1);
@@ -129,6 +130,7 @@ TEST(lxor_tests, process_latency)
     sim::input i2(sys, wirestate::high());
     sim::lxor gate(sys, i1, i2);
     gate.setlatency(3);
+    sys->step(1);
 
     // act
     sys->step(1);
@@ -139,8 +141,8 @@ TEST(lxor_tests, process_latency)
     auto s3 = sys->getwirestate(gate);
 
     // assert
-    EXPECT_EQ(s1, wirestate::low().transitionCleared());
-    EXPECT_EQ(s2, wirestate::low().transitionCleared());
-    EXPECT_EQ(s3, wirestate::high().transitionSet());
+    EXPECT_EQ(s1, wirestate::undefined());
+    EXPECT_EQ(s2, wirestate::undefined());
+    EXPECT_EQ(s3, wirestate::high());
 }
 

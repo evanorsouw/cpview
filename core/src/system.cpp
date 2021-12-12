@@ -10,37 +10,47 @@ namespace sim
 {
 	system::system()
 	{
-		_wirestates[createwire().id()].set(wirestate::low(), 0);
-		_wirestates[createwire().id()].set(wirestate::high(), 0);
-		_wirestates[createwire().id()].set(wirestate::high(), 0);
-		_wirestates[createwire().id()].set(wirestate::undefined(), 0);
+		auto id = createwire().id();
+		_wirestates[id].set(wirestate::low(), 0);
+		id = createwire().id();
+		_wirestates[id].set(wirestate::high(), 0);
+		_wirestates[id].set(wirestate::high(), 0);
+		id = createwire().id();
+		_wirestates[id].set(wirestate::undefined(), 0);
 	}
 
 	wire system::createwire() 
 	{ 
-		auto id = _allocatedWires++;
-		_wirestates.push_back(timedwirestate());
-		_cachedwirestates.push_back(wirestate::undefined());
+		auto id = _wirestates.size();
+		
+		timedwirestate timedstate;
+		timedstate.set(wirestate::undefined(), 0);
+
+		_wirestates.push_back(timedstate);	
+		_cachedwirestates.push_back(timedstate.get());
 		return id;
 	}
 
 	wirestate system::getwirestate(wire wire) const
 	{
-		auto& state = _wirestates[wire.id()];
-		if (state.tget() <= _now)
-			return state.get();
+		//auto& state = _wirestates[wire.id()];
+		//if (_now >= state.tget())
+		//	return state.get();
 		return _cachedwirestates[wire.id()];
 	}
 
-	wallclock system::setwirestate(wire wire, wirestate state, uint32_t latency)
+	wallclock system::setwirestate(wire wire, wirestate newstate, uint32_t latency)
 	{
-		auto oldstate = _wirestates[wire.id()];
-		if (oldstate.get() == state)
-			return wallclock::max();
+		if (wire.id() <= 2)
+			throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
 
-		auto nextstable = _now + latency + (uint32_t)(rand() % _fluctuation);
-		_wirestates[wire.id()].set(state, nextstable);
-		return nextstable;
+		auto state = _wirestates[wire.id()];
+		if (state.get().transitionCleared() != newstate.transitionCleared())
+		{
+			auto nextstable = _now + latency + (uint32_t)(rand() % _fluctuation);
+			state.set(newstate, nextstable);
+		}
+		return state.tget();
 	}
 
 	void system::registercomponent(::std::shared_ptr<componentstate> component)
@@ -86,7 +96,7 @@ namespace sim
 			auto& state = _wirestates[i];
 			auto& cachedstate = _cachedwirestates[i];
 			auto wait = state.tget();
-			if (wait <= now)
+			if (now >= wait)
 			{
 				cachedstate = state.get();
 			}
@@ -101,7 +111,7 @@ namespace sim
 		{
 			auto& comp = _components[i];
 			auto nextstable = comp->process(_cachedwirestates);
-			if (nextstable < nextnow)
+			if (nextstable > _now && nextstable < nextnow)
 			{
 				nextnow = nextstable;
 			}

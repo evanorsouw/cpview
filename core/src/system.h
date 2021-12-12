@@ -18,7 +18,6 @@ namespace sim
 	{
 	private:
 		std::vector<std::shared_ptr<componentstate>> _components;
-		uint32_t _allocatedWires = 0;
 		std::vector<timedwirestate> _wirestates;
 		std::vector<wirestate> _cachedwirestates;
 		wallclock _now;
