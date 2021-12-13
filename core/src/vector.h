@@ -5,12 +5,11 @@
 #include <memory>
 #include <vector>
 
+#include "system.h"
 #include "wire.h"
 
 namespace sim
 {
-    class system;
-
     class vector
     {
     public:
@@ -22,11 +21,11 @@ namespace sim
 
     public:
         vector(const sim::vector& rhs) = default;
-        vector(std::shared_ptr<sim::system> sys, uint32_t n);
-        vector(std::shared_ptr<sim::system> sys, wire i1, wire i2) : vector(sys, { i1,i2 }) {}
-        vector(std::shared_ptr<sim::system> sys, wire i1, wire i2, wire i3) : vector(sys, { i1,i2,i3 }) {}
-        vector(std::shared_ptr<sim::system> sys, wire i1, wire i2, wire i3, wire i4) : vector(sys, { i1,i2,i3,4 }) {}
-        vector(std::shared_ptr<sim::system> sys, std::initializer_list<wire> inputs);
+        vector(sim::system sys, uint32_t n);
+        vector(sim::system sys, wire i1, wire i2) : vector(sys, { i1,i2 }) {}
+        vector(sim::system sys, wire i1, wire i2, wire i3) : vector(sys, { i1,i2,i3 }) {}
+        vector(sim::system sys, wire i1, wire i2, wire i3, wire i4) : vector(sys, { i1,i2,i3,i4 }) {}
+        vector(sim::system sys, std::initializer_list<wire> inputs);
 
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }

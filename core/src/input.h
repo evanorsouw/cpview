@@ -18,10 +18,10 @@ namespace sim
 	public:
 		input(const input& rhs) = default;
 
-		input(std::shared_ptr<system> sys) : input(sys, std::string()) {}
-		input(std::shared_ptr<system> sys, std::string name) : input(sys, name, wirestate::undefined()) {}
-		input(std::shared_ptr<system> sys, sim::wirestate initialvalue) : input(sys, "", initialvalue) {}
-		input(std::shared_ptr<system> sys, std::string name, sim::wirestate initialvalue);
+		input(system sys) : input(sys, std::string()) {}
+		input(system sys, std::string name) : input(sys, name, wirestate::undefined()) {}
+		input(system sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
+		input(system sys, std::string name, sim::wirestate initialvalue);
 
 		input& operator=(const wirestate& rhs);
 		wire out() const { return *this; }

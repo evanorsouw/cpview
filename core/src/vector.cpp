@@ -2,15 +2,15 @@
 #include "system.h"
 #include "vector.h"
 
-sim::vector::vector(std::shared_ptr<sim::system> sys, uint32_t n)
+sim::vector::vector(sim::system sys, uint32_t n)
 {
 	while (n-- > 0)
 	{
-		_bits.push_back(sys->undefined());
+		_bits.push_back(sys.undefined());
 	}
 }
 
-sim::vector::vector(std::shared_ptr<sim::system> sys, std::initializer_list<wire> inputs)
+sim::vector::vector(sim::system sys, std::initializer_list<wire> inputs)
 	: vector(sys, inputs.size())
 {
 	auto it1 = _bits.begin();

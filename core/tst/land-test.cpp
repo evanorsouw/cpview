@@ -4,13 +4,14 @@
 #include "input.h"
 #include "land.h"
 #include "system.h"
+#include "vector.h"
 
 using namespace sim;
 
 TEST(land_tests, construct_count)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
 
     // act
     sim::land gate1(sys, 2);
@@ -19,8 +20,8 @@ TEST(land_tests, construct_count)
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
     ASSERT_EQ(gate1.getninputs(), 2u);
-    EXPECT_EQ(gate1.getinput(0).id(), sys->undefined().id());
-    EXPECT_EQ(gate1.getinput(1).id(), sys->undefined().id());
+    EXPECT_EQ(gate1.getinput(0).id(), sys.undefined().id());
+    EXPECT_EQ(gate1.getinput(1).id(), sys.undefined().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
     EXPECT_EQ(gate1.out().id(), gate1.getoutput(0).id());
     ASSERT_EQ(gate2.name(), "aap");
@@ -29,10 +30,10 @@ TEST(land_tests, construct_count)
 TEST(land_tests, construct_wires)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
 
-    auto i1 = sys->low();
-    auto i2 = sys->high();
+    auto i1 = sys.low();
+    auto i2 = sys.high();
 
     // act
     sim::land gate1(sys, i1, i2);
@@ -41,8 +42,8 @@ TEST(land_tests, construct_wires)
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
     ASSERT_EQ(gate1.getninputs(), 2u);
-    EXPECT_EQ(gate1.getinput(0).id(), sys->low().id());
-    EXPECT_EQ(gate1.getinput(1).id(), sys->high().id());
+    EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
+    EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
     EXPECT_EQ(gate1.out().id(), gate1.getoutput(0).id());
     ASSERT_EQ(gate2.name(), "aap");
@@ -51,10 +52,10 @@ TEST(land_tests, construct_wires)
 TEST(land_tests, construct_initializer_list)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
 
-    auto i1 = sys->low();
-    auto i2 = sys->high();
+    auto i1 = sys.low();
+    auto i2 = sys.high();
 
     // act
     sim::land gate1(sys, { i1, i2 });
@@ -63,8 +64,8 @@ TEST(land_tests, construct_initializer_list)
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
     ASSERT_EQ(gate1.getninputs(), 2u);
-    EXPECT_EQ(gate1.getinput(0).id(), sys->low().id());
-    EXPECT_EQ(gate1.getinput(1).id(), sys->high().id());
+    EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
+    EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
     EXPECT_EQ(gate1.out().id(), gate1.getoutput(0).id());
     ASSERT_EQ(gate2.name(), "aap");
@@ -73,10 +74,10 @@ TEST(land_tests, construct_initializer_list)
 TEST(land_tests, construct_vector)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
 
-    auto i1 = sys->low();
-    auto i2 = sys->high();
+    auto i1 = sys.low();
+    auto i2 = sys.high();
     auto vec = sim::vector(sys, i1, i2);
 
     // act
@@ -86,8 +87,8 @@ TEST(land_tests, construct_vector)
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
     ASSERT_EQ(gate1.getninputs(), 2u);
-    EXPECT_EQ(gate1.getinput(0).id(), sys->low().id());
-    EXPECT_EQ(gate1.getinput(1).id(), sys->high().id());
+    EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
+    EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
     EXPECT_EQ(gate1.out().id(), gate1.getoutput(0).id());
     ASSERT_EQ(gate2.name(), "aap");
@@ -96,18 +97,18 @@ TEST(land_tests, construct_vector)
 static void verifyFunction(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
     sim::land gate(sys, i1, i2, i3);
-    sys->step(1);
+    sys.step(1);
 
     // act
-    sys->step(1);
+    sys.step(1);
 
     // assert
-    EXPECT_EQ(sys->getwirestate(gate.out()).transitionCleared(), expectedState);
+    EXPECT_EQ(sys.getwirestate(gate.out()).transitionCleared(), expectedState);
 }
 
 TEST(land_tests, process)
@@ -125,20 +126,20 @@ TEST(land_tests, process)
 TEST(land_tests, process_latency)
 {
     // arrange
-    auto sys = std::make_shared<sim::system>();
+    sim::system sys;
     sim::input i1(sys, wirestate::high());
     sim::input i2(sys, wirestate::high());
     sim::land gate(sys, i1, i2);
     gate.setlatency(3);
-    sys->step(1);
+    sys.step(1);
 
     // act
-    sys->step(1);
-    auto s1 = sys->getwirestate(gate);
-    sys->step(1);
-    auto s2 = sys->getwirestate(gate);
-    sys->step(1);
-    auto s3 = sys->getwirestate(gate);
+    sys.step(1);
+    auto s1 = sys.getwirestate(gate);
+    sys.step(1);
+    auto s2 = sys.getwirestate(gate);
+    sys.step(1);
+    auto s3 = sys.getwirestate(gate);
 
     // assert
     EXPECT_EQ(s1, wirestate::undefined());

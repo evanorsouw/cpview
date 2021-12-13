@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "simtype.h"
-#include "vector.h"
 #include "wallclock.h"
 #include "wire.h"
 #include "wirestate.h"

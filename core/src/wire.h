@@ -4,17 +4,30 @@
 
 #include <cstdint>
 
-class wire
+namespace sim
 {
-private:
-	uint32_t _id;
+	class systemstate;
 
-public:
-	wire(uint32_t id) : _id(id) {}
-	wire(const wire& rhs) : _id(rhs._id) {}
-	wire& operator=(const wire& rhs) = default;
+	class wire
+	{
+	private:
+		std::shared_ptr<systemstate> _system;
+		uint32_t _id;
 
-	uint32_t id() const { return _id; }
-};
+	public:
+		wire(std::shared_ptr<systemstate> sys, uint32_t id) : _system(sys), _id(id) {}
+		wire(const wire& rhs) = default;
+		wire& operator=(const wire& rhs) = default;
+
+		wire operator &(const wire& rhs) const;
+		wire operator |(const wire& rhs) const;
+		wire operator ^(const wire& rhs) const;
+		wire operator !() const;
+
+		/** @return the id assocaated with this wire */
+		uint32_t id() const { return _id; }
+	};
+
+}
 
 #endif

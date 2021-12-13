@@ -5,40 +5,34 @@
 #include <memory>
 #include <vector>
 
-#include "land.h"
-#include "componentstate.h"
-#include "wirestate.h"
-#include "timedwirestate.h"
-#include "wallclock.h"
-#include "wire.h" 
+#include "systemstate.h"
 
 namespace sim 
 {
 	class system
 	{
 	private:
-		std::vector<std::shared_ptr<componentstate>> _components;
-		std::vector<timedwirestate> _wirestates;
-		std::vector<wirestate> _cachedwirestates;
-		wallclock _now;
-		uint32_t _fluctuation = 1;
+		std::shared_ptr<systemstate> _state;
 
 	public:
 		system();
+		system(std::shared_ptr<systemstate> state) : _state(state) {}
 		system(const system& rhs) = default;
 
 		void registercomponent(std::shared_ptr<componentstate> component);
 
-		wire low() const { return wire(0); }
-		wire high() const { return wire(1); }
-		wire undefined() const { return wire(2); }
+		wire low() { return wire(_state, 0); }
+		wire high() { return wire(_state, 1); }
+		wire undefined() { return wire(_state, 2); }
 		wire createwire();
-		wire getwire(uint32_t idx) const { return idx; }
+		wire getwire(uint32_t idx) { return wire(_state, idx); }
 		wirestate getwirestate(wire wire) const;
 		wallclock setwirestate(wire wire, wirestate state, uint32_t latency);
 
-		void step(uint32_t ticks) { step(_now + ticks); }
+		void step(uint32_t ticks) { step(_state->now + ticks); }
 		void step(const wallclock& targettime);
+
+		std::shared_ptr<systemstate> state() const { return _state; }
 
 	private:
 		wallclock progress();
