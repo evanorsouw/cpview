@@ -23,6 +23,8 @@ namespace sim
 		input(system sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
 		input(system sys, std::string name, sim::wirestate initialvalue);
 
+		wire operator&(const wire& rhs) const;
+
 		input& operator=(const wirestate& rhs);
 		wire out() const { return *this; }
 
@@ -31,7 +33,6 @@ namespace sim
 			return wallclock::max();
 		}
 	};
-
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::input& rhs)

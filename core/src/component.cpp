@@ -13,7 +13,7 @@ sim::component::component(system sys, simtype type, std::string name, uint32_t l
 	_system = sys.state();
 	_state = std::make_shared<componentstate>();
 
-	_state->process = [this](const std::vector<wirestate>& outputs) { return process(outputs); };
+	_state->process = [=](const std::vector<wirestate>& outputs) { return process(outputs); };
 	_state->type = type;
 	_state->name = name;
 	_state->latency = latency;
@@ -52,6 +52,12 @@ void sim::component::addinputs(const vector& inputs)
 		_state->inputs.push_back(wire.id());
 	}
 }
+
+sim::system sim::component::getsystem() const
+{
+	return system(_system);
+}
+
 
 sim::wire sim::component::getoutput(uint32_t idx) const
 {

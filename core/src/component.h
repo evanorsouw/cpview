@@ -39,6 +39,8 @@ namespace sim
 		/** First output is the default output of the component */
 		operator wire() const { return getoutput(0); }
 
+		system getsystem() const;
+
 		void setlatency(uint32_t latency) { _state->latency = latency; }
 		uint32_t getlatency() const { return _state->latency; }
 		const std::string& name() const { return _state->name; }

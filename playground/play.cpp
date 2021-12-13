@@ -10,20 +10,13 @@ int main()
 {
 	sim::system sys;
 
-	auto a1 = sim::land(sys, 2);
-	auto a2 = sim::land(sys, 2);
-	auto a3 = sim::land(sys, a1, a2);
+	auto i1 = sim::input(sys, sim::wirestate::low());
+	auto i2 = sim::input(sys, sim::wirestate::high());
 
-	//auto i1 = sim::input(sys, sys.low());
-	//auto i2 = sim::input(sys, sys.high());
-
-	//i1 = i1 & i2;
-
-	a1.setinput(0, sys.high());
-	a1.setinput(1, sys.high());
+	auto a1 = i1 & i2;
 
 	auto print = [&]() {
-		std::cout << a1 << a2 << a3 << "\n";
+		std::cout << i1 << i2 << a1 << "\n";
 	};
 
 	for (;;)

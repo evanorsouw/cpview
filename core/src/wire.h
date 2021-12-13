@@ -3,6 +3,7 @@
 #define _WIRE_H_
 
 #include <cstdint>
+#include "timedwirestate.h"
 
 namespace sim
 {
@@ -26,8 +27,17 @@ namespace sim
 
 		/** @return the id assocaated with this wire */
 		uint32_t id() const { return _id; }
-	};
 
+		/** @return the state of the wire */
+		wirestate state() const;
+	};
 }
+
+inline std::ostream& operator <<(std::ostream& s, const sim::wire& rhs)
+{
+	std::cout << rhs.state();
+	return s;
+}
+
 
 #endif
