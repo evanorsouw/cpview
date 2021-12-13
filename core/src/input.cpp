@@ -3,7 +3,7 @@
 #include "system.h"
 
 sim::input::input(system sys, std::string name, wirestate initialvalue)
-	: component(sys, simtype::input, name, 0, 0, 1)
+	: component(sys, simtype::input, name, 0, 0, 1, process())
 {
 	*this = initialvalue;
 }

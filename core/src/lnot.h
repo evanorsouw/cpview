@@ -16,15 +16,32 @@ namespace sim
 	{
 	public:
 		lnot(const lnot& rhs) = default;
-		lnot(system sys, wire w) : component(sys, simtype::lor, "", 1, 0, 1) { addinputs({ w }); }
+		lnot(system sys, wire w) : component(sys, simtype::lor, "", 1, 0, 1, process()) { addinputs({ w }); }
+
+		wire operator&(const wire& rhs) const { return out() & rhs; }
+		wire operator|(const wire& rhs) const { return out() | rhs; }
+		wire operator^(const wire& rhs) const { return out() ^ rhs; }
+		wire operator!() const { return !out(); }
 
 		wire out() const { return *this; }
 
-		wallclock process(const std::vector<wirestate>& cachedoutputs)
+	private:
+		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{
-			auto state = cachedoutputs[getinput(0).id()];
-			return setwirestate(out(), state.inverted());
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			{
+				auto newstate = cachedoutputs[comp->inputs[0]].inverted();
+				auto state = sys->wirestates[comp->outputs[0]];
+				if (state.get().transitionCleared() != newstate.transitionCleared())
+				{
+					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+					state.set(newstate, nextstable);
+				}
+				return state.tget();
+			};
 		}
+
+
 	};
 }
 

@@ -26,12 +26,16 @@ namespace sim
 	private:
 		std::shared_ptr<systemstate> _system;
 		std::shared_ptr<componentstate> _state;
-		uint32_t _id;
 
 	protected:
-		component(system sys, simtype type, std::string name, uint32_t latency, uint32_t ninputs, uint32_t noutputs);
+		component(
+			system sys, simtype type, std::string name, uint32_t latency, 
+			uint32_t ninputs, uint32_t noutputs,
+			std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process);
 
 	public:
+		virtual ~component() {}
+
 		void setinput(uint32_t idx, wire input);
 		void addinputs(std::initializer_list<wire> inputs);
 		void addinputs(const vector& inputs);
@@ -52,12 +56,13 @@ namespace sim
 		wirestate getwirestate(wire wire) const;
 		wallclock setwirestate(wire wire, wirestate state);
 
-		/** make 1 processing step for this components
-		 * 
-		 * @param cachedoutputs the collection of all wirestates at the time of the processing step.
-		 * @returns the wallclock time that the outputs for this component have stabilized.
-		 */
-		virtual wallclock process(const std::vector<wirestate>& wirestates) { return wallclock::max(); }
+		virtual std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process() 
+		{ 
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedwirestates)
+			{
+				return wallclock::max();
+			};
+		}
 	};
 }
 

@@ -107,7 +107,7 @@ sim::wallclock sim::system::progress()
 	for (int i = 0; i < _state->components.size(); ++i)
 	{
 		auto& comp = _state->components[i];
-		auto nextstable = comp->process(_state->cachedwirestates);
+		auto nextstable = comp->process(_state, comp, _state->cachedwirestates);
 		if (nextstable > _state->now && nextstable < nextnow)
 		{
 			nextnow = nextstable;

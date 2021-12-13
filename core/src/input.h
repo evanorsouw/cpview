@@ -28,9 +28,12 @@ namespace sim
 		input& operator=(const wirestate& rhs);
 		wire out() const { return *this; }
 
-		wallclock process(const std::vector<wirestate>& cachedoutputs)
+		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{
-			return wallclock::max();
+			return[](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			{
+				return wallclock::max();
+			};
 		}
 	};
 }

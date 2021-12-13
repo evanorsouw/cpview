@@ -25,7 +25,7 @@ namespace sim
 		uint32_t latency = 0;
 		std::vector<uint32_t> inputs;
 		std::vector<uint32_t> outputs;
-		std::function<wallclock(const std::vector<wirestate>&)> process;
+		std::function<wallclock(std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)> process;
 	};
 
 }

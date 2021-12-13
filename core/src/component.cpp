@@ -8,12 +8,15 @@
 #include "system.h"
 #include "wire.h"
 
-sim::component::component(system sys, simtype type, std::string name, uint32_t latency, uint32_t ninputs, uint32_t noutputs)
+sim::component::component(
+	system sys, simtype type, std::string name, uint32_t latency, 
+	uint32_t ninputs, uint32_t noutputs,
+	std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process)
 {
 	_system = sys.state();
 	_state = std::make_shared<componentstate>();
 
-	_state->process = [=](const std::vector<wirestate>& outputs) { return process(outputs); };
+	_state->process = process;
 	_state->type = type;
 	_state->name = name;
 	_state->latency = latency;
