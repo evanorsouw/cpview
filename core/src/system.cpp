@@ -19,14 +19,14 @@ sim::system::system()
 	_state->wirestates[id].set(wirestate::undefined(), 0);
 }
 
-sim::wire sim::system::createwire() 
-{ 
+sim::wire sim::system::createwire(wirestate initialstate)
+{
 	auto id = _state->wirestates.size();
-		
-	timedwirestate timedstate;
-	timedstate.set(wirestate::undefined(), 0);
 
-	_state->wirestates.push_back(timedstate);	
+	timedwirestate timedstate;
+	timedstate.set(initialstate, 0);
+
+	_state->wirestates.push_back(timedstate);
 	_state->cachedwirestates.push_back(timedstate.get());
 	return wire(_state, id);
 }

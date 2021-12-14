@@ -4,6 +4,7 @@
 #include "gmock/gmock.h"
 #include "clock.h"
 #include "system.h"
+#include "testhelper.h"
 
 using namespace sim;
 
@@ -14,32 +15,11 @@ static void verifyProcess(uint32_t interval, std::string expected)
     sim::clock clk(sys, interval);
     sys.step(1);
 
-    std::vector<wirestate> expectedStates;
-    for (auto it = expected.begin(); it != expected.end(); ++it)
-    {
-        switch (*it)
-        {
-        case 'x':
-            expectedStates.push_back(wirestate::undefined());
-            break;
-        case 'l':
-            expectedStates.push_back(wirestate::low());
-            break;
-        case 'h':
-            expectedStates.push_back(wirestate::high());
-            break;
-        case 'L':
-            expectedStates.push_back(wirestate::low().transitionSet());
-            break;
-        case 'H':
-            expectedStates.push_back(wirestate::high().transitionSet());
-            break;
-        }
-    }
+    auto expectedStates = stringToWirestate(expected);
 
     // act
     std::vector<wirestate> states;
-    for (int i = 0; i < interval * 4; ++i)
+    for (auto i = 0u; i < interval * 4; ++i)
     {
         sys.step(1);
         states.push_back(clk.out().state());
@@ -52,8 +32,8 @@ static void verifyProcess(uint32_t interval, std::string expected)
 TEST(clock_tests, process)
 {
     verifyProcess(2, "lHLHLHLH");
-    verifyProcess(3, "llHLlHLlHLlH");
-    verifyProcess(4, "xllHhLlHhLlHhLlH");
-    verifyProcess(5, "xlllHhLllHhLllHhLllH");
+    verifyProcess(3, "lHhLHhLHhLHh");
+    verifyProcess(4, "llHhLlHhLlHhLlHh");
+    verifyProcess(5, "llHhhLlHhhLlHhhLlHhh");
 }
 

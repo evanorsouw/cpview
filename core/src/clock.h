@@ -19,7 +19,9 @@ namespace sim
 		clock(const clock& rhs) = default;
 
 		clock(sim::system sys, uint32_t interval) : clock(sys, "", interval) {}
-		clock(sim::system sys, std::string name, uint32_t interval) : component(sys, simtype::clock, name, std::max(2u, interval), 0, 1, process()) {}
+		clock(sim::system sys, std::string name, uint32_t interval) : component(sys, simtype::clock, name, std::max(2u, interval), 0, 1, process()) {
+			sys.setwirestate(getoutput(0), wirestate::low(), 0);
+		}
 
 		wire operator&(const wire& rhs) const { return out() & rhs; }
 		wire operator|(const wire& rhs) const { return out() | rhs; }
@@ -37,12 +39,12 @@ namespace sim
 				auto phase = (ticksinside >= comp->latency / 2);
 				auto newstate = phase == 0 ? wirestate::low() : wirestate::high();
 				auto state = sys->wirestates[comp->outputs[0]];
+				auto nextstable = sys->now - ticksinside + (phase == 0 ? comp->latency / 2 : comp->latency);
 				if (state.get().transitionCleared() != newstate.transitionCleared())
 				{
-					auto nextstable = sys->now - ticksinside + (phase==0 ? comp->latency/2 : comp->latency);
-					state.set(newstate, nextstable);
+					state.set(newstate, 0);
 				}
-				return state.tget();
+				return nextstable;
 			};
 		}
 	};
