@@ -1,10 +1,22 @@
 
 #include <memory>
 #include "gtest/gtest.h"
+#include "gmock/gmock.h"
 #include "system.h"
 
 using namespace sim;
 
+TEST(system_tests, state_of_copy_construction)
+{
+    // arrange
+    sim::system sys1;
+
+    // act
+    auto sys2 = sim::system(sys1);
+
+    // assert
+    EXPECT_EQ(sys1.state().get(), sys2.state().get());
+}
 
 TEST(system_tests, default_wires)
 {
@@ -41,17 +53,17 @@ TEST(system_tests, createwire)
     EXPECT_EQ(sys.getwirestate(w2), wirestate::undefined());
 }
 
-TEST(system_tests, setwirestate)
+static void verifySetWireState(wirestate initialState)
 {
     // arrange
     sim::system sys;
     auto w1 = sys.createwire();
 
-    sys.setwirestate(w1, wirestate::low(), 0);
+    sys.setwirestate(w1, initialState, 0);
     sys.step(1);
 
     // act
-    sys.setwirestate(w1, wirestate::high(), 3);
+    sys.setwirestate(w1, initialState.inverted(), 3);
 
     std::vector<wirestate> states;
     for (int i = 0; i < 5; ++i)
@@ -62,6 +74,13 @@ TEST(system_tests, setwirestate)
     }
 
     // assert
+    EXPECT_THAT(states, testing::ElementsAre(initialState, initialState, initialState, initialState.inverted().transitionSet(), initialState.inverted()));
+}
+
+TEST(system_tests, setwirestate)
+{
+    verifySetWireState(wirestate::low());
+    verifySetWireState(wirestate::high());
 }
 
 

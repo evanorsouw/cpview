@@ -24,7 +24,7 @@ TEST(lnot_tests, construct_wires)
     EXPECT_EQ(gate.out().id(), gate.getoutput(0).id());
 }
 
-static void verifyFunction(wirestate s, wirestate expectedState)
+static void verifyProcess(wirestate s, wirestate expectedState)
 {
     // arrange
     sim::system sys;
@@ -41,8 +41,8 @@ static void verifyFunction(wirestate s, wirestate expectedState)
 
 TEST(lnot_tests, process)
 {
-    verifyFunction(wirestate::low(), wirestate::high());
-    verifyFunction(wirestate::high(), wirestate::low());
+    verifyProcess(wirestate::low(), wirestate::high());
+    verifyProcess(wirestate::high(), wirestate::low());
 }
 
 TEST(lnot_tests, process_latency)

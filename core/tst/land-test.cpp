@@ -94,7 +94,7 @@ TEST(land_tests, construct_vector)
     ASSERT_EQ(gate2.name(), "aap");
 }
 
-static void verifyFunction(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
+static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
 {
     // arrange
     sim::system sys;
@@ -113,14 +113,14 @@ static void verifyFunction(wirestate s1, wirestate s2, wirestate s3, wirestate e
 
 TEST(land_tests, process)
 {
-    verifyFunction(wirestate::low(), wirestate::low(), wirestate::low(), wirestate::low());
-    verifyFunction(wirestate::high(), wirestate::low(), wirestate::low(), wirestate::low());
-    verifyFunction(wirestate::low(), wirestate::high(), wirestate::low(), wirestate::low());
-    verifyFunction(wirestate::high(), wirestate::high(), wirestate::low(), wirestate::low());
-    verifyFunction(wirestate::low(), wirestate::low(), wirestate::high(), wirestate::low());
-    verifyFunction(wirestate::high(), wirestate::low(), wirestate::high(), wirestate::low());
-    verifyFunction(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::low());
-    verifyFunction(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
+    verifyProcess(wirestate::low(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyProcess(wirestate::low(), wirestate::low(), wirestate::high(), wirestate::low());
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), wirestate::low());
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::low());
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
 }
 
 TEST(land_tests, process_latency)
@@ -146,4 +146,107 @@ TEST(land_tests, process_latency)
     EXPECT_EQ(s2, wirestate::undefined());
     EXPECT_EQ(s3, wirestate::high());
 }
+
+static void verifyOperatorAnd(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
+{
+    // arrange
+    sim::system sys;
+    sim::input i1(sys, s1);
+    sim::input i2(sys, s2);
+    sim::input i3(sys, s3);
+    sim::land gate(sys, i1, i2);
+
+    // act
+    auto w = gate & i3;
+
+    sys.step(2);
+    auto ws1 = w.state();
+    sys.step(1);
+    auto ws2 = w.state();
+
+    // assert
+    EXPECT_EQ(ws1, wirestate::undefined());
+    EXPECT_EQ(ws2, expectedState);
+}
+
+TEST(land_tests, operator_and)
+{
+    verifyOperatorAnd(wirestate::low(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorAnd(wirestate::high(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorAnd(wirestate::low(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyOperatorAnd(wirestate::high(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyOperatorAnd(wirestate::low(), wirestate::low(), wirestate::high(), wirestate::low());
+    verifyOperatorAnd(wirestate::high(), wirestate::low(), wirestate::high(), wirestate::low());
+    verifyOperatorAnd(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::low());
+    verifyOperatorAnd(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
+}
+
+static void verifyOperatorOr(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
+{
+    // arrange
+    sim::system sys;
+    sim::input i1(sys, s1);
+    sim::input i2(sys, s2);
+    sim::input i3(sys, s3);
+    sim::land gate(sys, i1, i2);
+
+    // act
+    auto w = gate | i3;
+
+    sys.step(2);
+    auto ws1 = w.state();
+    sys.step(1);
+    auto ws2 = w.state();
+
+    // assert
+    EXPECT_EQ(ws1, wirestate::undefined());
+    EXPECT_EQ(ws2, expectedState);
+}
+
+TEST(land_tests, operator_or)
+{
+    verifyOperatorOr(wirestate::low(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorOr(wirestate::high(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorOr(wirestate::low(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyOperatorOr(wirestate::high(), wirestate::high(), wirestate::low(), wirestate::high());
+    verifyOperatorOr(wirestate::low(), wirestate::low(), wirestate::high(), wirestate::high());
+    verifyOperatorOr(wirestate::high(), wirestate::low(), wirestate::high(), wirestate::high());
+    verifyOperatorOr(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::high());
+    verifyOperatorOr(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
+}
+
+static void verifyOperatorXor(wirestate s1, wirestate s2, wirestate s3, wirestate expectedState)
+{
+    // arrange
+    sim::system sys;
+    sim::input i1(sys, s1);
+    sim::input i2(sys, s2);
+    sim::input i3(sys, s3);
+    sim::land gate(sys, i1, i2);
+
+    // act
+    auto w = gate ^ i3;
+
+    sys.step(2);
+    auto ws1 = w.state();
+    sys.step(1);
+    auto ws2 = w.state();
+
+    // assert
+    EXPECT_EQ(ws1, wirestate::undefined());
+    EXPECT_EQ(ws2, expectedState);
+}
+
+TEST(land_tests, operator_xor)
+{
+    verifyOperatorXor(wirestate::low(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorXor(wirestate::high(), wirestate::low(), wirestate::low(), wirestate::low());
+    verifyOperatorXor(wirestate::low(), wirestate::high(), wirestate::low(), wirestate::low());
+    verifyOperatorXor(wirestate::high(), wirestate::high(), wirestate::low(), wirestate::high());
+    verifyOperatorXor(wirestate::low(), wirestate::low(), wirestate::high(), wirestate::high());
+    verifyOperatorXor(wirestate::high(), wirestate::low(), wirestate::high(), wirestate::high());
+    verifyOperatorXor(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::high());
+    verifyOperatorXor(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::low());
+}
+
 

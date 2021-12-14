@@ -9,5 +9,5 @@ set(SOURCES ${TEST_SOURCES} ${SOURCES_UNDER_TEST})
 add_executable(${BINARY} ${SOURCES})
 add_test(NAME ${BINARY} COMMAND ${BINARY})
 
-target_link_libraries(${BINARY} PUBLIC core gtest_main)
+target_link_libraries(${BINARY} PUBLIC core gtest_main gmock)
 
