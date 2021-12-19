@@ -42,12 +42,15 @@ sim::wallclock sim::system::setwirestate(wire wire, wirestate newstate, uint32_t
 		throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
 
 	auto state = _state->wirestates[wire.id()];
-	if (state.get().transitionCleared() != newstate.transitionCleared())
+	auto nextstable = state.tget();
+	if (state.get().logicstate() != newstate.logicstate())
 	{
-		auto nextstable = _state->now + latency + (uint32_t)(rand() % _state->fluctuation);
-		state.set(newstate, nextstable);
+		 nextstable = (latency==0) 
+			? _state->now 
+			: _state->now + latency + (uint32_t)(rand() % _state->fluctuation);
 	}
-	return state.tget();
+	state.set(newstate, nextstable);
+	return nextstable;
 }
 
 void sim::system::registercomponent(::std::shared_ptr<componentstate> component)

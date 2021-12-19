@@ -3,6 +3,7 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include "system.h"
+#include "testhelper.h"
 
 using namespace sim;
 
@@ -53,7 +54,7 @@ TEST(system_tests, createwire)
     EXPECT_EQ(sys.getwirestate(w2), wirestate::undefined());
 }
 
-static void verifySetWireState(wirestate initialState)
+static void verifySetWireState(wirestate initialState, std::string expected)
 {
     // arrange
     sim::system sys;
@@ -61,6 +62,8 @@ static void verifySetWireState(wirestate initialState)
 
     sys.setwirestate(w1, initialState, 0);
     sys.step(1);
+
+    auto expectedStates = stringToWirestate(expected);
 
     // act
     sys.setwirestate(w1, initialState.inverted(), 3);
@@ -74,13 +77,13 @@ static void verifySetWireState(wirestate initialState)
     }
 
     // assert
-    EXPECT_THAT(states, testing::ElementsAre(initialState, initialState, initialState, initialState.inverted().transitionSet(), initialState.inverted()));
+    EXPECT_THAT(states, testing::ElementsAreArray(expectedStates));
 }
 
 TEST(system_tests, setwirestate)
 {
-    verifySetWireState(wirestate::low());
-    verifySetWireState(wirestate::high());
+    verifySetWireState(wirestate::low(), "lllHh");
+    verifySetWireState(wirestate::high(), "hhhLl");
 }
 
 

@@ -18,6 +18,7 @@ TEST(wire_tests, construct_via_system)
 
     // assert
     ASSERT_EQ(wu.state(), wirestate::undefined());
+
     ASSERT_EQ(w0.state(), wirestate::low());
     ASSERT_EQ(w1.state(), wirestate::high().transitionSet());
 }

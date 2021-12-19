@@ -35,6 +35,10 @@ namespace sim
 			_state->state = state;
 			_state->tget = when;
 		}
+		void set(wirestate state)
+		{
+			_state->state = state;
+		}
 	};
 
 }

@@ -18,6 +18,3 @@ sim::input& sim::input::operator=(const wirestate& rhs)
 	setwirestate(getoutput(0), rhs);
 	return *this;
 }
-
-
-

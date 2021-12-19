@@ -61,6 +61,7 @@ namespace sim
 		vector getoutputvector(uint32_t offset, uint32_t n) const;
 		wirestate getwirestate(wire wire) const;
 		wallclock setwirestate(wire wire, wirestate state);
+		wallclock setwirestate(wire wire, wirestate state, uint32_t latency);
 
 		virtual std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process() 
 		{ 

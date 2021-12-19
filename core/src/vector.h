@@ -17,6 +17,7 @@ namespace sim
         typedef typename vector_type::const_iterator const_iterator;
 
     private:
+        std::shared_ptr<systemstate> _system;
         std::vector<wire> _bits;
 
     public:
@@ -31,10 +32,23 @@ namespace sim
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }
 
+        sim::vector &setvalue(uint64_t value);
+        uint64_t getvalue() const;
+
         size_t size() const { return _bits.size(); }
         wire operator [](uint32_t idx) const { return _bits[idx]; }
         wire& operator [](uint32_t idx) { return _bits[idx]; }
     };
+}
+
+inline std::ostream& operator <<(std::ostream& s, const sim::vector& rhs)
+{
+    for (auto i = rhs.size(); i-->0;)
+    {
+        s << rhs[i];
+    }
+    s << "(" << rhs.getvalue() << ")";
+    return s;
 }
 
 #endif

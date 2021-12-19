@@ -106,14 +106,13 @@ sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
 		throw std::invalid_argument("component inputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
 
 	sim::vector v(sim::system(_system), n);
-	for (uint32_t i = offset; i < offset + n; ++i)
+	for (uint32_t i = 0; i < n; ++i)
 	{
-		v[i] = getinput(i);
+		v[i] = getinput(i + offset);
 	}
 
 	return v;
 }
-
 
 sim::wirestate sim::component::getwirestate(wire wire) const
 {
