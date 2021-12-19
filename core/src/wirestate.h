@@ -23,10 +23,10 @@ namespace sim
 		static const uint32_t _transition = 0b10000;
 
 	private:
-		wirestate(uint32_t state) : _state(state) {}
+		explicit wirestate(uint32_t state) : _state(state) {}
 
 	public:
-		wirestate(bool state = false) { _state = state ? high() : low(); }
+		explicit wirestate(bool state = false) { _state = state ? high() : low(); }
 		wirestate(const wirestate& rhs) : _state(rhs._state) {}
 
 		operator uint32_t () { return _state; }
@@ -49,6 +49,17 @@ namespace sim
 			}
 			return *this;
 		}
+
+		wirestate operator &(const wirestate& rhs) const { return anded(rhs); }
+		wirestate operator |(const wirestate& rhs) const { return ored(rhs); }
+		wirestate operator ^(const wirestate& rhs) const { return xored(rhs); }
+
+		/**
+		 * returns a comparable logicstate removed from active/passive or transition flags.
+		 * The value is used for logic comparisons. 
+		 * @return 0 for low, 1 for high and -1 for undefined. 
+		 */
+		int logicstate() const { return isLow() ? 0 : (isHigh() ? 1 : -1); }
 
 		/**
 		 * Clear the transition indicator on this instance.
@@ -95,8 +106,8 @@ namespace sim
 
 			return rhs;
 		}
-		wirestate transitionSet() const { return _state | _transition; }
-		wirestate transitionCleared() const { return _state & (~_transition); }
+		wirestate transitionSet() const { return wirestate(_state | _transition); }
+		wirestate transitionCleared() const { return wirestate(_state & (~_transition)); }
 
 		/** @return the active or passive Inverted version of a input state, where an undefined input results in an undefined output. */
 		wirestate inverted(bool active = true) const {
@@ -117,7 +128,7 @@ namespace sim
 		}
 
 		/** @return the active or passive AND of 2 given states, where any undefined input results in an undefined output. */
-		wirestate anded(const wirestate& rhs, bool active = true)
+		wirestate anded(const wirestate& rhs, bool active = true) const
 		{
 			if (isUndefined() || rhs.isUndefined())
 				return undefined(active);
@@ -127,7 +138,7 @@ namespace sim
 		}
 
 		/** @return the active or passive OR of 2 given states, where any undefined input results in an undefined output. */
-		wirestate ored(const wirestate& rhs, bool active = true)
+		wirestate ored(const wirestate& rhs, bool active = true) const
 		{
 			if (isUndefined() || rhs.isUndefined())
 				return undefined(active);
@@ -137,7 +148,7 @@ namespace sim
 		}
 
 		/** @return the active or passive XOR of 2 given states, where any undefined input results in an undefined output. */
-		wirestate xored(const wirestate& rhs, bool active = true)
+		wirestate xored(const wirestate& rhs, bool active = true) const
 		{
 			if (isHigh())
 			{
@@ -181,19 +192,19 @@ namespace sim
 		bool isActive() const { return (_state & _active) == _active; }
 
 		/** @returns an active or passive high state */
-		static wirestate high(bool active = true) { return _one | (active ? _active : 0); }
+		static wirestate high(bool active = true) { return wirestate(_one | (active ? _active : 0)); }
 
 		/** @returns an active or passive low state */
-		static wirestate low(bool active = true) { return _zero | (active ? _active : 0); }
+		static wirestate low(bool active = true) { return wirestate(_zero | (active ? _active : 0)); }
 
 		/** @returns an active or passive undefined state (e.g. and(shorted,high) */
-		static wirestate undefined(bool active = true) { return _undefined | (active ? _active : 0); }
+		static wirestate undefined(bool active = true) { return wirestate(_undefined | (active ? _active : 0)); }
 
 		/** @returns an active shorted state (e.g. 2 opposite active combined) */
-		static wirestate shorted() { return _short | _active; }
+		static wirestate shorted() { return wirestate(_short | _active); }
 
 		/** @returns an open state wire without any active or passive connections */
-		static wirestate open() { return _open; }
+		static wirestate open() { return wirestate(_open); }
 	};
 
 }
@@ -201,11 +212,11 @@ namespace sim
 inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 {
 	if (rhs.isHigh())
-		std::cout << "1";
+		s << "1";
 	else if (rhs.isLow())
-		std::cout << "0";
+		s << "0";
 	else
-		std::cout << "?";
+		s << "?";
 	return s;
 }
 

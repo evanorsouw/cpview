@@ -82,27 +82,12 @@ void sim::system::step(const wallclock& targettime)
 		_state->now = nextnow;
 	}
 	_state->now = targettime;
-}
+ }
 
 sim::wallclock sim::system::progress()
 {
-	auto now = _state->now;
-	wallclock nextnow = wallclock::max();
-	for (int i = 0; i < _state->wirestates.size(); ++i)
-	{
-		auto& state = _state->wirestates[i];
-		auto& cachedstate = _state->cachedwirestates[i];
-		auto wait = state.tget();
-		if (now >= wait)
-		{
-			cachedstate = state.get();
-		}
-		else if (wait < nextnow)
-		{
-			nextnow = wait;
-			cachedstate.clearTransition();
-		}
-	}
+	auto now = _state->now;	
+	wallclock nextnow = syncCachedOutputs(wallclock::max());
 
 	for (int i = 0; i < _state->components.size(); ++i)
 	{
@@ -111,6 +96,26 @@ sim::wallclock sim::system::progress()
 		if (nextstable > _state->now && nextstable < nextnow)
 		{
 			nextnow = nextstable;
+		}
+	}
+	return nextnow;
+}
+
+sim::wallclock sim::system::syncCachedOutputs(wallclock nextnow)
+{
+	for (int i = 0; i < _state->wirestates.size(); ++i)
+	{
+		auto& state = _state->wirestates[i];
+		auto& cachedstate = _state->cachedwirestates[i];
+		auto wait = state.tget();
+		if (_state->now >= wait)
+		{
+			cachedstate = state.get();
+		}
+		else if (wait < nextnow)
+		{
+			nextnow = wait;
+			cachedstate.clearTransition();
 		}
 	}
 	return nextnow;

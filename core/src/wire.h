@@ -35,7 +35,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::wire& rhs)
 {
-	std::cout << rhs.state();
+	s << rhs.state();
 	return s;
 }
 

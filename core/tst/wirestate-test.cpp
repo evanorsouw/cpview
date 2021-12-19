@@ -205,3 +205,18 @@ TEST(wirestate_tests, assignment)
     verify(wirestate::undefined(false), wirestate::low(true).transitionSet(), wirestate::low(true).transitionCleared());
     verify(wirestate::high(true), wirestate::undefined(false).transitionSet(), wirestate::undefined(false).transitionCleared());
 }
+
+TEST(wirestate_tests, stream_out)
+{
+    // arrange
+    std::stringstream ss;
+    sim::wirestate w0 = wirestate::low();
+    sim::wirestate w1 = wirestate::high();
+    sim::wirestate wu = wirestate::undefined();
+
+    // act
+    ss << w0 << w1 << wu;
+
+    // assert
+    ASSERT_EQ(ss.str(), "01?");
+}

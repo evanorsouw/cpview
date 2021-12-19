@@ -22,9 +22,10 @@ namespace sim
     public:
         vector(const sim::vector& rhs) = default;
         vector(sim::system sys, uint32_t n);
-        vector(sim::system sys, wire i1, wire i2) : vector(sys, { i1,i2 }) {}
-        vector(sim::system sys, wire i1, wire i2, wire i3) : vector(sys, { i1,i2,i3 }) {}
-        vector(sim::system sys, wire i1, wire i2, wire i3, wire i4) : vector(sys, { i1,i2,i3,i4 }) {}
+        vector(sim::system sys, wire i0) : vector(sys, { i0 }) {}
+        vector(sim::system sys, wire i1, wire i0) : vector(sys, { i1, i0 }) {}
+        vector(sim::system sys, wire i2, wire i1, wire i0) : vector(sys, { i2,i1,i0 }) {}
+        vector(sim::system sys, wire i3, wire i2, wire i1, wire i0) : vector(sys, { i3,i2,i1,i0 }) {}
         vector(sim::system sys, std::initializer_list<wire> inputs);
 
         const_iterator begin() const noexcept { return _bits.cbegin(); }
@@ -32,6 +33,7 @@ namespace sim
 
         size_t size() const { return _bits.size(); }
         wire operator [](uint32_t idx) const { return _bits[idx]; }
+        wire& operator [](uint32_t idx) { return _bits[idx]; }
     };
 }
 

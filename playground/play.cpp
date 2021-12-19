@@ -11,15 +11,13 @@ int main()
 {
 	sim::system sys;
 
-	auto clk = sim::clock(sys, 10);
-	auto i1 = sim::input(sys, sim::wirestate::high());
-	auto i2 = sim::input(sys, sim::wirestate::high());
+	auto clk1 = sim::clock(sys, 10);
+	auto clk2 = sim::clock(sys, 13);
 
-	sim::land a1(sys, clk, i2);
-	auto a2 = a1 & sys.high();
+	sim::land a1(sys, clk1, clk2);
 
 	auto print = [&]() {
-		std::cout << clk << i1 << i2 << a1 << a2 << "\n";
+		std::cout << clk1 << clk2 << a1 << "\n";
 	};
 
 	for (;;)

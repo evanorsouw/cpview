@@ -248,3 +248,28 @@ TEST(lxor_tests, operator_xor)
     verifyOperatorXor(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::low());
     verifyOperatorXor(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
 }
+
+
+TEST(lxor_tests, stream_out)
+{
+    // arrange
+    std::stringstream ss;
+    sim::system sys;
+    sim::input i(sys, wirestate::low());
+    sim::lxor gate(sys, i, sys.high());
+
+    // act
+    ss << gate;
+    sys.step(1);
+    ss << gate;
+
+    i = wirestate::high();
+    sys.step(1);
+    ss << gate;
+
+    sys.step(1);
+    ss << gate;
+
+    // assert
+    ASSERT_EQ(ss.str(), "??10");
+}

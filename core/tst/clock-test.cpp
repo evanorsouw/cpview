@@ -37,3 +37,26 @@ TEST(clock_tests, process)
     verifyProcess(5, "llHhhLlHhhLlHhhLlHhh");
 }
 
+TEST(clock_tests, stream_out)
+{
+    // arrange
+    std::stringstream ss;
+    sim::system sys;
+    sim::clock clk(sys, 4);
+
+    // act
+    ss << clk;
+    sys.step(2);
+    ss << clk;
+    sys.step(2);
+    ss << clk;
+    sys.step(2);
+    ss << clk;
+    sys.step(2);
+    ss << clk;
+    sys.step(2);
+    ss << clk;
+
+    // assert
+    ASSERT_EQ(ss.str(), "?00101");
+}

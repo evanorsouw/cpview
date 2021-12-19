@@ -37,12 +37,12 @@ namespace sim
 			{
 				auto ticksinside = sys->now.ticks() % comp->latency;
 				auto phase = (ticksinside >= comp->latency / 2);
-				auto newstate = phase == 0 ? wirestate::low() : wirestate::high();
+				auto nextstate = phase == 0 ? wirestate::low() : wirestate::high();
 				auto state = sys->wirestates[comp->outputs[0]];
 				auto nextstable = sys->now - ticksinside + (phase == 0 ? comp->latency / 2 : comp->latency);
-				if (state.get().transitionCleared() != newstate.transitionCleared())
+				if (state.get().logicstate() != nextstate.logicstate())
 				{
-					state.set(newstate, 0);
+					state.set(nextstate, 0);
 				}
 				return nextstable;
 			};
@@ -52,7 +52,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::clock& rhs)
 {
-	std::cout << rhs.out().state();
+	s << rhs.out().state();
 	return s;
 }
 

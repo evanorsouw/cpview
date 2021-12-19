@@ -65,7 +65,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::land& rhs)
 {
-	std::cout << rhs.getwirestate(rhs.getoutput(0));
+	s << rhs.out();
 	return s;
 }
 

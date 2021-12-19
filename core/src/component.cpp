@@ -61,6 +61,23 @@ sim::system sim::component::getsystem() const
 	return system(_system);
 }
 
+void sim::component::setconfig(uint32_t idx, uint32_t configValue)
+{
+	if (idx == 0)
+	{
+		_state->config0 = configValue;
+		return;
+	}
+	throw std::invalid_argument("invaid config idx='" + std::to_string(idx) + "'");
+}
+
+uint32_t sim::component::getconfig(uint32_t idx) const
+{
+	if (idx == 0)
+		return _state->config0;
+
+	throw std::invalid_argument("invaid config idx='" + std::to_string(idx) + "'");
+}
 
 sim::wire sim::component::getoutput(uint32_t idx) const
 {
@@ -68,6 +85,35 @@ sim::wire sim::component::getoutput(uint32_t idx) const
 		throw std::invalid_argument("component output index='" + std::to_string(idx) + "' is out of range");
 	return system(_system).getwire(_state->outputs[idx]);
 }
+
+sim::vector sim::component::getoutputvector(uint32_t offset, uint32_t n) const
+{
+	if (offset + n >  getnoutputs())
+		throw std::invalid_argument("component outputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
+
+	sim::vector v(sim::system(_system), n);
+	for (uint32_t i = offset; i < offset + n; ++i)
+	{
+		v[i] = getoutput(i);
+	}
+
+	return v;
+}
+
+sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
+{
+	if (offset + n > getninputs())
+		throw std::invalid_argument("component inputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
+
+	sim::vector v(sim::system(_system), n);
+	for (uint32_t i = offset; i < offset + n; ++i)
+	{
+		v[i] = getinput(i);
+	}
+
+	return v;
+}
+
 
 sim::wirestate sim::component::getwirestate(wire wire) const
 {

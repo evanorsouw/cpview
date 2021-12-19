@@ -37,6 +37,7 @@ namespace sim
 
 	private:
 		wallclock progress();
+		wallclock syncCachedOutputs(wallclock nextnow);
 	};
 
 }

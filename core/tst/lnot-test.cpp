@@ -68,3 +68,31 @@ TEST(lnot_tests, process_latency)
     EXPECT_EQ(s3, wirestate::low());
 }
 
+TEST(lnot_tests, stream_out)
+{
+    // arrange
+    std::stringstream ss;
+    sim::system sys;
+    sim::input i(sys, wirestate::high());
+    sim::lnot gate(sys, i);
+
+    // act
+    ss << gate;
+    sys.step(1);
+    ss << gate;
+
+    i = wirestate::low();
+    sys.step(1);
+    ss << gate;
+
+    i = wirestate::high();
+    sys.step(1);
+    ss << gate;
+
+    sys.step(1);
+    ss << gate;
+
+    // assert
+    ASSERT_EQ(ss.str(), "??010");
+}
+

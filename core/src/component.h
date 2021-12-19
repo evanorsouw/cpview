@@ -29,7 +29,7 @@ namespace sim
 
 	protected:
 		component(
-			system sys, simtype type, std::string name, uint32_t latency, 
+			system sys, simtype type, std::string name, uint32_t latency,
 			uint32_t ninputs, uint32_t noutputs,
 			std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process);
 
@@ -47,12 +47,18 @@ namespace sim
 
 		void setlatency(uint32_t latency) { _state->latency = latency; }
 		uint32_t getlatency() const { return _state->latency; }
+
+		void setconfig(uint32_t idx, uint32_t configValue);
+		uint32_t getconfig(uint32_t idx) const;
+
 		const std::string& name() const { return _state->name; }
 		size_t getninputs() const { return _state->inputs.size(); }
 		size_t getnoutputs() const { return _state->outputs.size(); }
 
 		wire getinput(uint32_t idx) const { return wire(_system, _state->inputs[idx]); }
+		vector getinputvector(uint32_t offset, uint32_t n) const;
 		wire getoutput(uint32_t idx) const;
+		vector getoutputvector(uint32_t offset, uint32_t n) const;
 		wirestate getwirestate(wire wire) const;
 		wallclock setwirestate(wire wire, wirestate state);
 

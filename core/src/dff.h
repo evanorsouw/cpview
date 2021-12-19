@@ -45,7 +45,7 @@ namespace sim
 				if (clk.isRising())
 				{
 					auto d = cachedoutputs[comp->inputs[1]];
-					if (state.get().transitionCleared() != d.transitionCleared())
+					if (state.get().logicstate() != d.logicstate())
 					{
 						auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 						state.set(d, nextstable);
@@ -61,7 +61,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::dff& rhs)
 {
-	std::cout << rhs.getwirestate(rhs.q());
+	s << rhs.q();
 	return s;
 }
 
