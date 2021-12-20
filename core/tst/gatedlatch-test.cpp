@@ -20,12 +20,12 @@ TEST(gatedlatch_tests, construct)
     // act
     sim::gatedlatch lat1(sys, 2);
     sim::gatedlatch lat2(sys, "a1", 3);
-    sim::gatedlatch lat3(sys, 4, enable);
-    sim::gatedlatch lat4(sys, "a2", 5, enable);
-    sim::gatedlatch lat5(sys, vec);
-    sim::gatedlatch lat6(sys, "a3", vec);
-    sim::gatedlatch lat7(sys, vec, enable);
-    sim::gatedlatch lat8(sys, "a4", vec, enable);
+    sim::gatedlatch lat3(4, enable);
+    sim::gatedlatch lat4("a2", 5, enable);
+    sim::gatedlatch lat5(vec);
+    sim::gatedlatch lat6("a3", vec);
+    sim::gatedlatch lat7(vec, enable);
+    sim::gatedlatch lat8("a4", vec, enable);
     sys.step(2);
 
     // assert
@@ -86,8 +86,8 @@ TEST(gatedlatch_tests, enable)
     sim::system sys;
     sim::input i1(sys, wirestate::low());
     sim::input enable2(sys, wirestate::high());
-    sim::gatedlatch lat1(sys, sim::vector(sys,i1), sys.high());
-    sim::gatedlatch lat2(sys, sim::vector(sys,i1), enable2);
+    sim::gatedlatch lat1(sim::vector(sys,i1), sys.high());
+    sim::gatedlatch lat2(sim::vector(sys,i1), enable2);
 
     // act
     sys.step(1);
@@ -109,7 +109,7 @@ TEST(gatedlatch_tests, stream_out)
     sim::input i1(sys, wirestate::low());
     sim::input i2(sys, wirestate::high());
     sim::vector vec(sys, {i1, i2});
-    sim::gatedlatch latch(sys, vec, enable);
+    sim::gatedlatch latch(vec, enable);
 
     // act
     ss << latch;

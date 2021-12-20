@@ -18,11 +18,16 @@ namespace sim
 	public:
 		dff(const dff& rhs) = default;
 
-		dff(sim::system sys) : dff(sys, "", sys.undefined(), sys.undefined()) {}
-		dff(sim::system sys, wire clk) : dff(sys, "", clk, sys.undefined()) {}
-		dff(sim::system sys, wire clk, wire d) : dff(sys, "", clk, d) {}
-		dff(sim::system sys, std::string name, wire clk, wire d) : component(sys, simtype::dff, name, 1, 0, 2, process()) {
+		dff(sim::system sys) : dff(sys, "") {}
+		dff(sim::system sys, std::string name) : dff(name, sys.undefined(), sys.undefined()) {}
+		dff(wire clk) : dff("", clk) {}
+		dff(std::string name, wire clk) : dff("", clk, sim::system(clk.systemstate()).undefined()) {}
+		dff(wire clk, wire d) : dff("", clk, d) {}
+		dff(std::string name, wire clk, wire d) : component(clk.systemstate(), simtype::dff, name, 1, 0, 2, process())
+		{
+			verifySameSystem(clk, d);
 			addinputs({ clk,d });
+			sim::system sys(clk.systemstate());
 			sys.setwirestate(getoutput(0), wirestate::low(), 0);
 			sys.setwirestate(getoutput(1), wirestate::high(), 0);
 		}

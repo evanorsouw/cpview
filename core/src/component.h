@@ -33,11 +33,23 @@ namespace sim
 			uint32_t ninputs, uint32_t noutputs,
 			std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process);
 
+		std::shared_ptr<systemstate> getSystemAndThrowIfEmpty(vector vec)
+		{
+			if (vec.size() == 0)
+				throw std::invalid_argument("cannot create gate with 0 inputs");
+			return vec[0].systemstate();
+		}
+
+		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.systemstate()); }
+		void verifySameSystem(const wire& lhs, const wire& rhs) const { system::verifySame(lhs.systemstate(), rhs.systemstate()); }
+		void verifySameSystem(const system& lhs, const system& rhs) const { system::verifySame(lhs.state(), rhs.state()); }
+
 	public:
 		virtual ~component() {}
 
+
 		void setinput(uint32_t idx, wire input);
-		void addinputs(std::initializer_list<wire> inputs);
+		void addinputs(std::initializer_list<wire> inputs) { addinputs(vector(inputs)); }
 		void addinputs(const vector& inputs);
 
 		/** First output is the default output of the component */

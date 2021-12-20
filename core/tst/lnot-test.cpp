@@ -15,7 +15,7 @@ TEST(lnot_tests, construct_wires)
     auto i1 = sys.high();
 
     // act
-    sim::lnot gate(sys, i1);
+    sim::lnot gate(i1);
 
     // assert
     ASSERT_EQ(gate.name(), "unnamed0000");
@@ -29,7 +29,7 @@ static void verifyProcess(wirestate s, wirestate expectedState)
     // arrange
     sim::system sys;
     sim::input i(sys, s);
-    sim::lnot gate(sys, i);
+    sim::lnot gate(i);
     sys.step(1);
 
     // act
@@ -50,7 +50,7 @@ TEST(lnot_tests, process_latency)
     // arrange
     sim::system sys;
     sim::input w(sys, wirestate::high());
-    sim::lnot gate(sys, w);
+    sim::lnot gate(w);
     gate.setlatency(3);
     sys.step(1);
 
@@ -74,7 +74,7 @@ TEST(lnot_tests, stream_out)
     std::stringstream ss;
     sim::system sys;
     sim::input i(sys, wirestate::high());
-    sim::lnot gate(sys, i);
+    sim::lnot gate(i);
 
     // act
     ss << gate;

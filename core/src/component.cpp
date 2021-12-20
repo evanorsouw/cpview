@@ -32,26 +32,28 @@ sim::component::component(
 	}
 }
 
-void sim::component::setinput(uint32_t idx, wire input)
+void sim::component::setinput(uint32_t idx, wire wire)
 {
 	if (idx >= getninputs())
 		throw std::invalid_argument("component input index='" + std::to_string(idx) + "' is out of range");
-	_state->inputs[idx] = input.id();
+
+	verifySameSystem(wire);
+	_state->inputs[idx] = wire.id();
 }
 
-
-void sim::component::addinputs(std::initializer_list<wire> inputs)
+void sim::component::addinputs(const vector &inputs)
 {
-	for (auto wire : inputs)
+	for (auto it = inputs.begin(); it != inputs.end(); ++it)
 	{
-		_state->inputs.push_back(wire.id());
-	}
-}
-
-void sim::component::addinputs(const vector& inputs)
-{
-	for (auto wire : inputs)
-	{
+		auto& wire = *it;
+		if (!_system.get())
+		{
+			_system = wire.systemstate();
+		}
+		else
+		{
+			verifySameSystem(wire);
+		}
 		_state->inputs.push_back(wire.id());
 	}
 }

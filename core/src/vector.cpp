@@ -11,14 +11,24 @@ sim::vector::vector(sim::system sys, uint32_t n)
 	}
 }
 
-sim::vector::vector(sim::system sys, std::initializer_list<wire> inputs)
-	: vector(sys, inputs.size())
+sim::vector::vector(std::initializer_list<wire> inputs)
 {
-	auto it1 = _bits.begin();
-	auto it2 = inputs.begin();
-	while (it1 != _bits.end())
+	if (inputs.size() == 0)
+		throw std::invalid_argument("vector inputs cannot be empty");
+
+	auto first = true;
+	for(auto it = inputs.begin();it != inputs.end(); it++)
 	{
-		*it1++ = *it2++;
+		if (first)
+		{
+			_system = it->systemstate();
+			first = false;
+		}
+		else
+		{
+			system::verifySame(_system, it->systemstate());
+		}
+		_bits.push_back(*it);
 	}
 }
 

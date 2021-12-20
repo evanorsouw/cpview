@@ -18,24 +18,25 @@ namespace sim
 	public:
 		lxor(const lxor& rhs) = default;
 
-		lxor(system sys, wire c1, wire c2) : lxor(sys, "", { c1, c2 }) {}
-		lxor(system sys, std::string name, wire c1, wire c2) : lxor(sys, name, { c1, c2 }) {}
-		lxor(system sys, wire c1, wire c2, wire c3) : lxor(sys, "", { c1, c2, c3 }) {}
-		lxor(system sys, std::string name, wire c1, wire c2, wire c3) : lxor(sys, name, { c1, c2, c3 }) {}
-		lxor(system sys, wire c1, wire c2, wire c3, wire c4) : lxor(sys, "", { c1, c2, c3, c4 }) {}
-		lxor(system sys, std::string name, wire c1, wire c2, wire c3, wire c4) : lxor(sys, name, { c1, c2, c3, c4 }) {}
-		lxor(system sys, int ninputs) : lxor(sys, "", ninputs) {}
-			 
-		lxor(system sys, uint32_t ninputs) : component(sys, simtype::lxor, "", 1, ninputs, 1, process()) {}
-		lxor(system sys, std::string name, uint32_t ninputs) : component(sys, simtype::lxor, name, 1, ninputs, 1, process()) {}
-		lxor(system sys, std::initializer_list<wire> inputs) : component(sys, simtype::lxor, "", 1, 0, 1, process()) { addinputs(inputs); }
-		lxor(system sys, std::string name, std::initializer_list<wire> inputs) : component(sys, simtype::lxor, name, 1, 0, 1, process()) { addinputs(inputs); }
-		lxor(system sys, vector inputs) : component(sys, simtype::lxor, "", 1, 0, 1, process()) { addinputs(inputs); }
-		lxor(system sys, std::string name, vector inputs) : component(sys, simtype::lxor, name, 1, 0, 1, process()) { addinputs(inputs); }
+		lxor(wire c1, wire c2) : lxor("", { c1, c2 }) {}
+		lxor(std::string name, wire c1, wire c2) : lxor(name, { c1, c2 }) {}
+		lxor(wire c1, wire c2, wire c3) : lxor("", { c1, c2, c3 }) {}
+		lxor(std::string name, wire c1, wire c2, wire c3) : lxor(name, { c1, c2, c3 }) {}
+		lxor(wire c1, wire c2, wire c3, wire c4) : lxor("", { c1, c2, c3, c4 }) {}
+		lxor(std::string name, wire c1, wire c2, wire c3, wire c4) : lxor(name, { c1, c2, c3, c4 }) {}
+		lxor(sim::system sys, uint32_t ninputs) : lxor(sys, "", ninputs) {}
+		lxor(sim::system sys, std::string name, uint32_t ninputs) : lxor(name, sim::vector(sys, ninputs)) {}
+		lxor(std::initializer_list<wire> inputs) : lxor("", inputs) {}
+		lxor(std::string name, std::initializer_list<wire> inputs) : lxor(name, sim::vector(inputs)) {}
+		lxor(vector inputs) : lxor("", inputs) {}
+		lxor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxor, name, 1, 0, 1, process())
+		{
+			addinputs(inputs);
+		}
 
-		wire operator&(const wire& rhs) const { return out() & rhs; }
-		wire operator|(const wire& rhs) const { return out() | rhs; }
-		wire operator^(const wire& rhs) const { return out() ^ rhs; }
+		wire operator&(const wire & rhs) const { verifySameSystem(rhs); return out() & rhs; }
+		wire operator|(const wire & rhs) const { verifySameSystem(rhs); return out() | rhs; }
+		wire operator^(const wire & rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
 		wire operator!() const { return !out(); }
 
 		wire out() const { return *this; }

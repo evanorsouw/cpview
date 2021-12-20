@@ -36,8 +36,8 @@ TEST(land_tests, construct_wires)
     auto i2 = sys.high();
 
     // act
-    sim::land gate1(sys, i1, i2);
-    sim::land gate2(sys, "aap", i1, i2);
+    sim::land gate1(i1, i2);
+    sim::land gate2("aap", i1, i2);
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -58,8 +58,8 @@ TEST(land_tests, construct_initializer_list)
     auto i2 = sys.high();
 
     // act
-    sim::land gate1(sys, { i1, i2 });
-    sim::land gate2(sys, "aap", { i1, i2 });
+    sim::land gate1({ i1, i2 });
+    sim::land gate2("aap", { i1, i2 });
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -81,8 +81,8 @@ TEST(land_tests, construct_vector)
     auto vec = sim::vector(sys, i1, i2);
 
     // act
-    sim::land gate1(sys, vec);
-    sim::land gate2(sys, "aap", vec);
+    sim::land gate1(vec);
+    sim::land gate2("aap", vec);
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -101,7 +101,7 @@ static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate ex
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::land gate(sys, i1, i2, i3);
+    sim::land gate(i1, i2, i3);
     sys.step(1);
 
     // act
@@ -129,7 +129,7 @@ TEST(land_tests, process_latency)
     sim::system sys;
     sim::input i1(sys, wirestate::high());
     sim::input i2(sys, wirestate::high());
-    sim::land gate(sys, i1, i2);
+    sim::land gate(i1, i2);
     gate.setlatency(3);
     sys.step(1);
 
@@ -154,7 +154,7 @@ static void verifyOperatorAnd(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::land gate(sys, i1, i2);
+    sim::land gate(i1, i2);
 
     // act
     auto w = gate & i3;
@@ -188,7 +188,7 @@ static void verifyOperatorOr(wirestate s1, wirestate s2, wirestate s3, wirestate
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::land gate(sys, i1, i2);
+    sim::land gate(i1, i2);
 
     // act
     auto w = gate | i3;
@@ -222,7 +222,7 @@ static void verifyOperatorXor(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::land gate(sys, i1, i2);
+    sim::land gate(i1, i2);
 
     // act
     auto w = gate ^ i3;
@@ -255,7 +255,7 @@ TEST(land_tests, stream_out)
     std::stringstream ss;
     sim::system sys;
     sim::input i(sys, wirestate::high());
-    sim::land gate(sys, i, sys.high());
+    sim::land gate(i, sys.high());
 
     // act
     ss << gate;

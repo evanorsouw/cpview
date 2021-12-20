@@ -16,7 +16,7 @@ static void verifyProcess(wirestate ffinitstate, wirestate dstate, std::string e
     // arrange
     sim::system sys;
     sim::clock clk(sys, 3);
-    sim::dff ff(sys, clk, sys.createwire(dstate));
+    sim::dff ff(clk, sys.createwire(dstate));
     sys.setwirestate(ff.q(), ffinitstate, 0);
     sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
 
@@ -53,7 +53,7 @@ TEST(dff_tests, toggle)
     // arrange
     sim::system sys;
     sim::clock clk(sys, 3);
-    sim::dff ff(sys, clk);
+    sim::dff ff(clk);
     ff.setd(ff.nq());
 
     // act
@@ -73,7 +73,7 @@ TEST(dff_tests, stream_out)
     // arrange
     std::stringstream ss;
     sim::system sys;
-    sim::dff ff(sys, sim::clock(sys, 2));
+    sim::dff ff(sim::clock(sys, 2));
     ff.setd(ff.nq());
 
     // act

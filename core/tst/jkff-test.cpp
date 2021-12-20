@@ -16,7 +16,7 @@ static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kst
     // arrange
     sim::system sys;
     sim::clock clk(sys, 3);
-    sim::jkff ff(sys, clk, sys.createwire(jstate), sys.createwire(kstate));
+    sim::jkff ff(clk, sys.createwire(jstate), sys.createwire(kstate));
     sys.setwirestate(ff.q(), ffinitstate, 0);
     sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
 
@@ -59,7 +59,7 @@ TEST(jkff_tests, stream_out)
     // arrange
     std::stringstream ss;
     sim::system sys;
-    sim::jkff ff(sys, sim::clock(sys, 2), sys.high(), sys.high());
+    sim::jkff ff(sim::clock(sys, 2), sys.high(), sys.high());
 
     // act
     ss << ff;

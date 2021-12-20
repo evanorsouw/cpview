@@ -18,13 +18,15 @@ namespace sim
 	public:
 		tff(const tff& rhs) = default;
 
-		tff(sim::system sys) : tff(sys, "", sys.undefined(), sys.undefined()) {}
-		tff(sim::system sys, wire clk) : tff(sys, "", clk, sys.undefined()) {}
-		tff(sim::system sys, wire clk, wire t) : tff(sys, "", clk, t) {}
-		tff(sim::system sys, std::string name, wire clk, wire t) : component(sys, simtype::tff, name, 1, 0, 2, process()) {
+		tff(sim::system sys) : tff(sys, "") {}
+		tff(sim::system sys, std::string name) : tff("", sys.undefined(), sys.undefined()) {}
+		tff(wire clk) : tff("", clk, system(clk.systemstate()).undefined()) {}
+		tff(wire clk, wire t) : tff("", clk, t) {}
+		tff(std::string name, wire clk, wire t) : component(clk.systemstate(), simtype::tff, name, 1, 0, 2, process()) 
+		{
 			addinputs({ clk,t });
-			sys.setwirestate(getoutput(0), wirestate::low(), 0);
-			sys.setwirestate(getoutput(1), wirestate::high(), 0);
+			getsystem().setwirestate(getoutput(0), wirestate::low(), 0);
+			getsystem().setwirestate(getoutput(1), wirestate::high(), 0);
 		}
 
 		tff& setclk(wire clk) { setinput(0, clk); return *this; }

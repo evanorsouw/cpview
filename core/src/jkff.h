@@ -18,13 +18,17 @@ namespace sim
 	public:
 		jkff(const jkff& rhs) = default;
 
-		jkff(sim::system sys) : jkff(sys, "", sys.undefined(), sys.undefined(), sys.undefined()) {}
-		jkff(sim::system sys, wire clk) : jkff(sys, "", clk, sys.undefined(), sys.undefined()) {}
-		jkff(sim::system sys, wire clk, wire j, wire k) : jkff(sys, "", clk, j, k) {}
-		jkff(sim::system sys, std::string name, wire clk, wire j, wire k) : component(sys, simtype::jkff, name, 1, 0, 2, process()) {
+		jkff(system sys) : jkff(sys, "") {}
+		jkff(system sys, std::string name) : jkff("", sys.undefined(), sys.undefined(), sys.undefined()) {}
+		jkff(wire clk) : jkff("", clk) {}
+		jkff(std::string name, wire clk) : jkff(name, clk, system(clk.systemstate()).undefined(), system(clk.systemstate()).undefined()) {}
+		jkff(wire clk, wire j, wire k) : jkff("", clk, j, k) {}
+		jkff(std::string name, wire clk, wire j, wire k) 
+			: component(clk.systemstate(), simtype::jkff, name, 1, 0, 2, process()) 
+		{
 			addinputs({ clk, j, k });
-			sys.setwirestate(getoutput(0), wirestate::low(), 0);
-			sys.setwirestate(getoutput(1), wirestate::high(), 0);
+			getsystem().setwirestate(getoutput(0), wirestate::low(), 0);
+			getsystem().setwirestate(getoutput(1), wirestate::high(), 0);
 		}
 
 		jkff& setclk(wire clk) { setinput(0, clk); return *this; }

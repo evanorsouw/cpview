@@ -30,6 +30,8 @@ namespace sim
 
 		/** @return the state of the wire */
 		wirestate state() const;
+
+		std::shared_ptr<systemstate> systemstate() const { return _system; }
 	};
 }
 

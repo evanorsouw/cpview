@@ -18,13 +18,19 @@ namespace sim
 	public:
 		clockedlatch(const clockedlatch& rhs) = default;
 		clockedlatch(system sys, uint32_t n) : clockedlatch(sys, "", n) {}
-		clockedlatch(system sys, std::string name, uint32_t n) : clockedlatch(sys, name, n, sys.undefined()) {}
-		clockedlatch(system sys, uint32_t n, wire clk) : clockedlatch(sys, "", n, clk) {}
-		clockedlatch(system sys, std::string name, uint32_t n, wire clk) : component(sys, simtype::latch, name, 1, n + 1, n, process()) { setclock(clk); }
-		clockedlatch(system sys, vector inputs) : clockedlatch(sys, "", inputs) {}
-		clockedlatch(system sys, std::string name, vector inputs) : clockedlatch(sys, name, inputs, sys.undefined()) {}
-		clockedlatch(system sys, vector inputs, wire clk) : clockedlatch(sys, "", inputs, clk) {}
-		clockedlatch(system sys, std::string name, vector inputs, wire clk) : clockedlatch(sys, name, inputs.size(), clk) { setin(inputs); }
+		clockedlatch(system sys, std::string name, uint32_t n) : clockedlatch(name, n, sys.undefined()) {}
+		clockedlatch(uint32_t n, wire clk) : clockedlatch("", n, clk) {}
+		clockedlatch(std::string name, uint32_t n, wire clk) : clockedlatch(name, sim::vector(clk.systemstate(), n), clk) {}
+		clockedlatch(vector inputs) : clockedlatch("", inputs) {}
+		clockedlatch(std::string name, vector inputs) : clockedlatch(name, inputs, inputs.getsystem().undefined()) {}
+		clockedlatch(vector inputs, wire clk) : clockedlatch("", inputs, clk) {}
+		clockedlatch(std::string name, vector inputs, wire clk) 
+			: component(clk.systemstate(), simtype::latch, name, 1, inputs.size() + 1, inputs.size(), process()) 
+		{ 
+			verifySameSystem(clk.systemstate(), inputs.getsystem());
+			setclock(clk); 
+			setin(inputs);
+		}
 
 		clockedlatch& setin(vector inputs) 
 		{
@@ -32,6 +38,7 @@ namespace sim
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
 			for (int i = 0; i < inputs.size(); i++)
 			{
+				verifySameSystem(inputs[i]);
 				setinput(i + 1, inputs[i]);
 			}
 			return *this;

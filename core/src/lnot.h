@@ -16,11 +16,11 @@ namespace sim
 	{
 	public:
 		lnot(const lnot& rhs) = default;
-		lnot(system sys, wire w) : component(sys, simtype::lor, "", 1, 0, 1, process()) { addinputs({ w }); }
+		lnot(wire w) : component(w.systemstate(), simtype::lor, "", 1, 0, 1, process()) { addinputs({ w }); }
 
-		wire operator&(const wire& rhs) const { return out() & rhs; }
-		wire operator|(const wire& rhs) const { return out() | rhs; }
-		wire operator^(const wire& rhs) const { return out() ^ rhs; }
+		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return out() & rhs; }
+		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return out() | rhs; }
+		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
 		wire operator!() const { return !out(); }
 
 		wire out() const { return *this; }

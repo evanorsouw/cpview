@@ -21,12 +21,12 @@ TEST(clockedlatch, construct)
     // act
     sim::clockedlatch lat1(sys, 2);
     sim::clockedlatch lat2(sys, "a1", 3);
-    sim::clockedlatch lat3(sys, 4, clk);
-    sim::clockedlatch lat4(sys, "a2", 5, clk);
-    sim::clockedlatch lat5(sys, vec);
-    sim::clockedlatch lat6(sys, "a3", vec);
-    sim::clockedlatch lat7(sys, vec, clk);
-    sim::clockedlatch lat8(sys, "a4", vec, clk);
+    sim::clockedlatch lat3(4, clk);
+    sim::clockedlatch lat4("a2", 5, clk);
+    sim::clockedlatch lat5(vec);
+    sim::clockedlatch lat6("a3", vec);
+    sim::clockedlatch lat7(vec, clk);
+    sim::clockedlatch lat8("a4", vec, clk);
     sys.step(2);
 
     // assert
@@ -87,7 +87,7 @@ TEST(clockedlatch, clock)
     sim::system sys;
     sim::clock clk(sys, 3);
     sim::vector vec(sys, 4);
-    sim::clockedlatch lat(sys, vec, clk);
+    sim::clockedlatch lat(vec, clk);
 
     // act
     std::vector<uint64_t> states;
@@ -108,7 +108,7 @@ TEST(clockedlatch, stream_out)
     // arrange
     std::stringstream ss;
     sim::system sys;
-    sim::clockedlatch latch(sys, sim::vector(sys, 4).setvalue(13), sim::clock(sys, 2));
+    sim::clockedlatch latch(sim::vector(sys, 4).setvalue(13), sim::clock(sys, 2));
 
     sys.step(5);
 

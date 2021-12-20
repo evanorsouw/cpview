@@ -14,7 +14,7 @@ int main()
 	auto clk1 = sim::clock(sys, 10);
 	auto clk2 = sim::clock(sys, 13);
 
-	sim::land a1(sys, clk1, clk2);
+	sim::land a1(clk1, clk2);
 
 	auto print = [&]() {
 		std::cout << clk1 << clk2 << a1 << "\n";

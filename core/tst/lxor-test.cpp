@@ -35,8 +35,8 @@ TEST(lxor_tests, construct_wires)
     auto i2 = sys.high();
 
     // act
-    sim::lxor gate1(sys, i1, i2);
-    sim::lxor gate2(sys, "aap", i1, i2);
+    sim::lxor gate1(i1, i2);
+    sim::lxor gate2("aap", i1, i2);
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -57,8 +57,8 @@ TEST(lxor_tests, construct_initializer_list)
     auto i2 = sys.high();
 
     // act
-    sim::lxor gate1(sys, { i1, i2 });
-    sim::lxor gate2(sys, "aap", { i1, i2 });
+    sim::lxor gate1({ i1, i2 });
+    sim::lxor gate2("aap", { i1, i2 });
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -80,8 +80,8 @@ TEST(lxor_tests, construct_vector)
     auto vec = sim::vector(sys, i1, i2);
 
     // act
-    sim::lxor gate1(sys, vec);
-    sim::lxor gate2(sys, "aap", vec);
+    sim::lxor gate1(vec);
+    sim::lxor gate2("aap", vec);
 
     // assert
     ASSERT_EQ(gate1.name(), "unnamed0000");
@@ -101,7 +101,7 @@ static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate ex
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lxor gate(sys, i1, i2, i3);
+    sim::lxor gate(i1, i2, i3);
     sys.step(1);
 
     // act
@@ -129,7 +129,7 @@ TEST(lxor_tests, process_latency)
     sim::system sys;
     sim::input i1(sys, wirestate::low());
     sim::input i2(sys, wirestate::high());
-    sim::lxor gate(sys, i1, i2);
+    sim::lxor gate(i1, i2);
     gate.setlatency(3);
     sys.step(1);
 
@@ -154,7 +154,7 @@ static void verifyOperatorAnd(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lxor gate(sys, i1, i2);
+    sim::lxor gate(i1, i2);
 
     // act
     auto w = gate & i3;
@@ -188,7 +188,7 @@ static void verifyOperatorOr(wirestate s1, wirestate s2, wirestate s3, wirestate
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lxor gate(sys, i1, i2);
+    sim::lxor gate(i1, i2);
 
     // act
     auto w = gate | i3;
@@ -222,7 +222,7 @@ static void verifyOperatorXor(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lxor gate(sys, i1, i2);
+    sim::lxor gate(i1, i2);
 
     // act
     auto w = gate ^ i3;
@@ -256,7 +256,7 @@ TEST(lxor_tests, stream_out)
     std::stringstream ss;
     sim::system sys;
     sim::input i(sys, wirestate::low());
-    sim::lxor gate(sys, i, sys.high());
+    sim::lxor gate(i, sys.high());
 
     // act
     ss << gate;

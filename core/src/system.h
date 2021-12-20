@@ -19,6 +19,12 @@ namespace sim
 		system(std::shared_ptr<systemstate> state) : _state(state) {}
 		system(const system& rhs) = default;
 
+		void verifySame(const std::shared_ptr<systemstate> rhs) const { verifySame(_state, rhs); }
+		static void verifySame(const std::shared_ptr<systemstate> lhs, const std::shared_ptr<systemstate> rhs) {
+			if (lhs.get() != rhs.get())
+				throw std::invalid_argument("attempt to combine different systems");
+		}
+
 		void registercomponent(std::shared_ptr<componentstate> component);
 
 		wire low() { return wire(_state, 0); }

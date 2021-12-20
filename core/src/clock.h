@@ -23,9 +23,9 @@ namespace sim
 			sys.setwirestate(getoutput(0), wirestate::low(), 0);
 		}
 
-		wire operator&(const wire& rhs) const { return out() & rhs; }
-		wire operator|(const wire& rhs) const { return out() | rhs; }
-		wire operator^(const wire& rhs) const { return out() ^ rhs; }
+		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return out() & rhs; }
+		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return out() | rhs; }
+		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
 		wire operator!() const { return !out(); }
 
 		wire out() const { return *this; }

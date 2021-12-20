@@ -18,13 +18,18 @@ namespace sim
 	public:
 		gatedlatch(const gatedlatch& rhs) = default;
 		gatedlatch(system sys, uint32_t n) : gatedlatch(sys, "", n) {}
-		gatedlatch(system sys, std::string name, uint32_t n) : gatedlatch(sys, name, n, sys.undefined()) {}
-		gatedlatch(system sys, uint32_t n, wire enable) : gatedlatch(sys, "", n, enable) {}
-		gatedlatch(system sys, std::string name, uint32_t n, wire enable) : component(sys, simtype::latch, name, 1, n + 1, n, process()) { setenable(enable); }
-		gatedlatch(system sys, vector inputs) : gatedlatch(sys, "", inputs) {}
-		gatedlatch(system sys, std::string name, vector inputs) : gatedlatch(sys, name, inputs, sys.undefined()) {}
-		gatedlatch(system sys, vector inputs, wire enable) : gatedlatch(sys, "", inputs, enable) {}
-		gatedlatch(system sys, std::string name, vector inputs, wire enable) : gatedlatch(sys, name, inputs.size(), enable) { setin(inputs); }
+		gatedlatch(system sys, std::string name, uint32_t n) : gatedlatch(name, n, sys.undefined()) {}
+		gatedlatch(uint32_t n, wire enable) : gatedlatch("", n, enable) {}
+		gatedlatch(std::string name, uint32_t n, wire enable) : gatedlatch(name, sim::vector(enable.systemstate(), n), enable) {}
+		gatedlatch(vector inputs) : gatedlatch("", inputs, inputs.getsystem().undefined()) {}
+		gatedlatch(std::string name, vector inputs) : gatedlatch(name, inputs, inputs.getsystem().undefined()) {}
+		gatedlatch(vector inputs, wire enable) : gatedlatch("", inputs, enable) {}
+		gatedlatch(std::string name, vector inputs, wire enable) 
+			: component(enable.systemstate(), simtype::latch, name, 1, inputs.size() + 1, inputs.size(), process()) 
+		{ 
+			setenable(enable);
+			setin(inputs); 
+		}
 
 		gatedlatch& setin(vector inputs) 
 		{
@@ -32,6 +37,7 @@ namespace sim
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
 			for (int i = 0; i < inputs.size(); i++)
 			{
+				verifySameSystem(inputs[i]);
 				setinput(i + 1, inputs[i]);
 			}
 			return *this;

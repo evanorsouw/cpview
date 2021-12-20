@@ -18,24 +18,25 @@ namespace sim
 	public:
 		lor(const lor& rhs) = default;
 
-		lor(sim::system sys, wire c1, wire c2) : lor(sys, "", { c1, c2 }) {}
-		lor(sim::system sys, std::string name, wire c1, wire c2) : lor(sys, name, { c1, c2 }) {}
-		lor(sim::system sys, wire c1, wire c2, wire c3) : lor(sys, "", { c1, c2, c3 }) {}
-		lor(sim::system sys, std::string name, wire c1, wire c2, wire c3) : lor(sys, name, { c1, c2, c3 }) {}
-		lor(sim::system sys, wire c1, wire c2, wire c3, wire c4) : lor(sys, "", { c1, c2, c3, c4 }) {}
-		lor(sim::system sys, std::string name, wire c1, wire c2, wire c3, wire c4) : lor(sys, name, { c1, c2, c3, c4 }) {}
-		lor(sim::system sys, int ninputs) : lor(sys, "", ninputs) {}
+		lor(wire c1, wire c2) : lor("", { c1, c2 }) {}
+		lor(std::string name, wire c1, wire c2) : lor(name, { c1, c2 }) {}
+		lor(wire c1, wire c2, wire c3) : lor("", { c1, c2, c3 }) {}
+		lor(std::string name, wire c1, wire c2, wire c3) : lor(name, { c1, c2, c3 }) {}
+		lor(wire c1, wire c2, wire c3, wire c4) : lor("", { c1, c2, c3, c4 }) {}
+		lor(std::string name, wire c1, wire c2, wire c3, wire c4) : lor(name, { c1, c2, c3, c4 }) {}
+		lor(sim::system sys, uint32_t ninputs) : lor(sys, "", ninputs) {}
+		lor(sim::system sys, std::string name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
+		lor(std::initializer_list<wire> inputs) : lor("", inputs) {}
+		lor(std::string name, std::initializer_list<wire> inputs) : lor(name, sim::vector(inputs)) {}
+		lor(vector inputs) : lor("", inputs) {}
+		lor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lor, name, 1, 0, 1, process())
+		{
+			addinputs(inputs);
+		}
 
-		lor(sim::system sys, uint32_t ninputs) : component(sys, simtype::lor, "", 1, ninputs, 1, process()) {}
-		lor(sim::system sys, std::string name, uint32_t ninputs) : component(sys, simtype::lor, name, 1, ninputs, 1, process()) {}
-		lor(sim::system sys, std::initializer_list<wire> inputs) : component(sys, simtype::lor, "", 1, 0, 1, process()) { addinputs(inputs); }
-		lor(sim::system sys, std::string name, std::initializer_list<wire> inputs) : component(sys, simtype::lor, name, 1, 0, 1, process()) { addinputs(inputs); }
-		lor(sim::system sys, vector inputs) : component(sys, simtype::lor, "", 1, 0, 1, process()) { addinputs(inputs); }
-		lor(sim::system sys, std::string name, vector inputs) : component(sys, simtype::lor, name, 1, 0, 1, process()) { addinputs(inputs); }
-
-		wire operator&(const wire& rhs) const { return out() & rhs; }
-		wire operator|(const wire& rhs) const { return out() | rhs; }
-		wire operator^(const wire& rhs) const { return out() ^ rhs; }
+		wire operator&(const wire & rhs) const { verifySameSystem(rhs); return out() & rhs; }
+		wire operator|(const wire & rhs) const { verifySameSystem(rhs); return out() | rhs; }
+		wire operator^(const wire & rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
 		wire operator!() const { return !out(); }
 
 		wire out() const { return *this; }
