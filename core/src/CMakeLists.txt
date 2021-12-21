@@ -2,7 +2,7 @@
 
 file(GLOB_RECURSE SOURCES LIST_DIRECTORIES true *.h *.cpp)
 
-add_library(${BINARY} STATIC ${SOURCES}  "mux.h")
+add_library(${BINARY} STATIC ${SOURCES})
 target_include_directories(${BINARY} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(${BINARY} PUBLIC)
 

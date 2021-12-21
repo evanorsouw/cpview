@@ -25,6 +25,7 @@ namespace sim
 		clockedlatch,
 		mux,
 		bus,
+		driver,
 		custom,
 		ntypes
 	};

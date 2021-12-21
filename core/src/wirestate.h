@@ -215,6 +215,10 @@ inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 		s << "1";
 	else if (rhs.isLow())
 		s << "0";
+	else if (rhs.isShort())
+		s << "x";
+	else if (rhs.isOpen())
+		s << "-";
 	else
 		s << "?";
 	return s;
