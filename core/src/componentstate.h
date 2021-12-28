@@ -19,6 +19,8 @@ namespace sim
 	class componentstate
 	{
 	public:
+		~componentstate() { delete data; }
+	public:
 		uint32_t id = -1;
 		simtype type = simtype::custom;
 		std::string name;
@@ -26,7 +28,7 @@ namespace sim
 		std::vector<uint32_t> inputs;
 		std::vector<uint32_t> outputs;
 		std::function<wallclock(std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)> process;
-		uint32_t config0;
+		void *data = 0;
 	};
 
 }

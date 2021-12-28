@@ -16,36 +16,44 @@ namespace sim
 	class mux : public component
 	{
 	public:
+		struct muxdata {
+			uint32_t nselector;
+		};
+	public:
 		mux(const mux& rhs) = default;
 
 		mux(sim::system sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
 		mux(sim::system sys, std::string name, uint32_t n, uint32_t nselector) : component(sys, simtype::mux, name, 1, nselector + (n << nselector), n, process()) 
 		{ 
-			setconfig(0, nselector);
+			auto data = new muxdata();
+			data->nselector = nselector;
+			setcompdata(data);
 		}
 
 		mux& setin(uint32_t idx, vector inputs) 
 		{
-			if (inputs.size() != n())
+			if (inputs.size() != getnoutputs())
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
-			for (auto i=0u; i<n(); ++i)
+			auto data = getcompdata<muxdata>();
+			for (auto i=0u; i<getnoutputs(); ++i)
 			{
-				setinput(nselector() + idx * n() + i, inputs[i]);
+				setinput(data->nselector + idx * getnoutputs() + i, inputs[i]);
 			}
 			return *this;
 		}
-		vector getin(uint32_t idx) const { return getinputvector(idx * n(), n()); }
+		vector getin(uint32_t idx) const { return getinputvector(idx * getnoutputs(), getnoutputs()); }
 		mux& setsel(vector selector)
 		{
-			if (selector.size() != nselector())
-				throw std::invalid_argument("selector size='" + std::to_string(selector.size()) + "' does not match excepted size='" + std::to_string(nselector()) + "'");
-			for (auto i = 0u; i < nselector(); ++i)
+			auto data = getcompdata<muxdata>();
+			if (selector.size() != data->nselector)
+				throw std::invalid_argument("selector size='" + std::to_string(selector.size()) + "' does not match excepted size='" + std::to_string(data->nselector) + "'");
+			for (auto i = 0u; i < data->nselector; ++i)
 			{
 				setinput(i, selector[i]);
 			}
 			return *this;
 		}
-		vector getsel() const { return getinputvector(0, nselector()); }
+		vector getsel() const { return getinputvector(0, getcompdata<muxdata>()->nselector); }
 
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
@@ -55,7 +63,8 @@ namespace sim
 			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
 			{
 				uint32_t sel = 0;
-				for (auto i=0u; i < comp->config0; i++)
+				auto data = (muxdata*)(comp->data);
+				for (auto i=0u; i < data->nselector; i++)
 				{
 					auto state = cachedoutputs[comp->inputs[i]];
 					if (state.isUndefined())
@@ -65,7 +74,7 @@ namespace sim
 					}
 					sel = sel * 2 + state.logicstate();
 				}
-				auto idx = comp->config0 + sel * comp->outputs.size();
+				auto idx = data->nselector + sel * comp->outputs.size();
 				auto componentstable = wallclock::max();
 				auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 				for (int i = comp->outputs.size(); i-- > 0; )
@@ -81,9 +90,6 @@ namespace sim
 				return nextstable;
 			};
 		}
-
-		uint32_t nselector() const { return getconfig(0); }
-		uint32_t n() const { return getnoutputs(); }
 	};
 }
 

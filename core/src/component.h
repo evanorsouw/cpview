@@ -47,7 +47,6 @@ namespace sim
 	public:
 		virtual ~component() {}
 
-
 		void setinput(uint32_t idx, wire input);
 		void addinputs(std::initializer_list<wire> inputs) { addinputs(vector(inputs)); }
 		void addinputs(const vector& inputs);
@@ -60,8 +59,8 @@ namespace sim
 		void setlatency(uint32_t latency) { _state->latency = latency; }
 		uint32_t getlatency() const { return _state->latency; }
 
-		void setconfig(uint32_t idx, uint32_t configValue);
-		uint32_t getconfig(uint32_t idx) const;
+		void setcompdata(void* data) { _state->data = data; }
+		template <typename T> T* getcompdata() const { return (T*)(_state->data); }
 
 		const std::string& name() const { return _state->name; }
 		size_t getninputs() const { return _state->inputs.size(); }

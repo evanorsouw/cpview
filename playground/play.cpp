@@ -7,11 +7,14 @@
 #include "input.h"
 #include "land.h"
 #include "clock.h"
+#include "memory.h"
 #include "system.h"
 
 int main()
 {
 	sim::system sys;
+
+	sim::memory(sys, 16, 8);
 
 	auto clk1 = sim::driver(sim::clock(sys, 10), sim::outputtype::PushPull);
 	auto clk2 = sim::driver(sim::clock(sys, 13), sim::outputtype::PushPull);

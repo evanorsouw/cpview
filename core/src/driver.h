@@ -14,6 +14,11 @@ namespace sim {
 	class driver : public component
 	{
 	public:
+		struct driverdata {
+			outputtype type;
+		};
+
+	public:
 		driver(const driver& rhs) = default;
 		driver(wire input, outputtype type=outputtype::PushPull) : driver("", input, type) {}
 		driver(std::string name, wire input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
@@ -22,14 +27,9 @@ namespace sim {
 			: component(getSystemAndThrowIfEmpty(inputs), simtype::driver, name, 0, 1, inputs.size(), process())
 		{
 			addinputs(inputs);
-			switch (type)
-			{
-			case outputtype::PullUp:
-			case outputtype::PullDown:
-				setinput(0, getsystem().high());
-				break;
-			}
-			setconfig(0, (int)type);
+			auto data = new driverdata();
+			data->type = type;
+			setcompdata(data);
 		}
 
 		driver& oe(wire oe)
@@ -46,7 +46,7 @@ namespace sim {
 			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
 			{
 				auto oe = cachedoutputs[comp->inputs[0]];
-				auto type = (outputtype)comp->config0;
+				auto data = (driverdata*)(comp->data);
 				auto nextstable = sys->now + 1;
 				for (int i = 0; i < comp->outputs.size(); ++i)
 				{
@@ -54,11 +54,11 @@ namespace sim {
 					if (oe.isHigh())
 					{
 						nextstate = cachedoutputs[comp->inputs[i + 1]];
-						if (type == outputtype::PullDown && nextstate.isLow())
+						if (data->type == outputtype::PullDown && nextstate.isLow())
 						{
 							nextstate = wirestate::low(false);
 						}
-						else if (type == outputtype::PullUp && nextstate.isHigh())
+						else if (data->type == outputtype::PullUp && nextstate.isHigh())
 						{
 							nextstate = wirestate::high(false);
 						}

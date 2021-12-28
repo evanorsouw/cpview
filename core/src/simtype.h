@@ -26,6 +26,7 @@ namespace sim
 		mux,
 		bus,
 		driver,
+		memory,
 		custom,
 		ntypes
 	};

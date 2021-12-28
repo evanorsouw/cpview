@@ -63,24 +63,6 @@ sim::system sim::component::getsystem() const
 	return system(_system);
 }
 
-void sim::component::setconfig(uint32_t idx, uint32_t configValue)
-{
-	if (idx == 0)
-	{
-		_state->config0 = configValue;
-		return;
-	}
-	throw std::invalid_argument("invaid config idx='" + std::to_string(idx) + "'");
-}
-
-uint32_t sim::component::getconfig(uint32_t idx) const
-{
-	if (idx == 0)
-		return _state->config0;
-
-	throw std::invalid_argument("invaid config idx='" + std::to_string(idx) + "'");
-}
-
 sim::wire sim::component::getoutput(uint32_t idx) const
 {
 	if (idx >= _state->outputs.size())
