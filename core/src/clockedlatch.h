@@ -32,6 +32,8 @@ namespace sim
 			setin(inputs);
 		}
 
+		clockedlatch &operator =(const vector& rhs) { return setin(rhs); };
+
 		clockedlatch& setin(vector inputs) 
 		{
 			if (inputs.size() != getnoutputs())

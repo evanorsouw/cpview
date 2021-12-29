@@ -23,12 +23,15 @@ namespace sim
     public:
         vector(const sim::vector& rhs) = default;
         vector(sim::system sys, uint32_t n);
-        vector(sim::system sys, wire i0) : vector(sys, { i0 }) {}
-        vector(sim::system sys, wire i1, wire i0) : vector(sys, { i1, i0 }) {}
-        vector(sim::system sys, wire i2, wire i1, wire i0) : vector(sys, { i2,i1,i0 }) {}
-        vector(sim::system sys, wire i3, wire i2, wire i1, wire i0) : vector(sys, { i3,i2,i1,i0 }) {}
-        vector(sim::system sys, std::initializer_list<wire> inputs) : vector(inputs) {}
+        vector(wire i0) : vector({ i0 }) {}
+        vector(wire i1, wire i0) : vector({ i1, i0 }) {}
+        vector(wire i2, wire i1, wire i0) : vector({ i2,i1,i0 }) {}
+        vector(wire i3, wire i2, wire i1, wire i0) : vector({ i3,i2,i1,i0 }) {}
         vector(std::initializer_list<wire> inputs);
+
+        static vector fromLiteral(sim::system sys, uint32_t n, uint64_t value) {
+            return vector(sys, n).setvalue(value);
+        }
 
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }

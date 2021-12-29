@@ -16,7 +16,7 @@ TEST(clockedlatch, construct)
     // arrange
     sim::system sys;
     sim::input clk(sys, wirestate::low());
-    sim::vector vec(sys, { sys.low(), sys.low(), sys.high() });
+    sim::vector vec({ sys.low(), sys.low(), sys.high() });
 
     // act
     sim::clockedlatch lat1(sys, 2);

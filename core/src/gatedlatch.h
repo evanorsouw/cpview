@@ -31,6 +31,8 @@ namespace sim
 			setin(inputs); 
 		}
 
+		gatedlatch& operator =(const vector& rhs) { return setin(rhs); };
+
 		gatedlatch& setin(vector inputs) 
 		{
 			if (inputs.size() != getnoutputs())

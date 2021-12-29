@@ -63,23 +63,23 @@ TEST(mux_tests, select)
 {
     sim::system sys;
 
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.low(), sys.low()), "lllh");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.low(), sys.high()), "llhl");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.high(), sys.low()), "llhh");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.high(), sys.high()), "lhll");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.low()), "lllh");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.high()), "llhl");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.low()), "llhh");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.high()), "lhll");
 
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys, sys.low(), sys.low()), "llllllll");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys, sys.low(), sys.high()), "hhhhhhhh");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys, sys.high(), sys.low()), "hhhhhlhl");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys, sys.high(), sys.high()), "llllhlhl");
+    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.low()), "llllllll");
+    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.high()), "hhhhhhhh");
+    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.low()), "hhhhhlhl");
+    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.high()), "llllhlhl");
 }
 
 TEST(mux_tests, select_selector_undefined)
 {
     sim::system sys;
 
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.undefined(), sys.low()), "xxxx");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys, sys.low(), sys.undefined()), "xxxx");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "xxxx");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "xxxx");
 }
 
 TEST(mux_tests, select_input_undefined)
@@ -112,9 +112,9 @@ TEST(mux_tests, stream_out)
     sim::system sys;
     sim::input i(sys, wirestate::low());
     sim::mux m(sys, 3, 1);
-    m.setin(0, sim::vector(sys, sys.low(), sys.low(), sys.low()));
-    m.setin(1, sim::vector(sys, sys.high(), sys.high(), sys.high()));
-    m.setsel(sim::vector(sys,i));
+    m.setin(0, sim::vector(sys.low(), sys.low(), sys.low()));
+    m.setin(1, sim::vector(sys.high(), sys.high(), sys.high()));
+    m.setsel(sim::vector(i));
 
     // act
     ss << m;

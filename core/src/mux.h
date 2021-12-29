@@ -29,6 +29,29 @@ namespace sim
 			data->nselector = nselector;
 			setcompdata(data);
 		}
+		mux(sim::wire selector, sim::vector input0, sim::vector input1) : mux("", selector, { input0, input1 }) {}
+		mux(std::string name, sim::wire selector, sim::vector input0, sim::vector input1) : mux(name, selector, { input0, input1 }) {}
+		mux(sim::vector selector, sim::vector input0, sim::vector input1) : mux("", selector, { input0, input1 }) {}
+		mux(std::string name, sim::vector selector, sim::vector input0, sim::vector input1) : mux(name, selector, { input0, input1 }) {}
+		mux(std::string name, sim::wire selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
+		mux(sim::vector selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux("", selector, { input0, input1, input2,input3 }) {}
+		mux(std::string name, sim::vector selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
+		mux(sim::wire selector, std::initializer_list<vector> inputs) : mux("", sim::vector(selector), inputs) {}
+		mux(std::string name, sim::wire selector, std::initializer_list<vector> inputs) : mux(name, sim::vector(selector), inputs) {}
+		mux(sim::vector selector, std::initializer_list<vector> inputs) : mux("", selector, inputs) {}
+		mux(std::string name, sim::vector selector, std::initializer_list<vector> inputs)
+			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, selector.size() + inputs.size() * getInputSize(inputs), getInputSize(inputs), process())
+		{
+			auto data = new muxdata();
+			data->nselector = selector.size();
+			setcompdata(data);	
+			setsel(selector);
+			auto i = 0;
+			for (auto it = inputs.begin(); it != inputs.end(); ++it)
+			{
+				setin(i++, *it);
+			}
+		}
 
 		mux& setin(uint32_t idx, vector inputs) 
 		{
@@ -37,6 +60,7 @@ namespace sim
 			auto data = getcompdata<muxdata>();
 			for (auto i=0u; i<getnoutputs(); ++i)
 			{
+				verifySameSystem(inputs[i]);
 				setinput(data->nselector + idx * getnoutputs() + i, inputs[i]);
 			}
 			return *this;
@@ -55,6 +79,7 @@ namespace sim
 		}
 		vector getsel() const { return getinputvector(0, getcompdata<muxdata>()->nselector); }
 
+		operator vector() const { return q(); }
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
 	private:
@@ -90,13 +115,20 @@ namespace sim
 				return nextstable;
 			};
 		}
+
+		uint32_t getInputSize(std::initializer_list<vector> inputs)
+		{
+			if (inputs.size() == 0)
+				throw std::invalid_argument("inputs may not be an empty list");
+			return inputs.begin()->size();
+		}
 	};
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::mux& rhs)
 {
 	auto q = rhs.q();
-	for (auto i = 0; i < rhs.getnoutputs(); i++)
+	for (auto i = rhs.getnoutputs(); i-->0; )
 	{
 		s << rhs.getwirestate(q[i]);
 	}

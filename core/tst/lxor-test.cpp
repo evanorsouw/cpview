@@ -77,7 +77,7 @@ TEST(lxor_tests, construct_vector)
 
     auto i1 = sys.low();
     auto i2 = sys.high();
-    auto vec = sim::vector(sys, i1, i2);
+    auto vec = sim::vector(i1, i2);
 
     // act
     sim::lxor gate1(vec);

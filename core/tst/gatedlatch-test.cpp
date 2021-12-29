@@ -15,7 +15,7 @@ TEST(gatedlatch_tests, construct)
     // arrange
     sim::system sys;
     sim::input enable(sys, wirestate::low());
-    sim::vector vec(sys, { sys.low(), sys.low(), sys.high() });
+    sim::vector vec({ sys.low(), sys.low(), sys.high() });
 
     // act
     sim::gatedlatch lat1(sys, 2);
@@ -86,8 +86,8 @@ TEST(gatedlatch_tests, enable)
     sim::system sys;
     sim::input i1(sys, wirestate::low());
     sim::input enable2(sys, wirestate::high());
-    sim::gatedlatch lat1(sim::vector(sys,i1), sys.high());
-    sim::gatedlatch lat2(sim::vector(sys,i1), enable2);
+    sim::gatedlatch lat1(sim::vector(i1), sys.high());
+    sim::gatedlatch lat2(sim::vector(i1), enable2);
 
     // act
     sys.step(1);
@@ -108,7 +108,7 @@ TEST(gatedlatch_tests, stream_out)
     sim::input enable(sys, wirestate::high());
     sim::input i1(sys, wirestate::low());
     sim::input i2(sys, wirestate::high());
-    sim::vector vec(sys, {i1, i2});
+    sim::vector vec({i1, i2});
     sim::gatedlatch latch(vec, enable);
 
     // act
