@@ -39,7 +39,7 @@ namespace sim
         sim::vector &setvalue(uint64_t value);
         uint64_t getvalue() const;
 
-        size_t size() const { return _bits.size(); }
+        uint32_t size() const { return (uint32_t)_bits.size(); }
         wire operator [](uint32_t idx) const { return _bits[idx]; }
         wire& operator [](uint32_t idx) { return _bits[idx]; }
 
@@ -49,7 +49,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::vector& rhs)
 {
-    for (auto i = rhs.size(); i-->0;)
+    for (uint32_t i = rhs.size(); i-->0u;)
     {
         s << rhs[i];
     }

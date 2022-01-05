@@ -78,7 +78,12 @@ namespace sim
 				if (cs.isLow() && oe.isLow() && we.isHigh())
 				{	// read
 					auto address = getAddress(data, sys.get(), comp.get());
-					auto word = data->bytes[address];
+					uint64_t word = 0;
+					for (int i = data->bytesperword; i-- > 0;)
+					{
+						word = (word << 8) | data->bytes[address + i];
+					}
+
 					for (auto i = 0u; i < data->wordsize; i++)
 					{
 						auto bit = word & (1ll << i);
@@ -88,15 +93,19 @@ namespace sim
 				else if (cs.isLow() && we.isLow() && !oe.isUndefined())
 				{	// write
 					auto address = getAddress(data, sys.get(), comp.get());
-					auto word = 0ll;
+					uint64_t word = 0;
 					for (auto i = 0u; i < data->wordsize; i++)
 					{
-						if (sys->cachedwirestates[comp->inputs[3 + data->addresslines + i]].isHigh())
+						if (sys->cachedwirestates[comp->inputs[(uint32_t)(3 + data->addresslines + i)]].isHigh())
 						{
-							word |= 1u << i;
+							word |= (uint64_t)(1ull << i);
 						}
 					}
-					data->bytes[address] = word;
+					for (int i = data->bytesperword; i-- > 0;)
+					{
+						data->bytes[address + i] = word & 0xFF;
+						word >>= 8;
+					}
 				}
 				else
 				{	// chip not selected or read with outputs disabled
@@ -111,15 +120,15 @@ namespace sim
 
 		static uint32_t getAddress(memorydata *data, systemstate *sys, componentstate *comp)
 		{
-			auto address = 0ll;
-			for (int i = 0; i < data->addresslines; i++)
+			uint64_t address = 0;
+			for (auto i = 0u; i < data->addresslines; i++)
 			{
-				if (sys->cachedwirestates[comp->inputs[3 + data->addresslines - 1 - i]].isHigh())
+				if (sys->cachedwirestates[comp->inputs[(uint32_t)(3 + data->addresslines - 1 - i)]].isHigh())
 				{
-					address |= 1 << i;
+					address |= (uint64_t)1u << i;
 				}
 			}
-			return address * data->bytesperword;
+			return (uint32_t)(address * data->bytesperword);
 		}
 	};
 }

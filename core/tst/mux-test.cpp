@@ -52,7 +52,7 @@ static void mux_select(sim::mux mux, std::vector<int> values, sim::vector select
 
     // assert
     std::vector<wirestate> states;
-    for (int i = 0; i < mux.q().size(); ++i)
+    for (auto i = 0u; i < mux.q().size(); ++i)
     {
         states.push_back(mux.q()[i].state());
     }
@@ -86,7 +86,7 @@ TEST(mux_tests, select_input_undefined)
 {
     // arrange
     sim::system sys;
-    sim:mux mux(sys, 4, 1);
+    sim::mux mux(sys, 4, 1);
 
     mux.setin(0, stringToVector(sys, "lxhl"));
     mux.setin(1, stringToVector(sys, "hllh"));

@@ -47,24 +47,37 @@ namespace sim
 	public:
 		virtual ~component() {}
 
-		void setinput(uint32_t idx, wire input);
-		void addinputs(std::initializer_list<wire> inputs) { addinputs(vector(inputs)); }
-		void addinputs(const vector& inputs);
-
 		/** First output is the default output of the component */
 		operator wire() const { return getoutput(0); }
 
+		/** Set the latency of this component in clock cycles. 
+		 * The effects of chaning inputs is only seen after latency clockticks.
+		 */
+		void setlatency(uint32_t latency) { _state->latency = latency; }
+
+		/** Get the latency of this component in clock cycles */
+		uint32_t getlatency() const { return _state->latency; }
+
+		/** Get the symbolic name for this component assigned during creation */
+		const std::string& name() const { return _state->name; }
+
+		/** @return the number of inputs for this component */
+		uint32_t getninputs() const { return (uint32_t)_state->inputs.size(); }
+
+		/** @return the number of outputs for this component */
+		uint32_t getnoutputs() const { return (uint32_t)_state->outputs.size(); }
+
+		/** @return the system associated with this component */
 		system getsystem() const;
 
-		void setlatency(uint32_t latency) { _state->latency = latency; }
-		uint32_t getlatency() const { return _state->latency; }
+	protected:
+		void setinput(uint32_t idx, wire input);
+		void setinputs(uint32_t firstidx, vector inputs);
+		void addinputs(std::initializer_list<wire> inputs) { addinputs(vector(inputs)); }
+		void addinputs(const vector& inputs);
 
 		void setcompdata(void* data) { _state->data = data; }
 		template <typename T> T* getcompdata() const { return (T*)(_state->data); }
-
-		const std::string& name() const { return _state->name; }
-		size_t getninputs() const { return _state->inputs.size(); }
-		size_t getnoutputs() const { return _state->outputs.size(); }
 
 		wire getinput(uint32_t idx) const { return wire(_system, _state->inputs[idx]); }
 		vector getinputvector(uint32_t offset, uint32_t n) const;
@@ -72,7 +85,6 @@ namespace sim
 		vector getoutputvector(uint32_t offset, uint32_t n) const;
 		wirestate getwirestate(wire wire) const;
 		wallclock setwirestate(wire wire, wirestate state);
-		wallclock setwirestate(wire wire, wirestate state, uint32_t latency);
 
 		virtual std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process() 
 		{ 

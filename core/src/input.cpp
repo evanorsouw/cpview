@@ -8,13 +8,8 @@ sim::input::input(system sys, std::string name, wirestate initialvalue)
 	*this = initialvalue;
 }
 
-sim::wire sim::input::operator&(const wire& rhs) const
-{
-	return sim::land(out(), rhs);
-}
-
 sim::input& sim::input::operator=(const wirestate& rhs)
 {
-	setwirestate(getoutput(0), rhs);
+	setwirestate(getoutput(), rhs);
 	return *this;
 }

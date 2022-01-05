@@ -41,6 +41,14 @@ void sim::component::setinput(uint32_t idx, wire wire)
 	_state->inputs[idx] = wire.id();
 }
 
+void sim::component::setinputs(uint32_t firstidx, vector inputs)
+{
+	for (auto i = 0u; i < inputs.size(); ++i)
+	{
+		setinput(firstidx + i, inputs[i]);
+	}
+}
+
 void sim::component::addinputs(const vector &inputs)
 {
 	for (auto it = inputs.begin(); it != inputs.end(); ++it)

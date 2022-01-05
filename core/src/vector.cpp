@@ -37,7 +37,8 @@ sim::vector &sim::vector::setvalue(uint64_t value)
 	sim::system sys(_system);
 	for (auto i = 0u; i < _bits.size(); ++i)
 	{
-		_bits[i] =  (value & (1<<i)) ? sys.high() : sys.low();
+		_bits[i] =  (value & 1) ? sys.high() : sys.low();
+		value >>= 1;
 	}
 	return *this;
 }
@@ -45,11 +46,12 @@ sim::vector &sim::vector::setvalue(uint64_t value)
 uint64_t sim::vector::getvalue() const
 {
 	uint64_t value = 0;
-	for (auto i = 0u; i < _bits.size(); ++i)
+	for (auto i = _bits.size(); i-->0;)
 	{
+		value <<= 1;
 		if (_bits[i].state().isHigh())
 		{
-			value |= 1 << i;
+			value |= 1;
 		}
 	}
 	return value;

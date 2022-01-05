@@ -37,7 +37,7 @@ namespace sim
 		{
 			if (inputs.size() != getnoutputs())
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
-			for (int i = 0; i < inputs.size(); i++)
+			for (auto i = 0u; i < inputs.size(); i++)
 			{
 				verifySameSystem(inputs[i]);
 				setinput(i + 1, inputs[i]);

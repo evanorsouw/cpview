@@ -34,23 +34,10 @@ namespace sim
 
 		clockedlatch &operator =(const vector& rhs) { return setin(rhs); };
 
-		clockedlatch& setin(vector inputs) 
-		{
-			if (inputs.size() != getnoutputs())
-				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
-			for (int i = 0; i < inputs.size(); i++)
-			{
-				verifySameSystem(inputs[i]);
-				setinput(i + 1, inputs[i]);
-			}
-			return *this;
-		}
+		clockedlatch& setin(vector inputs) { setinputs(1, inputs); return *this; }
 		vector getin() const { return getinputvector(1, getnoutputs()); }
-		clockedlatch& setclock(wire clk)
-		{
-			setinput(0, clk);
-			return *this;
-		}
+
+		clockedlatch& setclock(wire clk) { setinput(0, clk); return *this; }
 		wire getclock() const { return getinput(0); }
 
 		vector q() const { return getoutputvector(0, getnoutputs()); }
@@ -67,7 +54,7 @@ namespace sim
 					for (auto i = 0u; i < comp->outputs.size(); i++)
 					{
 						auto state = sys->wirestates[comp->outputs[i]];
-						auto nextstate = cachedoutputs[comp->inputs[i + 1]];
+						auto nextstate = cachedoutputs[comp->inputs[(uint32_t)(i + 1)]];
 						if (state.get().logicstate() != nextstate.logicstate())
 						{
 							state.set(nextstate, nextstable);
@@ -82,8 +69,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::clockedlatch& rhs)
 {
-	s << rhs.q();
-	return s;
+	return s << rhs.q();
 }
 
 #endif

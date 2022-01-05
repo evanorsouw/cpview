@@ -31,7 +31,7 @@ std::vector<sim::wirestate> sim::stringToWirestate(std::string states, bool inve
 
 sim::vector sim::stringToVector(sim::system sys, std::string wireStates)
 {
-    sim::vector v(sys, wireStates.size());
+    sim::vector v(sys, (uint32_t)wireStates.size());
 
     for (auto i=0u; i<wireStates.size(); ++i)
     {

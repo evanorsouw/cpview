@@ -44,13 +44,13 @@ TEST(clockedlatch, construct)
     ASSERT_THAT(lat3.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat3.getnoutputs(), 4);
     ASSERT_EQ(lat3.getninputs(), 5);
-    ASSERT_EQ(lat3.getclock().id(), clk.out().id());
+    ASSERT_EQ(lat3.getclock().id(), clk.getoutput().id());
     ASSERT_EQ(lat3.getin()[0].id(), sys.undefined().id());
 
     ASSERT_EQ(lat4.name(), "a2");
     ASSERT_EQ(lat4.getnoutputs(), 5);
     ASSERT_EQ(lat4.getninputs(), 6);
-    ASSERT_EQ(lat4.getclock().id(), clk.out().id());
+    ASSERT_EQ(lat4.getclock().id(), clk.getoutput().id());
     ASSERT_EQ(lat4.getin()[0].id(), sys.undefined().id());
 
     ASSERT_THAT(lat5.name(), testing::StartsWith("unname"));
@@ -70,13 +70,13 @@ TEST(clockedlatch, construct)
     ASSERT_THAT(lat7.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat7.getnoutputs(), 3);
     ASSERT_EQ(lat7.getninputs(), 4);
-    ASSERT_EQ(lat7.getclock().id(), clk.out().id());
+    ASSERT_EQ(lat7.getclock().id(), clk.getoutput().id());
     ASSERT_EQ(lat7.getin()[0].id(), sys.low().id());
 
     ASSERT_EQ(lat8.name(), "a4");
     ASSERT_EQ(lat8.getnoutputs(), 3);
     ASSERT_EQ(lat8.getninputs(), 4);
-    ASSERT_EQ(lat8.getclock().id(), clk.out().id());
+    ASSERT_EQ(lat8.getclock().id(), clk.getoutput().id());
     ASSERT_EQ(lat8.getin()[0].id(), sys.low().id());
 }
 

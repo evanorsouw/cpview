@@ -34,12 +34,14 @@ namespace sim
 			addinputs(inputs);
 		}
 
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return out() & rhs; }
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return out() | rhs; }
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
-		wire operator!() const { return !out(); }
+		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return getoutput() & rhs; }
+		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return getoutput() | rhs; }
+		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return getoutput() ^ rhs; }
+		wire operator!() const { return !getoutput(); }
 
-		wire out() const { return *this; }
+		wire getinput(uint32_t idx) const { return component::getinput(idx); }
+
+		wire getoutput() const { return *this; }
 
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
@@ -67,8 +69,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::lnand& rhs)
 {
-	s << rhs.out();
-	return s;
+	return s << rhs.getoutput();
 }
 
 #endif

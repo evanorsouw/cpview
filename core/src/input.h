@@ -23,10 +23,9 @@ namespace sim
 		input(system sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
 		input(system sys, std::string name, sim::wirestate initialvalue);
 
-		wire operator&(const wire& rhs) const;
-
 		input& operator=(const wirestate& rhs);
-		wire out() const { return *this; }
+
+		wire getoutput() const { return *this; }
 
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{
@@ -40,8 +39,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::input& rhs)
 {
-	std::cout << rhs.getwirestate(rhs.getoutput(0));
-	return s;
+	return std::cout << rhs.getoutput();
 }
 
 #endif

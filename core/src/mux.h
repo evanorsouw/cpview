@@ -40,7 +40,7 @@ namespace sim
 		mux(std::string name, sim::wire selector, std::initializer_list<vector> inputs) : mux(name, sim::vector(selector), inputs) {}
 		mux(sim::vector selector, std::initializer_list<vector> inputs) : mux("", selector, inputs) {}
 		mux(std::string name, sim::vector selector, std::initializer_list<vector> inputs)
-			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, selector.size() + inputs.size() * getInputSize(inputs), getInputSize(inputs), process())
+			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, (uint32_t)(selector.size() + inputs.size() * getInputSize(inputs)), getInputSize(inputs), process())
 		{
 			auto data = new muxdata();
 			data->nselector = selector.size();
@@ -102,7 +102,7 @@ namespace sim
 				auto idx = data->nselector + sel * comp->outputs.size();
 				auto componentstable = wallclock::max();
 				auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
-				for (int i = comp->outputs.size(); i-- > 0; )
+				for (auto i = comp->outputs.size(); i-- > 0; )
 				{
 					auto nextstate = sel == -1 ? wirestate::undefined() : cachedoutputs[comp->inputs[idx + i]];
 					auto state = sys->wirestates[comp->outputs[i]];
@@ -130,7 +130,7 @@ inline std::ostream& operator <<(std::ostream& s, const sim::mux& rhs)
 	auto q = rhs.q();
 	for (auto i = rhs.getnoutputs(); i-->0; )
 	{
-		s << rhs.getwirestate(q[i]);
+		s << q[i];
 	}
 	return s;
 }

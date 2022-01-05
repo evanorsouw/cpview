@@ -21,7 +21,6 @@ TEST(lnot_tests, construct_wires)
     ASSERT_EQ(gate.name(), "unnamed0000");
     ASSERT_EQ(gate.getninputs(), 1u);
     ASSERT_EQ(gate.getnoutputs(), 1u);
-    EXPECT_EQ(gate.out().id(), gate.getoutput(0).id());
 }
 
 static void verifyProcess(wirestate s, wirestate expectedState)
@@ -36,7 +35,7 @@ static void verifyProcess(wirestate s, wirestate expectedState)
     sys.step(1);
 
     // assert
-    EXPECT_EQ(sys.getwirestate(gate.out()).transitionCleared(), expectedState);
+    EXPECT_EQ(sys.getwirestate(gate.getoutput()).transitionCleared(), expectedState);
 }
 
 TEST(lnot_tests, process)

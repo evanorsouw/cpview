@@ -25,7 +25,7 @@ uint64_t memory::getword(uint32_t address)
 	address *= data->bytesperword;
 
 	uint64_t word = 0;
-	for (int i = 0; i < data->bytesperword; i++)
+	for (auto i = 0u; i < data->bytesperword; i++)
 	{
 		word = (word << 8) | data->bytes[address + i];
 	}

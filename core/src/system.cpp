@@ -21,7 +21,7 @@ sim::system::system()
 
 sim::wire sim::system::createwire(wirestate initialstate)
 {
-	auto id = _state->wirestates.size();
+	auto id = (uint32_t)_state->wirestates.size();
 
 	timedwirestate timedstate;
 	timedstate.set(initialstate, 0);

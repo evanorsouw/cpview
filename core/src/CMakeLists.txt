@@ -2,7 +2,7 @@
 
 file(GLOB_RECURSE SOURCES LIST_DIRECTORIES true *.h *.cpp)
 
-add_library(${BINARY} STATIC ${SOURCES})
+add_library(${BINARY} STATIC ${SOURCES} "adder.h")
 target_include_directories(${BINARY} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(${BINARY} PUBLIC)
 
