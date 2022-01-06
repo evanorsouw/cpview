@@ -18,12 +18,12 @@ namespace sim
 	public:
 		lnand(const lnand& rhs) = default;
 
-		lnand(wire c1, wire c2) : lnand("", { c1, c2 }) {}
-		lnand(std::string name, wire c1, wire c2) : lnand(name, { c1, c2 }) {}
-		lnand(wire c1, wire c2, wire c3) : lnand("", { c1, c2, c3 }) {}
-		lnand(std::string name, wire c1, wire c2, wire c3) : lnand(name, { c1, c2, c3 }) {}
-		lnand(wire c1, wire c2, wire c3, wire c4) : lnand("", { c1, c2, c3, c4 }) {}
-		lnand(std::string name, wire c1, wire c2, wire c3, wire c4) : lnand(name, { c1, c2, c3, c4 }) {}
+		lnand(wire c1, wire c2) : lnand("", { c2, c1 }) {}
+		lnand(std::string name, wire c1, wire c2) : lnand(name, { c2, c1 }) {}
+		lnand(wire c1, wire c2, wire c3) : lnand("", { c3, c2, c1 }) {}
+		lnand(std::string name, wire c1, wire c2, wire c3) : lnand(name, { c3, c2, c1 }) {}
+		lnand(wire c1, wire c2, wire c3, wire c4) : lnand("", { c4, c3, c2, c1 }) {}
+		lnand(std::string name, wire c1, wire c2, wire c3, wire c4) : lnand(name, { c4, c3, c2, c1 }) {}
 		lnand(sim::system sys, uint32_t ninputs) : lnand(sys, "", ninputs) {}
 		lnand(sim::system sys, std::string name, uint32_t ninputs) : lnand(name, sim::vector(sys, ninputs)) {}
 		lnand(std::initializer_list<wire> inputs) : lnand("", inputs) {}

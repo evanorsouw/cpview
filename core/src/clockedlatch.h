@@ -54,7 +54,7 @@ namespace sim
 					for (auto i = 0u; i < comp->outputs.size(); i++)
 					{
 						auto state = sys->wirestates[comp->outputs[i]];
-						auto nextstate = cachedoutputs[comp->inputs[(uint32_t)(i + 1)]];
+						auto nextstate = cachedoutputs[comp->inputs[i + 1]];
 						if (state.get().logicstate() != nextstate.logicstate())
 						{
 							state.set(nextstate, nextstable);

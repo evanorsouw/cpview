@@ -192,6 +192,9 @@ namespace sim
 		bool isActive() const { return (_state & _active) == _active; }
 
 		/** @returns an active or passive high state */
+		static wirestate logicstate(int logicState, bool active = true) { return wirestate((logicState==0 ? _zero : (logicState==1 ? _one : _undefined)) | (active ? _active : 0)); }
+
+		/** @returns an active or passive high state */
 		static wirestate high(bool active = true) { return wirestate(_one | (active ? _active : 0)); }
 
 		/** @returns an active or passive low state */

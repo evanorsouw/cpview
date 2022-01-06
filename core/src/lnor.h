@@ -18,12 +18,12 @@ namespace sim
 	public:
 		lnor(const lnor& rhs) = default;
 
-		lnor(wire c1, wire c2) : lnor("", { c1, c2 }) {}
-		lnor(std::string name, wire c1, wire c2) : lnor(name, { c1, c2 }) {}
-		lnor(wire c1, wire c2, wire c3) : lnor("", { c1, c2, c3 }) {}
-		lnor(std::string name, wire c1, wire c2, wire c3) : lnor(name, { c1, c2, c3 }) {}
-		lnor(wire c1, wire c2, wire c3, wire c4) : lnor("", { c1, c2, c3, c4 }) {}
-		lnor(std::string name, wire c1, wire c2, wire c3, wire c4) : lnor(name, { c1, c2, c3, c4 }) {}
+		lnor(wire c1, wire c2) : lnor("", { c2, c1 }) {}
+		lnor(std::string name, wire c1, wire c2) : lnor(name, { c2, c1 }) {}
+		lnor(wire c1, wire c2, wire c3) : lnor("", { c3, c2, c1 }) {}
+		lnor(std::string name, wire c1, wire c2, wire c3) : lnor(name, { c3, c2, c1 }) {}
+		lnor(wire c1, wire c2, wire c3, wire c4) : lnor("", { c4, c3, c2, c1 }) {}
+		lnor(std::string name, wire c1, wire c2, wire c3, wire c4) : lnor(name, { c4, c3, c2, c1 }) {}
 		lnor(sim::system sys, uint32_t ninputs) : lnor(sys, "", ninputs) {}
 		lnor(sim::system sys, std::string name, uint32_t ninputs) : lnor(name, sim::vector(sys, ninputs)) {}
 		lnor(std::initializer_list<wire> inputs) : lnor("", inputs) {}

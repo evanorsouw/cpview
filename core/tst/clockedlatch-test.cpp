@@ -57,27 +57,27 @@ TEST(clockedlatch, construct)
     ASSERT_EQ(lat5.getnoutputs(), 3);
     ASSERT_EQ(lat5.getninputs(), 4);
     ASSERT_EQ(lat5.getclock().id(), sys.undefined().id());
-    ASSERT_EQ(lat5.getin()[0].id(), sys.low().id());
+    ASSERT_EQ(lat5.getin()[0].id(), sys.high().id());
     ASSERT_EQ(lat5.getin()[1].id(), sys.low().id());
-    ASSERT_EQ(lat5.getin()[2].id(), sys.high().id());
+    ASSERT_EQ(lat5.getin()[2].id(), sys.low().id());
 
     ASSERT_EQ(lat6.name(), "a3");
     ASSERT_EQ(lat6.getnoutputs(), 3);
     ASSERT_EQ(lat6.getninputs(), 4);
     ASSERT_EQ(lat6.getclock().id(), sys.undefined().id());
-    ASSERT_EQ(lat6.getin()[0].id(), sys.low().id());
+    ASSERT_EQ(lat6.getin()[0].id(), sys.high().id());
 
     ASSERT_THAT(lat7.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat7.getnoutputs(), 3);
     ASSERT_EQ(lat7.getninputs(), 4);
     ASSERT_EQ(lat7.getclock().id(), clk.getoutput().id());
-    ASSERT_EQ(lat7.getin()[0].id(), sys.low().id());
+    ASSERT_EQ(lat7.getin()[0].id(), sys.high().id());
 
     ASSERT_EQ(lat8.name(), "a4");
     ASSERT_EQ(lat8.getnoutputs(), 3);
     ASSERT_EQ(lat8.getninputs(), 4);
     ASSERT_EQ(lat8.getclock().id(), clk.getoutput().id());
-    ASSERT_EQ(lat8.getin()[0].id(), sys.low().id());
+    ASSERT_EQ(lat8.getin()[0].id(), sys.high().id());
 }
 
 TEST(clockedlatch, clock)
@@ -100,7 +100,7 @@ TEST(clockedlatch, clock)
     }
 
     // assert
-    ASSERT_THAT(states, testing::ElementsAreArray({0,0,0,2,2,2,5,5,5,8,8,8,11,11,11,14}));
+    ASSERT_THAT(states, testing::ElementsAreArray({-1,-1,-1,2,2,2,5,5,5,8,8,8,11,11,11,14}));
 }
 
 TEST(clockedlatch, stream_out)

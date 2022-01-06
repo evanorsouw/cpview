@@ -18,12 +18,12 @@ namespace sim
 	public:
 		lor(const lor& rhs) = default;
 
-		lor(wire c1, wire c2) : lor("", { c1, c2 }) {}
-		lor(std::string name, wire c1, wire c2) : lor(name, { c1, c2 }) {}
-		lor(wire c1, wire c2, wire c3) : lor("", { c1, c2, c3 }) {}
-		lor(std::string name, wire c1, wire c2, wire c3) : lor(name, { c1, c2, c3 }) {}
-		lor(wire c1, wire c2, wire c3, wire c4) : lor("", { c1, c2, c3, c4 }) {}
-		lor(std::string name, wire c1, wire c2, wire c3, wire c4) : lor(name, { c1, c2, c3, c4 }) {}
+		lor(wire c1, wire c2) : lor("", { c2, c1 }) {}
+		lor(std::string name, wire c1, wire c2) : lor(name, { c2, c1 }) {}
+		lor(wire c1, wire c2, wire c3) : lor("", { c3, c2, c1 }) {}
+		lor(std::string name, wire c1, wire c2, wire c3) : lor(name, { c3, c2, c1 }) {}
+		lor(wire c1, wire c2, wire c3, wire c4) : lor("", { c4, c3, c2, c1 }) {}
+		lor(std::string name, wire c1, wire c2, wire c3, wire c4) : lor(name, { c4, c3, c2, c1 }) {}
 		lor(sim::system sys, uint32_t ninputs) : lor(sys, "", ninputs) {}
 		lor(sim::system sys, std::string name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
 		lor(std::initializer_list<wire> inputs) : lor("", inputs) {}

@@ -80,13 +80,13 @@ sim::wire sim::component::getoutput(uint32_t idx) const
 
 sim::vector sim::component::getoutputvector(uint32_t offset, uint32_t n) const
 {
-	if (offset + n >  getnoutputs())
+	if (offset + n > getnoutputs())
 		throw std::invalid_argument("component outputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
 
 	sim::vector v(sim::system(_system), n);
-	for (uint32_t i = offset; i < offset + n; ++i)
+	for (uint32_t i = 0; i < n; ++i)
 	{
-		v[i] = getoutput(i);
+		v[i] = getoutput(offset + i);
 	}
 
 	return v;

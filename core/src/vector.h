@@ -27,8 +27,13 @@ namespace sim
         vector(wire i1, wire i0) : vector({ i1, i0 }) {}
         vector(wire i2, wire i1, wire i0) : vector({ i2,i1,i0 }) {}
         vector(wire i3, wire i2, wire i1, wire i0) : vector({ i3,i2,i1,i0 }) {}
+
+        /** Construct a vector from provided wires
+          * @param inputs input wires for this vector most significant first
+          */
         vector(std::initializer_list<wire> inputs);
 
+        /** @return a vetor instance from the provided value and size */
         static vector fromLiteral(sim::system sys, uint32_t n, uint64_t value) {
             return vector(sys, n).setvalue(value);
         }
@@ -36,14 +41,30 @@ namespace sim
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }
 
-        sim::vector &setvalue(uint64_t value);
-        uint64_t getvalue() const;
+        /** Assigns a value to this vector. This replaces any wire connections that existed.
+          * @param value the value to assign
+          * @return this
+          */
+        sim::vector& setvalue(uint64_t value);
 
+        /** @return the value of this vector when all bits are valid or -1 if at least 1 bit is undefined. */
+        int64_t getvalue() const;
+
+        /** @return the number of bits in this vector */
         uint32_t size() const { return (uint32_t)_bits.size(); }
+
+        /** @param idx the 0-based bitindex into the vector.
+          * @return the readonly writable wire for the bit-index
+          */
         wire operator [](uint32_t idx) const { return _bits[idx]; }
+
+        /** @param idx the 0-based bitindex into the vector.
+          * @return the writable wire for the bit-index
+          */
         wire& operator [](uint32_t idx) { return _bits[idx]; }
 
-        sim::system getsystem() const { return _system; }
+        /** @return the system associated with this component */
+        system getsystem() const { return _system; }
     };
 }
 

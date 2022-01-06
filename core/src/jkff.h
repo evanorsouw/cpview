@@ -26,7 +26,7 @@ namespace sim
 		jkff(std::string name, wire clk, wire j, wire k) 
 			: component(clk.systemstate(), simtype::jkff, name, 1, 0, 2, process()) 
 		{
-			addinputs({ clk, j, k });
+			addinputs({ k,j,clk });
 			getsystem().setwirestate(getoutput(0), wirestate::low(), 0);
 			getsystem().setwirestate(getoutput(1), wirestate::high(), 0);
 		}

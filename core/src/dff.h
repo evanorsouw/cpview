@@ -26,7 +26,7 @@ namespace sim
 		dff(std::string name, wire clk, wire d) : component(clk.systemstate(), simtype::dff, name, 1, 0, 2, process())
 		{
 			verifySameSystem(clk, d);
-			addinputs({ clk,d });
+			addinputs({ d,clk });
 			sim::system sys(clk.systemstate());
 			sys.setwirestate(getoutput(0), wirestate::low(), 0);
 			sys.setwirestate(getoutput(1), wirestate::high(), 0);

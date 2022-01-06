@@ -18,12 +18,12 @@ namespace sim
 	public:
 		land(const land& rhs) = default;
 
-		land(wire c1, wire c2) : land("", { c1, c2 }) {}
-		land(std::string name, wire c1, wire c2) : land(name, { c1, c2 }) {}
-		land(wire c1, wire c2, wire c3) : land("", { c1, c2, c3 }) {}
-		land(std::string name, wire c1, wire c2, wire c3) : land(name, { c1, c2, c3 }) {}
-		land(wire c1, wire c2, wire c3, wire c4) : land("", { c1, c2, c3, c4 }) {}
-		land(std::string name, wire c1, wire c2, wire c3, wire c4) : land(name, { c1, c2, c3, c4 }) {}
+		land(wire c1, wire c2) : land("", { c2, c1 }) {}
+		land(std::string name, wire c1, wire c2) : land(name, { c2, c1 }) {}
+		land(wire c1, wire c2, wire c3) : land("", { c3, c2, c1 }) {}
+		land(std::string name, wire c1, wire c2, wire c3) : land(name, { c3, c2, c1 }) {}
+		land(wire c1, wire c2, wire c3, wire c4) : land("", { c4, c3, c2, c1 }) {}
+		land(std::string name, wire c1, wire c2, wire c3, wire c4) : land(name, { c4, c3, c2, c1 }) {}
 		land(sim::system sys, uint32_t ninputs) : land(sys, "", ninputs) {}
 		land(sim::system sys, std::string name, uint32_t ninputs) : land(name, sim::vector(sys, ninputs)) {}
 		land(std::initializer_list<wire> inputs) : land("", inputs) {}

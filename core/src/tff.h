@@ -24,7 +24,7 @@ namespace sim
 		tff(wire clk, wire t) : tff("", clk, t) {}
 		tff(std::string name, wire clk, wire t) : component(clk.systemstate(), simtype::tff, name, 1, 0, 2, process()) 
 		{
-			addinputs({ clk,t });
+			addinputs({ t,clk });
 			getsystem().setwirestate(getoutput(0), wirestate::low(), 0);
 			getsystem().setwirestate(getoutput(1), wirestate::high(), 0);
 		}

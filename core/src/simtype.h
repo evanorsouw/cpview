@@ -6,6 +6,7 @@ namespace sim
 {
 	enum class simtype
 	{
+		adder,
 		input,
 		low,
 		high,

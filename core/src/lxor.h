@@ -18,12 +18,12 @@ namespace sim
 	public:
 		lxor(const lxor& rhs) = default;
 
-		lxor(wire c1, wire c2) : lxor("", { c1, c2 }) {}
-		lxor(std::string name, wire c1, wire c2) : lxor(name, { c1, c2 }) {}
-		lxor(wire c1, wire c2, wire c3) : lxor("", { c1, c2, c3 }) {}
-		lxor(std::string name, wire c1, wire c2, wire c3) : lxor(name, { c1, c2, c3 }) {}
-		lxor(wire c1, wire c2, wire c3, wire c4) : lxor("", { c1, c2, c3, c4 }) {}
-		lxor(std::string name, wire c1, wire c2, wire c3, wire c4) : lxor(name, { c1, c2, c3, c4 }) {}
+		lxor(wire c1, wire c2) : lxor("", { c2, c1 }) {}
+		lxor(std::string name, wire c1, wire c2) : lxor(name, { c2, c1 }) {}
+		lxor(wire c1, wire c2, wire c3) : lxor("", { c3, c2, c1 }) {}
+		lxor(std::string name, wire c1, wire c2, wire c3) : lxor(name, { c3, c2, c1 }) {}
+		lxor(wire c1, wire c2, wire c3, wire c4) : lxor("", { c4, c3, c2, c1 }) {}
+		lxor(std::string name, wire c1, wire c2, wire c3, wire c4) : lxor(name, { c4, c3, c2, c1 }) {}
 		lxor(sim::system sys, uint32_t ninputs) : lxor(sys, "", ninputs) {}
 		lxor(sim::system sys, std::string name, uint32_t ninputs) : lxor(name, sim::vector(sys, ninputs)) {}
 		lxor(std::initializer_list<wire> inputs) : lxor("", inputs) {}

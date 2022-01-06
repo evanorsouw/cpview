@@ -2,6 +2,7 @@
 #ifndef _DIGITALSIM_H_
 #define _DIGITALSIM_H_
 
+#include "adder.h"
 #include "bus.h"
 #include "clock.h"
 #include "clockedlatch.h"

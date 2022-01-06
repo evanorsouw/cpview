@@ -25,6 +25,8 @@ namespace sim
 				throw std::invalid_argument("attempt to combine different systems");
 		}
 
+		bool operator==(const system& rhs) const { return state() == rhs.state(); }
+
 		void registercomponent(std::shared_ptr<componentstate> component);
 
 		wire low() { return wire(_state, 0); }

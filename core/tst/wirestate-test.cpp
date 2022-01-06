@@ -4,7 +4,7 @@
 
 using namespace sim;
 
-void compare(wirestate state, bool islow, bool ishigh, bool isundef, bool isshort, bool isopen, bool isrising, bool isfalling, bool isactive)
+static void verifyState(wirestate state, bool islow, bool ishigh, bool isundef, bool isshort, bool isopen, bool isrising, bool isfalling, bool isactive)
 {
     EXPECT_EQ(state.isLow(), islow);
     EXPECT_EQ(state.isHigh(), ishigh);
@@ -23,8 +23,8 @@ TEST(wirestate_tests, construct_bool)
     sim::wirestate io2(true);
 
     // assert
-    compare(io1, 1, 0, 0, 0, 0, 0, 0, 1);
-    compare(io2, 0, 1, 0, 0, 0, 0, 0, 1);
+    verifyState(io1, 1, 0, 0, 0, 0, 0, 0, 1);
+    verifyState(io2, 0, 1, 0, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, high)
@@ -33,7 +33,7 @@ TEST(wirestate_tests, high)
     auto io = wirestate::high();
 
     // assert
-    compare(io, 0, 1, 0, 0, 0, 0, 0, 1);
+    verifyState(io, 0, 1, 0, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, low)
@@ -42,7 +42,7 @@ TEST(wirestate_tests, low)
     auto io = wirestate::low();
 
     // assert
-    compare(io, 1, 0, 0, 0, 0, 0, 0, 1);
+    verifyState(io, 1, 0, 0, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, undefined)
@@ -51,7 +51,7 @@ TEST(wirestate_tests, undefined)
     auto io = wirestate::undefined();
 
     // assert
-    compare(io, 0, 0, 1, 0, 0, 0, 0, 1);
+    verifyState(io, 0, 0, 1, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, shorted)
@@ -60,7 +60,7 @@ TEST(wirestate_tests, shorted)
     auto io = wirestate::shorted();
 
     // assert
-    compare(io, 0, 0, 1, 1, 0, 0, 0, 1);
+    verifyState(io, 0, 0, 1, 1, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, open)
@@ -69,7 +69,20 @@ TEST(wirestate_tests, open)
     auto io = wirestate::open();
 
     // assert
-    compare(io, 0, 0, 1, 0, 1, 0, 0, 0);
+    verifyState(io, 0, 0, 1, 0, 1, 0, 0, 0);
+}
+
+TEST(wirestate_tests, logicstate)
+{
+    // act
+    auto s1 = wirestate::logicstate(-1,true);
+    auto s2 = wirestate::logicstate(0,false);
+    auto s3 = wirestate::logicstate(1);
+
+    // assert
+    verifyState(s1, 0, 0, 1, 0, 0, 0, 0, 1);
+    verifyState(s2, 1, 0, 0, 0, 0, 0, 0, 0);
+    verifyState(s3, 0, 1, 0, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, combine)
@@ -127,15 +140,15 @@ TEST(wirestate_tests, combine)
 
 TEST(wirestate_tests, transitionSet)
 {
-    compare(wirestate::low().transitionSet(), 1, 0, 0, 0, 0, 0, 1, 1);
-    compare(wirestate::high().transitionSet(), 0, 1, 0, 0, 0, 1, 0, 1);
-    compare(wirestate::low(false).transitionSet(), 1, 0, 0, 0, 0, 0, 1, 0);
-    compare(wirestate::high(false).transitionSet(), 0, 1, 0, 0, 0, 1, 0, 0);
+    verifyState(wirestate::low().transitionSet(), 1, 0, 0, 0, 0, 0, 1, 1);
+    verifyState(wirestate::high().transitionSet(), 0, 1, 0, 0, 0, 1, 0, 1);
+    verifyState(wirestate::low(false).transitionSet(), 1, 0, 0, 0, 0, 0, 1, 0);
+    verifyState(wirestate::high(false).transitionSet(), 0, 1, 0, 0, 0, 1, 0, 0);
 }
 
 TEST(wirestate_tests, transitionClear)
 {
-    compare(wirestate::low().transitionSet().transitionCleared(), 1, 0, 0, 0, 0, 0, 0, 1);
+    verifyState(wirestate::low().transitionSet().transitionCleared(), 1, 0, 0, 0, 0, 0, 0, 1);
 }
 
 TEST(wirestate_tests, inverted)

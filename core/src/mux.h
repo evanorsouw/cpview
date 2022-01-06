@@ -89,15 +89,15 @@ namespace sim
 			{
 				uint32_t sel = 0;
 				auto data = (muxdata*)(comp->data);
-				for (auto i=0u; i < data->nselector; i++)
+				for (auto i = data->nselector; i-- > 0;)
 				{
-					auto state = cachedoutputs[comp->inputs[i]];
-					if (state.isUndefined())
+					auto state = cachedoutputs[comp->inputs[i]].logicstate();
+					if (state == -1)
 					{
 						sel = -1;
 						break;
 					}
-					sel = sel * 2 + state.logicstate();
+					sel = (sel << 1) | state;
 				}
 				auto idx = data->nselector + sel * comp->outputs.size();
 				auto componentstable = wallclock::max();
@@ -112,7 +112,7 @@ namespace sim
 						componentstable = nextstable;
 					}
 				}
-				return nextstable;
+				return componentstable;
 			};
 		}
 
