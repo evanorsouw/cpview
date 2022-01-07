@@ -37,6 +37,8 @@ namespace sim
 		wire q() const { return getoutput(0); }
 		wire nq() const { return getoutput(1); }
 
+		operator wire() const { return q(); }
+
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{

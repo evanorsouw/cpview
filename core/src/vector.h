@@ -41,6 +41,15 @@ namespace sim
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }
 
+        vector operator &(const vector& rhs) const;
+        vector operator |(const vector& rhs) const;
+        vector operator ^(const vector& rhs) const;
+        vector operator !() const;
+
+        vector sub(uint32_t start, uint32_t len);
+        vector append(wire w);
+        vector prepend(wire w);
+
         /** Assigns a value to this vector. This replaces any wire connections that existed.
           * @param value the value to assign
           * @return this

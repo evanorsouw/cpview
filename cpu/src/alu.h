@@ -1,0 +1,55 @@
+
+#ifndef _ALU_H_
+#define _ALU_H_
+
+#include <iostream>
+#include <string>
+
+#include "part.h"
+#include "mux.h"
+#include "vector.h"
+#include "wire.h"
+#include "system.h"
+
+namespace sim
+{
+	class system;
+
+	/**
+	  * Construct an ALU with the following behavior:
+	  * func=0000 (A)   => out = A, carry=-
+	  * func=0001 (B)   => out = B, carry=-
+	  * func=0010 (AND) => out = A & B, carry=-
+	  * func=0011 (OR)  => out = A | B, carry=-
+	  * func=0100 (XOR) => out = A ^ B, carry=-
+	  * func=0101 (NOT) => out = !A, carry=-
+	  * func=0110 (ADC) => out = A+B+Cin, carry=<overflow>
+	  * func=0111       => undefined
+	  * func=1000 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
+	  * func=1001 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
+	  */
+	class alu : public part
+	{
+	private:
+		vector _out;
+		wire _cout;
+
+	public:
+		alu(const alu& rhs) = default;
+		alu(system sys, uint32_t width) : alu(sys, "", width) {}
+		alu(system sys, std::string name, uint32_t width) : alu(name, vector(sys, width), vector(sys, width), sys.undefined(), vector(sys, 4)) {}
+		alu(vector a, vector b, wire cin, vector func) : alu("", a, b, cin, func) {}
+		alu(std::string name, vector a, vector b, wire cin, vector func);
+
+		vector q() const { return _out; }
+		wire cout() const { return _cout; }
+	};
+}
+
+inline std::ostream& operator <<(std::ostream& s, const sim::alu& rhs)
+{
+	s << rhs.name();
+	return s;
+}
+
+#endif

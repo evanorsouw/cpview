@@ -47,9 +47,6 @@ namespace sim
 	public:
 		virtual ~component() {}
 
-		/** First output is the default output of the component */
-		operator wire() const { return getoutput(0); }
-
 		/** Set the latency of this component in clock cycles. 
 		 * The effects of chaning inputs is only seen after latency clockticks.
 		 */

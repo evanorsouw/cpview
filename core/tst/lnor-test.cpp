@@ -24,7 +24,6 @@ TEST(lnor_tests, construct_count)
     EXPECT_EQ(gate1.getinput(0).id(), sys.undefined().id());
     EXPECT_EQ(gate1.getinput(1).id(), sys.undefined().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
-    EXPECT_EQ(gate1.getoutput().id(), gate1.getoutput().id());
     ASSERT_EQ(gate2.name(), "aap");
 }
 
@@ -46,7 +45,6 @@ TEST(lnor_tests, construct_wires)
     EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
     EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
-    EXPECT_EQ(gate1.getoutput().id(), gate1.getoutput().id());
     ASSERT_EQ(gate2.name(), "aap");
 }
 
@@ -68,7 +66,6 @@ TEST(lnor_tests, construct_initializer_list)
     EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
     EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
-    EXPECT_EQ(gate1.getoutput().id(), gate1.getoutput().id());
     ASSERT_EQ(gate2.name(), "aap");
 }
 
@@ -91,7 +88,6 @@ TEST(lnor_tests, construct_vector)
     EXPECT_EQ(gate1.getinput(0).id(), sys.low().id());
     EXPECT_EQ(gate1.getinput(1).id(), sys.high().id());
     ASSERT_EQ(gate1.getnoutputs(), 1u);
-    EXPECT_EQ(gate1.getoutput().id(), gate1.getoutput().id());
     ASSERT_EQ(gate2.name(), "aap");
 }
 
@@ -109,7 +105,7 @@ static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate ex
     sys.step(1);
 
     // assert
-    EXPECT_EQ(sys.getwirestate(gate.getoutput()).transitionCleared(), expectedState);
+    EXPECT_EQ(sys.getwirestate(gate.q()).transitionCleared(), expectedState);
 }
 
 TEST(lnor_tests, process)

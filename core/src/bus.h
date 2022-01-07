@@ -27,6 +27,8 @@ namespace sim {
 			return *this;
 		}
 
+		operator vector() const { return outputs(); }
+
 		const sim::vector outputs() const { return getoutputvector(0, getnoutputs()); }
 
 		wire operator[](uint32_t idx) const

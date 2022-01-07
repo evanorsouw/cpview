@@ -32,8 +32,8 @@ namespace sim
 		memory(std::string name, uint32_t addresslines, uint32_t wordsize, wire oe, wire we, wire cs)
 			: component(oe.systemstate(), simtype::memory, name, 1, (1 << (addresslines-1)) + 3 + wordsize, wordsize, process())
 		{
-			if (wordsize < 1 || wordsize > 64)
-				throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,64]");
+			if (wordsize < 1 || wordsize > 63)
+				throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
 			if (addresslines < 1 || addresslines > 16)
 				throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,16]");
 			auto data = new memorydata();
@@ -63,7 +63,9 @@ namespace sim
 		memory& setaddress(vector address);
 		memory& setaddress(uint32_t address);
 		memory& setdata(vector data);
-		vector getdata() const { return getoutputvector(0, getnoutputs()); }
+		vector q() const { return getoutputvector(0, getnoutputs()); }
+
+		operator vector() const { return q(); }
 
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()

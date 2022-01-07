@@ -40,6 +40,8 @@ namespace sim
 		clockedlatch& setclock(wire clk) { setinput(0, clk); return *this; }
 		wire getclock() const { return getinput(0); }
 
+		operator vector() const { return q(); }
+
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
 	private:

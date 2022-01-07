@@ -25,8 +25,11 @@ namespace sim
 
 		input& operator=(const wirestate& rhs);
 
-		wire getoutput() const { return *this; }
+		wire q() const { return getoutput(0); }
 
+		operator wire() const { return q(); }
+
+	protected:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{
 			return[](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
@@ -39,7 +42,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::input& rhs)
 {
-	return std::cout << rhs.getoutput();
+	return std::cout << rhs.q();
 }
 
 #endif

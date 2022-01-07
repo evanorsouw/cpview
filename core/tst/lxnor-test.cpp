@@ -105,7 +105,7 @@ static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate ex
     sys.step(1);
 
     // assert
-    EXPECT_EQ(sys.getwirestate(gate.getoutput()).transitionCleared(), expectedState);
+    EXPECT_EQ(sys.getwirestate(gate.q()).transitionCleared(), expectedState);
 }
 
 TEST(lxnor_tests, process)

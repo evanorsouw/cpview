@@ -35,7 +35,7 @@ static void verifyProcess(wirestate s, wirestate expectedState)
     sys.step(1);
 
     // assert
-    EXPECT_EQ(sys.getwirestate(gate.getoutput()).transitionCleared(), expectedState);
+    EXPECT_EQ(sys.getwirestate(gate.q()).transitionCleared(), expectedState);
 }
 
 TEST(lnot_tests, process)

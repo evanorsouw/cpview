@@ -18,14 +18,16 @@ namespace sim
 		lnot(const lnot& rhs) = default;
 		lnot(wire w) : component(w.systemstate(), simtype::lor, "", 1, 0, 1, process()) { addinputs({ w }); }
 
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return getoutput() & rhs; }
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return getoutput() | rhs; }
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return getoutput() ^ rhs; }
-		wire operator!() const { return !getoutput(); }
+		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
+		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
+		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
+		wire operator!() const { return !q(); }
 
 		wire getinput() const { return component::getinput(0); }
 
-		wire getoutput() const { return *this; }
+		wire q() const { return getoutput(0); }
+
+		operator wire() const { return q(); }
 
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
@@ -49,7 +51,7 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::lnot& rhs)
 {
-	return s << rhs.getoutput();
+	return s << rhs.q();
 }
 
 #endif

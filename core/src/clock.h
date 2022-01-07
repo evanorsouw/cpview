@@ -28,7 +28,9 @@ namespace sim
 		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
 		wire operator!() const { return !out(); }
 
-		wire out() const { return *this; }
+		operator wire() const { return out(); }
+
+		wire out() const { return getoutput(0); }
 
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()

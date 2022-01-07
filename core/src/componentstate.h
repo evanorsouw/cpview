@@ -22,7 +22,7 @@ namespace sim
 		~componentstate() { delete data; }
 	public:
 		uint32_t id = -1;
-		simtype type = simtype::custom;
+		simtype type = simtype::part;
 		std::string name;
 		uint32_t latency = 0;
 		std::vector<uint32_t> inputs;

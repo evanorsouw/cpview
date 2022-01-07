@@ -43,6 +43,8 @@ namespace sim
 		vector getb() const { return getinputvector(getnoutputs(), getnoutputs()-1); }
 
 		operator vector() const { return q(); }
+		operator wire() const { return cout(); }
+
 		vector q() const { return getoutputvector(0, getnoutputs()-1); }
 		wire cout() const { return getoutput(getnoutputs()-1); }
 

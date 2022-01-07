@@ -40,7 +40,7 @@ namespace sim
 		mux(std::string name, sim::wire selector, std::initializer_list<vector> inputs) : mux(name, sim::vector(selector), inputs) {}
 		mux(sim::vector selector, std::initializer_list<vector> inputs) : mux("", selector, inputs) {}
 		mux(std::string name, sim::vector selector, std::initializer_list<vector> inputs)
-			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, (uint32_t)(selector.size() + inputs.size() * getInputSize(inputs)), getInputSize(inputs), process())
+			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, (uint32_t)(selector.size() + getMuxWidth(inputs) * (1<<  selector.size())), getMuxWidth(inputs), process())
 		{
 			auto data = new muxdata();
 			data->nselector = selector.size();
@@ -79,8 +79,9 @@ namespace sim
 		}
 		vector getsel() const { return getinputvector(0, getcompdata<muxdata>()->nselector); }
 
-		operator vector() const { return q(); }
 		vector q() const { return getoutputvector(0, getnoutputs()); }
+
+		operator vector() const { return q(); }
 
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
@@ -116,7 +117,7 @@ namespace sim
 			};
 		}
 
-		uint32_t getInputSize(std::initializer_list<vector> inputs)
+		uint32_t getMuxWidth(std::initializer_list<vector> inputs)
 		{
 			if (inputs.size() == 0)
 				throw std::invalid_argument("inputs may not be an empty list");

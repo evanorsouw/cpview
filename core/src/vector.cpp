@@ -37,6 +37,99 @@ sim::vector::vector(std::initializer_list<wire> inputs)
 	}
 }
 
+sim::vector sim::vector::operator &(const vector& rhs) const
+{
+	vector out(getsystem(), size());
+
+	if (size() != rhs.size())
+		throw std::invalid_argument("vector size for and-ing must be equal");
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		out[i] = _bits[i] & rhs._bits[i];
+	}
+	return out;
+}
+
+sim::vector sim::vector::operator |(const vector& rhs) const
+{
+	vector out(getsystem(), size());
+
+	if (size() != rhs.size())
+		throw std::invalid_argument("vector size for or-ing must be equal");
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		out[i] = _bits[i] | rhs._bits[i];
+	}
+	return out;
+}
+
+sim::vector sim::vector::operator ^(const vector& rhs) const
+{
+	vector out(getsystem(), size());
+
+	if (size() != rhs.size())
+		throw std::invalid_argument("vector size for xor-ing must be equal");
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		out[i] = _bits[i] ^ rhs._bits[i];
+	}
+	return out;
+}
+
+sim::vector sim::vector::operator !() const
+{
+	vector out(getsystem(), size());
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		out[i] = !_bits[i];
+	}
+	return out;
+}
+
+sim::vector sim::vector::sub(uint32_t start, uint32_t len)
+{
+	if (start+len > size())
+		throw std::invalid_argument("vector sub arguments exceed vector size");
+
+	vector vsub(getsystem(), len);
+	for (auto i = 0u; i < len; ++i)
+	{
+		vsub._bits[i] = _bits[start + i];
+	}
+	return vsub;
+}
+
+sim::vector sim::vector::append(wire w)
+{
+	vector vnew(getsystem(), size());
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		vnew._bits[i] = _bits[i];
+	}
+	vnew._bits.push_back(w);
+
+	return vnew;
+}
+
+sim::vector sim::vector::prepend(wire w)
+{
+	vector vnew(getsystem(), size() + 1);
+
+	vnew._bits[0] = w;
+	for (auto i = 0u; i < size(); ++i)
+	{
+		vnew._bits[i + 1] = _bits[i];
+	}
+
+	return vnew;
+}
+
+
 sim::vector &sim::vector::setvalue(uint64_t value)
 {
 	sim::system sys(_system);

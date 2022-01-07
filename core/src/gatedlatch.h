@@ -54,6 +54,8 @@ namespace sim
 
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
+		operator vector() const { return q(); }
+
 	private:
 		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
 		{
