@@ -19,9 +19,9 @@ namespace sim
 		input(const input& rhs) = default;
 
 		input(system sys) : input(sys, "") {}
-		input(system sys, std::string name) : input(sys, name, wirestate::undefined()) {}
-		input(system sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
-		input(system sys, std::string name, sim::wirestate initialvalue);
+		input(system sys, const std::string name) : input(sys, name, wirestate::undefined()) {}
+		input(system sys, const wirestate initialvalue) : input(sys, "", initialvalue) {}
+		input(system sys, const std::string name, sim::wirestate initialvalue);
 
 		input& operator=(const wirestate& rhs);
 

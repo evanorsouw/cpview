@@ -19,11 +19,11 @@ namespace sim
 		dff(const dff& rhs) = default;
 
 		dff(sim::system sys) : dff(sys, "") {}
-		dff(sim::system sys, std::string name) : dff(name, sys.undefined(), sys.undefined()) {}
-		dff(wire clk) : dff("", clk) {}
-		dff(std::string name, wire clk) : dff("", clk, sim::system(clk.systemstate()).undefined()) {}
-		dff(wire clk, wire d) : dff("", clk, d) {}
-		dff(std::string name, wire clk, wire d) : component(clk.systemstate(), simtype::dff, name, 1, 0, 2, process())
+		dff(sim::system sys, const std::string name) : dff(name, sys.undefined(), sys.undefined()) {}
+		dff(const wire clk) : dff("", clk) {}
+		dff(const std::string name, const wire clk) : dff("", clk, sim::system(clk.systemstate()).undefined()) {}
+		dff(const wire clk, const wire d) : dff("", clk, d) {}
+		dff(const std::string name, const wire clk, const wire d) : component(clk.systemstate(), simtype::dff, name, 1, 0, 2, process())
 		{
 			verifySameSystem(clk, d);
 			addinputs({ d,clk });
@@ -32,9 +32,9 @@ namespace sim
 			sys.setwirestate(getoutput(1), wirestate::high(), 0);
 		}
 
-		dff& setclk(wire clk) { setinput(0, clk); return *this; }
+		dff& setclk(const wire clk) { setinput(0, clk); return *this; }
 		wire getclk() { return getinput(0); }
-		dff& setd(wire d) { setinput(1, d); return *this; }
+		dff& setd(const wire d) { setinput(1, d); return *this; }
 		wire getd() { return getinput(1); }
 
 		wire q() const { return getoutput(0); }

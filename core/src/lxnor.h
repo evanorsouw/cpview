@@ -18,18 +18,18 @@ namespace sim
 	public:
 		lxnor(const lxnor& rhs) = default;
 
-		lxnor(wire c1, wire c2) : lxnor("", { c2, c1 }) {}
-		lxnor(std::string name, wire c1, wire c2) : lxnor(name, { c2, c1 }) {}
-		lxnor(wire c1, wire c2, wire c3) : lxnor("", { c3, c2, c1 }) {}
-		lxnor(std::string name, wire c1, wire c2, wire c3) : lxnor(name, { c3, c2, c1 }) {}
-		lxnor(wire c1, wire c2, wire c3, wire c4) : lxnor("", { c4, c3, c2, c1 }) {}
-		lxnor(std::string name, wire c1, wire c2, wire c3, wire c4) : lxnor(name, { c4, c3, c2, c1 }) {}
+		lxnor(const wire c1, const wire c2) : lxnor("", { c2, c1 }) {}
+		lxnor(const std::string name, const wire c1, const wire c2) : lxnor(name, { c2, c1 }) {}
+		lxnor(const wire c1, const wire c2, const wire c3) : lxnor("", { c3, c2, c1 }) {}
+		lxnor(const std::string name, const wire c1, const wire c2, const wire c3) : lxnor(name, { c3, c2, c1 }) {}
+		lxnor(const wire c1, const wire c2, const wire c3, const wire c4) : lxnor("", { c4, c3, c2, c1 }) {}
+		lxnor(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : lxnor(name, { c4, c3, c2, c1 }) {}
 		lxnor(sim::system sys, uint32_t ninputs) : lxnor(sys, "", ninputs) {}
-		lxnor(sim::system sys, std::string name, uint32_t ninputs) : lxnor(name, sim::vector(sys, ninputs)) {}
-		lxnor(std::initializer_list<wire> inputs) : lxnor("", inputs) {}
-		lxnor(std::string name, std::initializer_list<wire> inputs) : lxnor(name, sim::vector(inputs)) {}
-		lxnor(vector inputs) : lxnor("", inputs) {}
-		lxnor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxnor, name, 1, 0, 1, process())
+		lxnor(sim::system sys, const std::string name, uint32_t ninputs) : lxnor(name, sim::vector(sys, ninputs)) {}
+		lxnor(const std::initializer_list<wire> inputs) : lxnor("", inputs) {}
+		lxnor(const std::string name, const std::initializer_list<wire> inputs) : lxnor(name, sim::vector(inputs)) {}
+		lxnor(const vector inputs) : lxnor("", inputs) {}
+		lxnor(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxnor, name, 1, 0, 1, process())
 		{
 			addinputs(inputs);
 		}

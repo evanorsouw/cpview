@@ -23,23 +23,26 @@ namespace sim
 		mux(const mux& rhs) = default;
 
 		mux(sim::system sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
-		mux(sim::system sys, std::string name, uint32_t n, uint32_t nselector) : component(sys, simtype::mux, name, 1, nselector + (n << nselector), n, process()) 
+		mux(sim::system sys, const std::string name, uint32_t n, uint32_t nselector) : component(sys, simtype::mux, name, 1, nselector + (n << nselector), n, process()) 
 		{ 
 			auto data = new muxdata();
 			data->nselector = nselector;
 			setcompdata(data);
 		}
-		mux(sim::wire selector, sim::vector input0, sim::vector input1) : mux("", selector, { input0, input1 }) {}
-		mux(std::string name, sim::wire selector, sim::vector input0, sim::vector input1) : mux(name, selector, { input0, input1 }) {}
-		mux(sim::vector selector, sim::vector input0, sim::vector input1) : mux("", selector, { input0, input1 }) {}
-		mux(std::string name, sim::vector selector, sim::vector input0, sim::vector input1) : mux(name, selector, { input0, input1 }) {}
-		mux(std::string name, sim::wire selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
-		mux(sim::vector selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux("", selector, { input0, input1, input2,input3 }) {}
-		mux(std::string name, sim::vector selector, sim::vector input0, sim::vector input1, sim::vector input2, sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
-		mux(sim::wire selector, std::initializer_list<vector> inputs) : mux("", sim::vector(selector), inputs) {}
-		mux(std::string name, sim::wire selector, std::initializer_list<vector> inputs) : mux(name, sim::vector(selector), inputs) {}
-		mux(sim::vector selector, std::initializer_list<vector> inputs) : mux("", selector, inputs) {}
-		mux(std::string name, sim::vector selector, std::initializer_list<vector> inputs)
+		mux(const sim::wire selector, const sim::vector input0, const sim::vector input1) : mux("", selector, { input0, input1 }) {}
+		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1) : mux(name, selector, { input0, input1 }) {}
+		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1) : mux("", selector, { input0, input1 }) {}
+		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1) : mux(name, selector, { input0, input1 }) {}
+		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux(name, selector, { input0, input1, input2 }) {}
+		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux("", selector, { input0, input1, input2 }) {}
+		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux(name, selector, { input0, input1, input2 }) {}
+		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
+		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux("", selector, { input0, input1, input2,input3 }) {}
+		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
+		mux(const sim::wire selector, std::initializer_list<vector> inputs) : mux("", sim::vector(selector), inputs) {}
+		mux(const std::string name, const sim::wire selector, std::initializer_list<vector> inputs) : mux(name, sim::vector(selector), inputs) {}
+		mux(const sim::vector selector, std::initializer_list<vector> inputs) : mux("", selector, inputs) {}
+		mux(const std::string name, const sim::vector selector, const std::initializer_list<vector> inputs)
 			: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, (uint32_t)(selector.size() + getMuxWidth(inputs) * (1<<  selector.size())), getMuxWidth(inputs), process())
 		{
 			auto data = new muxdata();
@@ -53,7 +56,7 @@ namespace sim
 			}
 		}
 
-		mux& setin(uint32_t idx, vector inputs) 
+		mux& setin(uint32_t idx, const vector inputs)
 		{
 			if (inputs.size() != getnoutputs())
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
@@ -66,7 +69,7 @@ namespace sim
 			return *this;
 		}
 		vector getin(uint32_t idx) const { return getinputvector(idx * getnoutputs(), getnoutputs()); }
-		mux& setsel(vector selector)
+		mux& setsel(const vector selector)
 		{
 			auto data = getcompdata<muxdata>();
 			if (selector.size() != data->nselector)

@@ -9,7 +9,7 @@
 #include "wire.h"
 
 sim::component::component(
-	system sys, simtype type, std::string name, uint32_t latency, 
+	system sys, simtype type, const std::string name, uint32_t latency,
 	uint32_t ninputs, uint32_t noutputs,
 	std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process)
 {
@@ -32,7 +32,7 @@ sim::component::component(
 	}
 }
 
-void sim::component::setinput(uint32_t idx, wire wire)
+void sim::component::setinput(uint32_t idx, const wire wire)
 {
 	if (idx >= getninputs())
 		throw std::invalid_argument("component input index='" + std::to_string(idx) + "' is out of range");
@@ -41,7 +41,7 @@ void sim::component::setinput(uint32_t idx, wire wire)
 	_state->inputs[idx] = wire.id();
 }
 
-void sim::component::setinputs(uint32_t firstidx, vector inputs)
+void sim::component::setinputs(uint32_t firstidx, const vector inputs)
 {
 	for (auto i = 0u; i < inputs.size(); ++i)
 	{
@@ -106,12 +106,12 @@ sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
 	return v;
 }
 
-sim::wirestate sim::component::getwirestate(wire wire) const
+sim::wirestate sim::component::getwirestate(const wire wire) const
 {
 	return system(_system).getwirestate(wire);
 }
 
-sim::wallclock sim::component::setwirestate(wire wire, wirestate state)
+sim::wallclock sim::component::setwirestate(const wire wire, const wirestate state)
 {
 	return system(_system).setwirestate(wire, state, getlatency());
 }

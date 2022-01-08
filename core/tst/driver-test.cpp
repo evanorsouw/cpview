@@ -12,7 +12,7 @@ void verifyDriverState(wire w, outputtype type, wirestate oestate, wirestate exp
 	auto sys = sim::system(w.systemstate());
 	sim::driver drv(w, type);
 	sim::input inp(sys, oestate);
-	drv.oe(inp);
+	drv.setoe(inp);
 
 	// act
 	sys.step(5);

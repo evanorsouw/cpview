@@ -16,9 +16,9 @@ namespace sim {
 	public:
 		bus(const bus& rhs) = default;
 		bus(system sys, uint32_t width) : bus(sys, "", width) {}
-		bus(system sys, std::string name, uint32_t width) : component(sys, simtype::bus, name, 0, 0, width, process()) {}
+		bus(system sys, const std::string name, uint32_t width) : component(sys, simtype::bus, name, 0, 0, width, process()) {}
 
-		bus& connect(vector source)
+		bus& connect(const vector source)
 		{
 			if (source.size() != getnoutputs())
 				throw std::invalid_argument("vector width='" + std::to_string(source.size()) + "' does not match bus width='" + std::to_string(getnoutputs()) + "'");
@@ -27,9 +27,9 @@ namespace sim {
 			return *this;
 		}
 
-		operator vector() const { return outputs(); }
-
 		const sim::vector outputs() const { return getoutputvector(0, getnoutputs()); }
+
+		operator vector() const { return outputs(); }
 
 		wire operator[](uint32_t idx) const
 		{

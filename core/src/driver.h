@@ -20,10 +20,10 @@ namespace sim {
 
 	public:
 		driver(const driver& rhs) = default;
-		driver(wire input, outputtype type=outputtype::PushPull) : driver("", input, type) {}
-		driver(std::string name, wire input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
-		driver(vector input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
-		driver(std::string name, vector inputs, outputtype type = outputtype::PushPull)
+		driver(const wire input, outputtype type=outputtype::PushPull) : driver("", input, type) {}
+		driver(const std::string name, const wire input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
+		driver(const vector input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
+		driver(const std::string name, const vector inputs, outputtype type = outputtype::PushPull)
 			: component(getSystemAndThrowIfEmpty(inputs), simtype::driver, name, 0, 1, inputs.size(), process())
 		{
 			addinputs(inputs);
@@ -32,11 +32,8 @@ namespace sim {
 			setcompdata(data);
 		}
 
-		driver& oe(wire oe)
-		{
-			setinput(0, oe);
-			return *this;
-		}
+		driver& setoe(const wire oe) { setinput(0, oe); return *this; }
+		wire getoe() const { return getinput(0); }
 
 		const sim::vector outputs() const { return getoutputvector(0, getnoutputs()); }
 

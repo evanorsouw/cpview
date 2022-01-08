@@ -27,7 +27,7 @@ namespace sim
 		std::shared_ptr<componentstate> _state;
 
 	protected:
-		part(system sys, std::string name);
+		part(system sys, const std::string name);
 
 		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.systemstate()); }
 		void verifySameSystem(const vector& rhs) const { system::verifySame(_system, rhs.getsystem().state()); }

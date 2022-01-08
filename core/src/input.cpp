@@ -2,7 +2,7 @@
 #include "land.h"
 #include "system.h"
 
-sim::input::input(system sys, std::string name, wirestate initialvalue)
+sim::input::input(system sys, const std::string name, const wirestate initialvalue)
 	: component(sys, simtype::input, name, 0, 0, 1, process())
 {
 	*this = initialvalue;

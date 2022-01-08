@@ -18,18 +18,18 @@ namespace sim
 	public:
 		lxor(const lxor& rhs) = default;
 
-		lxor(wire c1, wire c2) : lxor("", { c2, c1 }) {}
-		lxor(std::string name, wire c1, wire c2) : lxor(name, { c2, c1 }) {}
-		lxor(wire c1, wire c2, wire c3) : lxor("", { c3, c2, c1 }) {}
-		lxor(std::string name, wire c1, wire c2, wire c3) : lxor(name, { c3, c2, c1 }) {}
-		lxor(wire c1, wire c2, wire c3, wire c4) : lxor("", { c4, c3, c2, c1 }) {}
-		lxor(std::string name, wire c1, wire c2, wire c3, wire c4) : lxor(name, { c4, c3, c2, c1 }) {}
+		lxor(const wire c1, const wire c2) : lxor("", { c2, c1 }) {}
+		lxor(const std::string name, const wire c1, const wire c2) : lxor(name, { c2, c1 }) {}
+		lxor(const wire c1, const wire c2, const wire c3) : lxor("", { c3, c2, c1 }) {}
+		lxor(const std::string name, const wire c1, const wire c2, const wire c3) : lxor(name, { c3, c2, c1 }) {}
+		lxor(const wire c1, const wire c2, const wire c3, const wire c4) : lxor("", { c4, c3, c2, c1 }) {}
+		lxor(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : lxor(name, { c4, c3, c2, c1 }) {}
 		lxor(sim::system sys, uint32_t ninputs) : lxor(sys, "", ninputs) {}
-		lxor(sim::system sys, std::string name, uint32_t ninputs) : lxor(name, sim::vector(sys, ninputs)) {}
-		lxor(std::initializer_list<wire> inputs) : lxor("", inputs) {}
-		lxor(std::string name, std::initializer_list<wire> inputs) : lxor(name, sim::vector(inputs)) {}
-		lxor(vector inputs) : lxor("", inputs) {}
-		lxor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxor, name, 1, 0, 1, process())
+		lxor(sim::system sys, const std::string name, uint32_t ninputs) : lxor(name, sim::vector(sys, ninputs)) {}
+		lxor(const std::initializer_list<wire> inputs) : lxor("", inputs) {}
+		lxor(const std::string name, const std::initializer_list<wire> inputs) : lxor(name, sim::vector(inputs)) {}
+		lxor(const vector inputs) : lxor("", inputs) {}
+		lxor(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxor, name, 1, 0, 1, process())
 		{
 			addinputs(inputs);
 		}

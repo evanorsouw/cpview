@@ -28,8 +28,8 @@ namespace sim
 		memory(system sys, uint32_t addresslines, uint32_t wordsize) : memory(sys, "", addresslines, wordsize) {}
 		memory(system sys, std::string name, uint32_t addresslines, uint32_t wordsize) : memory(name, addresslines, wordsize, sys.undefined(), sys.undefined(), sys.undefined()) {}
 
-		memory(uint32_t addresslines, uint32_t wordsize, wire oe, wire we, wire cs) : memory("", addresslines, wordsize, oe, we, cs) {}
-		memory(std::string name, uint32_t addresslines, uint32_t wordsize, wire oe, wire we, wire cs)
+		memory(uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs) : memory("", addresslines, wordsize, oe, we, cs) {}
+		memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
 			: component(oe.systemstate(), simtype::memory, name, 1, (1 << (addresslines-1)) + 3 + wordsize, wordsize, process())
 		{
 			if (wordsize < 1 || wordsize > 63)
@@ -53,16 +53,16 @@ namespace sim
 		void setword(uint32_t address, uint64_t word);
 		uint64_t getword(uint32_t address);
 
-		memory& setcs(wire cs) { setinput(0, cs); return *this; }
+		memory& setcs(const wire cs) { setinput(0, cs); return *this; }
 		wire getcs() { return getinput(0); }
-		memory& setoe(wire oe) { setinput(1, oe); return *this; }
+		memory& setoe(const wire oe) { setinput(1, oe); return *this; }
 		wire getoe() { return getinput(1); }
-		memory& setwe(wire we) { setinput(2, we); return *this; }
+		memory& setwe(const wire we) { setinput(2, we); return *this; }
 		wire getwe() { return getinput(2); }
 
 		memory& setaddress(vector address);
 		memory& setaddress(uint32_t address);
-		memory& setdata(vector data);
+		memory& setdata(const vector data);
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
 		operator vector() const { return q(); }

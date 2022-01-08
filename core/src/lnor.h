@@ -18,18 +18,18 @@ namespace sim
 	public:
 		lnor(const lnor& rhs) = default;
 
-		lnor(wire c1, wire c2) : lnor("", { c2, c1 }) {}
-		lnor(std::string name, wire c1, wire c2) : lnor(name, { c2, c1 }) {}
-		lnor(wire c1, wire c2, wire c3) : lnor("", { c3, c2, c1 }) {}
-		lnor(std::string name, wire c1, wire c2, wire c3) : lnor(name, { c3, c2, c1 }) {}
-		lnor(wire c1, wire c2, wire c3, wire c4) : lnor("", { c4, c3, c2, c1 }) {}
-		lnor(std::string name, wire c1, wire c2, wire c3, wire c4) : lnor(name, { c4, c3, c2, c1 }) {}
+		lnor(const wire c1, const wire c2) : lnor("", { c2, c1 }) {}
+		lnor(const std::string name, const wire c1, const wire c2) : lnor(name, { c2, c1 }) {}
+		lnor(const wire c1, const wire c2, const wire c3) : lnor("", { c3, c2, c1 }) {}
+		lnor(const std::string name, const wire c1, const wire c2, const wire c3) : lnor(name, { c3, c2, c1 }) {}
+		lnor(const wire c1, const wire c2, const wire c3, const wire c4) : lnor("", { c4, c3, c2, c1 }) {}
+		lnor(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : lnor(name, { c4, c3, c2, c1 }) {}
 		lnor(sim::system sys, uint32_t ninputs) : lnor(sys, "", ninputs) {}
-		lnor(sim::system sys, std::string name, uint32_t ninputs) : lnor(name, sim::vector(sys, ninputs)) {}
-		lnor(std::initializer_list<wire> inputs) : lnor("", inputs) {}
-		lnor(std::string name, std::initializer_list<wire> inputs) : lnor(name, sim::vector(inputs)) {}
-		lnor(vector inputs) : lnor("", inputs) {}
-		lnor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnor, name, 1, 0, 1, process())
+		lnor(sim::system sys, const std::string name, uint32_t ninputs) : lnor(name, sim::vector(sys, ninputs)) {}
+		lnor(const std::initializer_list<wire> inputs) : lnor("", inputs) {}
+		lnor(const std::string name, const std::initializer_list<wire> inputs) : lnor(name, sim::vector(inputs)) {}
+		lnor(const vector inputs) : lnor("", inputs) {}
+		lnor(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnor, name, 1, 0, 1, process())
 		{
 			addinputs(inputs);
 		}

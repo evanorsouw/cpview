@@ -18,18 +18,18 @@ namespace sim
 	public:
 		lor(const lor& rhs) = default;
 
-		lor(wire c1, wire c2) : lor("", { c2, c1 }) {}
-		lor(std::string name, wire c1, wire c2) : lor(name, { c2, c1 }) {}
-		lor(wire c1, wire c2, wire c3) : lor("", { c3, c2, c1 }) {}
-		lor(std::string name, wire c1, wire c2, wire c3) : lor(name, { c3, c2, c1 }) {}
-		lor(wire c1, wire c2, wire c3, wire c4) : lor("", { c4, c3, c2, c1 }) {}
-		lor(std::string name, wire c1, wire c2, wire c3, wire c4) : lor(name, { c4, c3, c2, c1 }) {}
+		lor(const wire c1, const wire c2) : lor("", { c2, c1 }) {}
+		lor(const std::string name, const wire c1, const wire c2) : lor(name, { c2, c1 }) {}
+		lor(const wire c1, const wire c2, const wire c3) : lor("", { c3, c2, c1 }) {}
+		lor(const std::string name, const wire c1, const wire c2, const wire c3) : lor(name, { c3, c2, c1 }) {}
+		lor(const wire c1, const wire c2, const wire c3, const wire c4) : lor("", { c4, c3, c2, c1 }) {}
+		lor(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : lor(name, { c4, c3, c2, c1 }) {}
 		lor(sim::system sys, uint32_t ninputs) : lor(sys, "", ninputs) {}
-		lor(sim::system sys, std::string name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
-		lor(std::initializer_list<wire> inputs) : lor("", inputs) {}
-		lor(std::string name, std::initializer_list<wire> inputs) : lor(name, sim::vector(inputs)) {}
-		lor(vector inputs) : lor("", inputs) {}
-		lor(std::string name, vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lor, name, 1, 0, 1, process())
+		lor(sim::system sys, const std::string name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
+		lor(const std::initializer_list<wire> inputs) : lor("", inputs) {}
+		lor(const std::string name, const std::initializer_list<wire> inputs) : lor(name, sim::vector(inputs)) {}
+		lor(const vector inputs) : lor("", inputs) {}
+		lor(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lor, name, 1, 0, 1, process())
 		{
 			addinputs(inputs);
 		}

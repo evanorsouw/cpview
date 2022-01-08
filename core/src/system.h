@@ -32,11 +32,11 @@ namespace sim
 		wire low() { return wire(_state, 0); }
 		wire high() { return wire(_state, 1); }
 		wire undefined() { return wire(_state, 2); }
-		wire createwire(wirestate initialsize);
+		wire createwire(const wirestate initialsize);
 		wire createwire() { return createwire(wirestate::undefined()); }
 		wire getwire(uint32_t idx) { return wire(_state, idx); }
-		wirestate getwirestate(wire wire) const;
-		wallclock setwirestate(wire wire, wirestate state, uint32_t latency);
+		wirestate getwirestate(const wire wire) const;
+		wallclock setwirestate(const wire wire, const wirestate state, uint32_t latency);
 
 		void step(uint32_t ticks) { step(_state->now + ticks); }
 		void step(const wallclock& targettime);

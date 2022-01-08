@@ -24,22 +24,23 @@ namespace sim
 	{
 	public:
 		adder(const adder& rhs) = default;
-
-		adder(sim::vector a, sim::vector b) : adder("", a, b) {}
-		adder(std::string name, sim::vector a, sim::vector b) : adder(name, a, b, sim::system(getSystemAndThrowIfEmpty(a)).low()) {}
-		adder(sim::vector a, sim::vector b, sim::wire carryin) : adder("", a, b, carryin) {}
-		adder(std::string name, sim::vector a, sim::vector b, sim::wire carryin) : component(getSystemAndThrowIfEmpty(a), sim::simtype::adder, name, 1, 1 + a.size() * 2, 1 + a.size(), process())
+		adder(system sys, uint32_t width) : adder(sys, "", width) {}
+		adder(system sys, const std::string name, uint32_t width) : adder(name, vector(sys, width), vector(sys, width)) {}
+		adder(const sim::vector a, const sim::vector b) : adder("", a, b) {}
+		adder(const std::string name, const sim::vector a, const sim::vector b) : adder(name, a, b, sim::system(getSystemAndThrowIfEmpty(a)).low()) {}
+		adder(const sim::vector a, const sim::vector b, const sim::wire carryin) : adder("", a, b, carryin) {}
+		adder(const std::string name, const sim::vector a, const sim::vector b, const sim::wire carryin) : component(getSystemAndThrowIfEmpty(a), sim::simtype::adder, name, 1, 1 + a.size() * 2, 1 + a.size(), process())
 		{
 			setcin(carryin);
 			seta(a);
 			setb(b);
 		}
 
-		adder& setcin(wire cin) { setinput(0, cin);  return *this; }
+		adder& setcin(const wire cin) { setinput(0, cin);  return *this; }
 		wire getcin() const { return getinput(0); }
-		adder& seta(vector a) { setinputs(1, a);  return *this; }
+		adder& seta(const vector a) { setinputs(1, a);  return *this; }
 		vector geta() const { return getinputvector(1, getnoutputs()-1); }
-		adder& setb(vector b) { setinputs(getnoutputs(), b);  return *this; }
+		adder& setb(const vector b) { setinputs(getnoutputs(), b);  return *this; }
 		vector getb() const { return getinputvector(getnoutputs(), getnoutputs()-1); }
 
 		operator vector() const { return q(); }

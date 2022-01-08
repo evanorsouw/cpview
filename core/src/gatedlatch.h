@@ -18,13 +18,13 @@ namespace sim
 	public:
 		gatedlatch(const gatedlatch& rhs) = default;
 		gatedlatch(system sys, uint32_t n) : gatedlatch(sys, "", n) {}
-		gatedlatch(system sys, std::string name, uint32_t n) : gatedlatch(name, n, sys.undefined()) {}
-		gatedlatch(uint32_t n, wire enable) : gatedlatch("", n, enable) {}
-		gatedlatch(std::string name, uint32_t n, wire enable) : gatedlatch(name, sim::vector(enable.systemstate(), n), enable) {}
-		gatedlatch(vector inputs) : gatedlatch("", inputs, inputs.getsystem().undefined()) {}
-		gatedlatch(std::string name, vector inputs) : gatedlatch(name, inputs, inputs.getsystem().undefined()) {}
-		gatedlatch(vector inputs, wire enable) : gatedlatch("", inputs, enable) {}
-		gatedlatch(std::string name, vector inputs, wire enable) 
+		gatedlatch(system sys, const std::string name, uint32_t n) : gatedlatch(name, n, sys.undefined()) {}
+		gatedlatch(uint32_t n, const wire enable) : gatedlatch("", n, enable) {}
+		gatedlatch(const std::string name, uint32_t n, const wire enable) : gatedlatch(name, sim::vector(enable.systemstate(), n), enable) {}
+		gatedlatch(const vector inputs) : gatedlatch("", inputs, inputs.getsystem().undefined()) {}
+		gatedlatch(const std::string name, const vector inputs) : gatedlatch(name, inputs, inputs.getsystem().undefined()) {}
+		gatedlatch(const vector inputs, const wire enable) : gatedlatch("", inputs, enable) {}
+		gatedlatch(const std::string name, const vector inputs, const wire enable)
 			: component(enable.systemstate(), simtype::latch, name, 1, inputs.size() + 1, inputs.size(), process()) 
 		{ 
 			setenable(enable);
@@ -33,7 +33,7 @@ namespace sim
 
 		gatedlatch& operator =(const vector& rhs) { return setin(rhs); };
 
-		gatedlatch& setin(vector inputs) 
+		gatedlatch& setin(const vector inputs)
 		{
 			if (inputs.size() != getnoutputs())
 				throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
@@ -45,7 +45,7 @@ namespace sim
 			return *this;
 		}
 		vector getin() const { return getinputvector(1, getnoutputs()); }
-		gatedlatch& setenable(wire enable)
+		gatedlatch& setenable(const wire enable)
 		{
 			setinput(0, enable);
 			return *this;

@@ -90,7 +90,7 @@ sim::vector sim::vector::operator !() const
 	return out;
 }
 
-sim::vector sim::vector::sub(uint32_t start, uint32_t len)
+sim::vector sim::vector::sub(uint32_t start, uint32_t len) const
 {
 	if (start+len > size())
 		throw std::invalid_argument("vector sub arguments exceed vector size");
@@ -103,7 +103,7 @@ sim::vector sim::vector::sub(uint32_t start, uint32_t len)
 	return vsub;
 }
 
-sim::vector sim::vector::append(wire w)
+sim::vector sim::vector::append(wire w) const
 {
 	vector vnew(getsystem(), size());
 
@@ -116,7 +116,23 @@ sim::vector sim::vector::append(wire w)
 	return vnew;
 }
 
-sim::vector sim::vector::prepend(wire w)
+sim::vector sim::vector::append(vector v) const
+{
+	vector vnew(getsystem(), size() + v.size());
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		vnew._bits[i] = _bits[i];
+	}
+	for (auto i = 0u; i < v.size(); ++i)
+	{
+		vnew._bits[size() + i] = v._bits[i];
+	}
+
+	return vnew;
+}
+
+sim::vector sim::vector::prepend(wire w) const
 {
 	vector vnew(getsystem(), size() + 1);
 
@@ -129,6 +145,42 @@ sim::vector sim::vector::prepend(wire w)
 	return vnew;
 }
 
+sim::vector sim::vector::prepend(vector v) const
+{
+	vector vnew(getsystem(), size() + v.size());
+
+	for (auto i = 0u; i < v.size(); ++i)
+	{
+		vnew._bits[i] = v._bits[i];
+	}
+	for (auto i = 0u; i < size(); ++i)
+	{
+		vnew._bits[v.size() + i] = _bits[i];
+	}
+
+	return vnew;
+}
+
+sim::vector sim::vector::signextend(uint32_t n) const
+{
+	if (n < size())
+		throw std::invalid_argument("cannot extend a vector to a smaller size");
+
+	vector vnew(getsystem(), n);
+
+	for (auto i = 0u; i < n; ++i)
+	{
+		if (i < size())
+		{
+			vnew._bits[i] = _bits[i];
+		}
+		else
+		{
+			vnew._bits[i] = _bits[size()-1];
+		}
+	}
+	return vnew;
+}
 
 sim::vector &sim::vector::setvalue(uint64_t value)
 {
