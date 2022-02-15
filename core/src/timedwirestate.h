@@ -18,26 +18,55 @@ namespace sim
 		{
 		public:
 			shareddata() : state(wirestate::low()) {}
+			wirestate nextstate;
 			wirestate state;
-			wallclock tget;
+			wallclock whennext;
+			bool hasnext;
 		};
 		std::shared_ptr<shareddata> _state;
 
 	public:
 		timedwirestate(const timedwirestate& rhs) = default;
-		explicit timedwirestate(const wirestate state) : _state(std::make_shared<shareddata>()) { _state->state = state; }
+		explicit timedwirestate(const wirestate state) : _state(std::make_shared<shareddata>()) { _state->state = _state->nextstate = state; }
 		timedwirestate() : _state(std::make_shared<shareddata>()) {}
 
-		wirestate get() const { return _state->state; }
-		wallclock tget() const { return _state->tget; }
-		void set(const wirestate state, const wallclock& when)
+		wirestate get() const
 		{
-			_state->state = state;
-			_state->tget = when;
+			return _state->state;
+		}
+		wallclock whennext() const
+		{
+			return _state->whennext;
+		}
+		void set(const wirestate& state, const wallclock& when)
+		{
+			if (state.transitionCleared() != _state->state.transitionCleared())
+			{
+				if (state.transitionCleared() != _state->nextstate.transitionCleared())
+				{
+					_state->nextstate = state;
+					_state->whennext = when;
+					_state->hasnext = true;
+				}
+			}
 		}
 		void set(wirestate state)
 		{
-			_state->state = state;
+			_state->state = _state->nextstate = state;
+			_state->whennext = wallclock(0);
+			_state->hasnext = true;
+		}
+		void cycle(wallclock now)
+		{
+			if (_state->hasnext && now >= _state->whennext)
+			{
+				_state->state = _state->nextstate;
+				_state->hasnext = false;
+			}
+			else
+			{
+				_state->state.clearTransition();
+			}
 		}
 	};
 

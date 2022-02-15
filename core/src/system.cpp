@@ -1,8 +1,7 @@
 
-#include <exception>
-#include <math.h>
 #include <memory>
 
+#include "clock.h"
 #include "componentstate.h" 
 #include "system.h" 
 
@@ -11,46 +10,43 @@ sim::system::system()
 	_state = std::make_shared<systemstate>();
 
 	auto id = createwire().id();
-	_state->wirestates[id].set(wirestate::low(), 0);
+	_state->wirestates[id].set(wirestate::low());
 	id = createwire().id();
-	_state->wirestates[id].set(wirestate::high(), 0);
-	_state->wirestates[id].set(wirestate::high(), 0);
+	_state->wirestates[id].set(wirestate::high());
 	id = createwire().id();
-	_state->wirestates[id].set(wirestate::undefined(), 0);
+	_state->wirestates[id].set(wirestate::undefined());
 }
 
-sim::wire sim::system::createwire(wirestate initialstate)
+sim::wire sim::system::createwire(const wirestate initialstate)
 {
 	auto id = (uint32_t)_state->wirestates.size();
 
 	timedwirestate timedstate;
-	timedstate.set(initialstate, 0);
+	timedstate.set(initialstate, wallclock(0));
 
 	_state->wirestates.push_back(timedstate);
-	_state->cachedwirestates.push_back(timedstate.get());
 	return wire(_state, id);
 }
 
-sim::wirestate sim::system::getwirestate(wire wire) const
+sim::wirestate sim::system::getwirestate(const wire &wire) const
 {
-	return _state->cachedwirestates[wire.id()];
+	return _state->wirestates[wire.id()].get();
 }
 
-sim::wallclock sim::system::setwirestate(wire wire, wirestate newstate, uint32_t latency)
+void sim::system::setwirestate(const wire& wire, wirestate newstate)
 {
 	if (wire.id() <= 2)
 		throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
 
-	auto state = _state->wirestates[wire.id()];
-	auto nextstable = state.tget();
-	if (state.get().logicstate() != newstate.logicstate())
-	{
-		 nextstable = (latency==0) 
-			? _state->now 
-			: _state->now + latency + (uint32_t)(rand() % _state->fluctuation);
-	}
-	state.set(newstate, nextstable);
-	return nextstable;
+	_state->wirestates[wire.id()].set(newstate);
+}
+
+void sim::system::setwirestate(const wire& wire, wirestate newstate, uint32_t latency)
+{
+	if (wire.id() <= 2)
+		throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
+
+	_state->wirestates[wire.id()].set(newstate, _state->now+latency);
 }
 
 void sim::system::registercomponent(::std::shared_ptr<componentstate> component)
@@ -76,50 +72,71 @@ void sim::system::registercomponent(::std::shared_ptr<componentstate> component)
 
 void sim::system::step(const wallclock& targettime)
 {
-	wallclock nextnow;
 	for (;;)
 	{
-		nextnow = progress();
+		fixWirestates();
+		progress();
+		auto nextnow = stableWirestates();
 		if (nextnow >= targettime)
+			break;
+		//_state->now = nextnow;
+		_state->now = _state->now + 1;
+	}
+	_state->now = targettime;
+}
+
+sim::wallclock sim::system::stepTillStable()
+{
+	for (;;)
+	{
+		fixWirestates();
+		progress();
+		auto nextnow = stableWirestates();
+		if (nextnow == wallclock::max())
 			break;
 		_state->now = nextnow;
 	}
-	_state->now = targettime;
- }
-
-sim::wallclock sim::system::progress()
-{
-	auto now = _state->now;	
-	wallclock nextnow = syncCachedOutputs(wallclock::max());
-
-	for (int i = 0; i < _state->components.size(); ++i)
-	{
-		auto& comp = _state->components[i];
-		auto nextstable = comp->process(_state, comp, _state->cachedwirestates);
-		if (nextstable > _state->now && nextstable < nextnow)
-		{
-			nextnow = nextstable;
-		}
-	}
-	return nextnow;
+	return _state->now;
 }
 
-sim::wallclock sim::system::syncCachedOutputs(wallclock nextnow)
+void sim::system::stepTillStableBeforeEdge(const clock &clk)
+{
+	verifySame(clk.getsystem().state());
+
+	auto ticksinclockcycle = _state->now.ticks() % (clk.getlatency() / 2);
+	auto tickstogo = clk.getlatency() / 2 - ticksinclockcycle;
+	auto targettime = _state->now + tickstogo;
+	step(targettime);
+}
+
+void sim::system::progress()
+{
+	for (int i = 0; i < _state->components.size(); ++i)
+	{
+		const auto& comp = _state->components[i];
+		comp->process(_state, comp);
+	}
+}
+
+void sim::system::fixWirestates() const
 {
 	for (int i = 0; i < _state->wirestates.size(); ++i)
 	{
-		auto& state = _state->wirestates[i];
-		auto& cachedstate = _state->cachedwirestates[i];
-		auto wait = state.tget();
-		if (_state->now >= wait)
+		_state->wirestates[i].cycle(_state->now);
+	}
+}
+
+sim::wallclock sim::system::stableWirestates() const
+{
+	auto now = _state->now;
+	auto nextstable = wallclock::max();
+	for (int i = 0; i < _state->wirestates.size(); ++i)
+	{
+		auto next = _state->wirestates[i].whennext();
+		if (next > now && next < nextstable)
 		{
-			cachedstate = state.get();
-		}
-		else if (wait < nextnow)
-		{
-			nextnow = wait;
-			cachedstate.clearTransition();
+			nextstable = next;
 		}
 	}
-	return nextnow;
+	return nextstable;
 }

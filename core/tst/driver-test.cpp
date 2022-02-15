@@ -15,7 +15,7 @@ void verifyDriverState(wire w, outputtype type, wirestate oestate, wirestate exp
 	drv.setoe(inp);
 
 	// act
-	sys.step(5);
+	sys.stepTillStable();
 
 	// assert
 	ASSERT_EQ(drv.outputs()[0].state(), expectedDriverState);

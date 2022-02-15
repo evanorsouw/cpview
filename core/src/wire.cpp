@@ -28,5 +28,5 @@ sim::wire sim::wire::operator !() const
 
 sim::wirestate sim::wire::state() const 
 { 
-	return _system->cachedwirestates[_id]; 
+	return _system->wirestates[_id].get();
 }

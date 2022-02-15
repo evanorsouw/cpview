@@ -19,7 +19,7 @@ TEST(adder_test, construct)
     sim::adder a3(v1, v2, c1);
     sim::adder a4("aap2", v1, v1, c2);
 
-    sys.step(1);
+    auto at = sys.stepTillStable();
 
     // assert
     ASSERT_THAT(a1.name(), testing::StartsWith("unnamed"));
@@ -62,7 +62,7 @@ static void verifyProcessOk(int valuea, int valueb, int cin, int expectedout, in
     auto add = sim::adder(v1, v2, c);
 
     // act
-    sys.step(10);
+    sys.stepTillStable();
 
     // assert
     ASSERT_EQ(add.q().getvalue(), expectedout);
@@ -95,7 +95,7 @@ static void verifyProcessUndefined(int bita0, int bitb0, int cin, int expectedou
     auto add = sim::adder(v1, v2, c);
 
     // act
-    sys.step(10);
+    sys.stepTillStable();
 
     // assert
     ASSERT_EQ(add.q().getvalue(), expectedout);

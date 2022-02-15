@@ -11,7 +11,7 @@
 sim::component::component(
 	system sys, simtype type, const std::string name, uint32_t latency,
 	uint32_t ninputs, uint32_t noutputs,
-	std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process)
+	std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process)
 {
 	_system = sys.state();
 	_state = std::make_shared<componentstate>();
@@ -19,7 +19,7 @@ sim::component::component(
 	_state->process = process;
 	_state->type = type;
 	_state->name = name;
-	_state->latency = latency;
+	setlatency(latency);
 	sys.registercomponent(_state);
 
 	while (ninputs-- > 0)
@@ -106,13 +106,18 @@ sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
 	return v;
 }
 
-sim::wirestate sim::component::getwirestate(const wire wire) const
+sim::wirestate sim::component::getwirestate(const wire &wire) const
 {
 	return system(_system).getwirestate(wire);
 }
 
-sim::wallclock sim::component::setwirestate(const wire wire, const wirestate state)
+void sim::component::setwirestate(const wire& wire, wirestate state)
 {
-	return system(_system).setwirestate(wire, state, getlatency());
+	system(_system).setwirestate(wire, state);
+}
+
+void sim::component::setwirestate(const wire& wire, wirestate state, uint32_t latency)
+{
+	system(_system).setwirestate(wire, state, latency);
 }
 

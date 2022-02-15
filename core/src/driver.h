@@ -40,19 +40,19 @@ namespace sim {
 		operator vector() const { return outputs(); }
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
-				auto oe = cachedoutputs[comp->inputs[0]];
+				auto oe = sys->wirestates[comp->inputs[0]].get();
 				auto data = (driverdata*)(comp->data);
-				auto nextstable = sys->now + 1;
+				auto newstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 				for (int i = 0; i < comp->outputs.size(); ++i)
 				{
 					auto nextstate = wirestate::undefined();
 					if (oe.isHigh())
 					{
-						nextstate = cachedoutputs[comp->inputs[i + 1]];
+						nextstate = sys->wirestates[comp->inputs[i + 1]].get();
 						if (data->type == outputtype::PullDown && nextstate.isLow())
 						{
 							nextstate = wirestate::low(false);
@@ -66,9 +66,9 @@ namespace sim {
 					{
 						nextstate = wirestate::open();
 					}
-					sys->wirestates[comp->outputs[i]].set(nextstate, nextstable);
+					auto& wire = sys->wirestates[comp->outputs[i]];
+					wire.set(nextstate, newstable);
 				}
-				return nextstable;
 			};
 		}
 	};

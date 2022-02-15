@@ -3,6 +3,7 @@
 #define _COMPONENT_H_
 
 #include <cstdint>
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -31,7 +32,7 @@ namespace sim
 		component(
 			system sys, simtype type, std::string name, uint32_t latency,
 			uint32_t ninputs, uint32_t noutputs,
-			std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process);
+			std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process);
 
 		std::shared_ptr<systemstate> getSystemAndThrowIfEmpty(vector vec)
 		{
@@ -50,7 +51,11 @@ namespace sim
 		/** Set the latency of this component in clock cycles. 
 		 * The effects of chaning inputs is only seen after latency clockticks.
 		 */
-		void setlatency(uint32_t latency) { _state->latency = latency; }
+		void setlatency(uint32_t latency) 
+		{ 
+			auto min = _state->type == simtype::input ? 0u : 1u;
+			_state->latency = std::max(min,latency); 
+		}
 
 		/** Get the latency of this component in clock cycles */
 		uint32_t getlatency() const { return _state->latency; }
@@ -80,15 +85,14 @@ namespace sim
 		vector getinputvector(uint32_t offset, uint32_t n) const;
 		wire getoutput(uint32_t idx) const;
 		vector getoutputvector(uint32_t offset, uint32_t n) const;
-		wirestate getwirestate(wire wire) const;
-		wallclock setwirestate(wire wire, wirestate state);
+		wirestate getwirestate(const wire &wire) const;
+		void setwirestate(const wire& wire, wirestate state);
+		void setwirestate(const wire& wire, wirestate state, uint32_t latency);
 
-		virtual std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process() 
+		virtual std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process() 
 		{ 
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedwirestates)
-			{
-				return wallclock::max();
-			};
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			{};
 		}
 	};
 }

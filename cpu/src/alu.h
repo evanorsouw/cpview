@@ -11,9 +11,9 @@
 #include "wire.h"
 #include "system.h"
 
-namespace sim
+namespace cpview
 {
-	class system;
+	class sim::system;
 
 	/**
 	  * Construct an ALU with the following behavior:
@@ -28,25 +28,27 @@ namespace sim
 	  * func=1000 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
 	  * func=1001 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
 	  */
-	class alu : public part
+	class alu : public sim::part
 	{
 	private:
-		vector _out;
-		wire _cout;
+		sim::mux _out;
+		sim::mux _cout;
 
 	public:
 		alu(const alu& rhs) = default;
-		alu(system sys, uint32_t width) : alu(sys, "", width) {}
-		alu(system sys, std::string name, uint32_t width) : alu(name, vector(sys, width), vector(sys, width), sys.undefined(), vector(sys, 4)) {}
-		alu(vector a, vector b, wire cin, vector func) : alu("", a, b, cin, func) {}
-		alu(std::string name, vector a, vector b, wire cin, vector func);
+		alu(sim::system sys, uint32_t width) : alu(sys, "", width) {}
+		alu(sim::system sys, std::string name, uint32_t width) : alu(name, sim::vector(sys, width), sim::vector(sys, width), sys.undefined(), sim::vector(sys, 4)) {}
+		alu(sim::vector a, sim::vector b, sim::wire cin, sim::vector func) : alu("", a, b, cin, func) {}
+		alu(std::string name, sim::vector a, sim::vector b, sim::wire cin, sim::vector func);
 
-		vector q() const { return _out; }
-		wire cout() const { return _cout; }
+		alu& setfunc(sim::vector func);
+
+		sim::vector q() const { return _out.q(); }
+		sim::wire cout() const { return _cout.q()[0]; }
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::alu& rhs)
+inline std::ostream& operator <<(std::ostream& s, const cpview::alu& rhs)
 {
 	s << rhs.name();
 	return s;

@@ -3,23 +3,86 @@
 
 using namespace sim;
 
-void memory::setword(uint32_t address, uint64_t word)
+memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
+	: component(oe.systemstate(), simtype::memory, name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, process())
 {
-	auto data = getcompdata<memorydata>();
-	auto maxaddress = 1 << data->addresslines;
-	address = address % maxaddress;
-	address *= data->bytesperword;
-
-	for (int i = data->bytesperword; i-- > 0;)
-	{
-		data->bytes[address + i] = word & 0xFF;
-		word >>= 8;
-	}
+	if (wordsize < 1 || wordsize > 63)
+		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
+	if (addresslines < 1 || addresslines > 16)
+		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,16]");
+	auto data = new memorydata();
+	data->addresslines = addresslines;
+	data->wordsize = wordsize;
+	data->bytesperword = (wordsize + 7) / 8;
+	auto space = data->bytesperword * (1ll << addresslines);
+	data->bytes = new uint8_t[space];
+	memset(data->bytes, 0, space);
+	setcompdata(data);
+	setinput(0, cs);
+	setinput(1, oe);
+	setinput(2, we);
 }
 
-uint64_t memory::getword(uint32_t address)
+std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> memory::process()
 {
-	auto data = getcompdata<memorydata>();
+	return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+	{
+		auto readstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+		auto data = (memorydata*)comp->data;
+		auto cs = sys->wirestates[comp->inputs[0]].get();
+		auto oe = sys->wirestates[comp->inputs[1]].get();
+		auto we = sys->wirestates[comp->inputs[2]].get();
+		if (cs.isLow() && oe.isLow() && we.isHigh())
+		{	// read
+			auto address = _getaddress(data, sys.get(), comp.get());
+			uint64_t word = _getword(data, address);
+
+			for (auto i = 0u; i < data->wordsize; i++)
+			{
+				auto bit = word & (1ll << i);
+				auto &state = sys->wirestates[comp->outputs[i]];
+				state.set(bit ? wirestate::high() : wirestate::low(), readstable);
+			}
+		}
+		else if (cs.isLow() && we.isLow() && !oe.isUndefined())
+		{	// write
+			auto address = _getaddress(data, sys.get(), comp.get());
+			uint64_t word = 0;
+			for (auto i = 0u; i < data->wordsize; i++)
+			{
+				if (sys->wirestates[comp->inputs[(uint32_t)(3 + data->addresslines + i)]].get().isHigh())
+				{
+					word |= (uint64_t)(1ull << i);
+				}
+			}
+			_setword(data, address, word);
+		}
+		else
+		{	// chip not selected or read with outputs disabled
+			for (auto i = 0u; i < comp->outputs.size(); i++)
+			{
+				auto state = sys->wirestates[comp->outputs[i]];
+				state.set(wirestate::open(), readstable);
+			}
+		}
+	};
+}
+
+uint32_t memory::_getaddress(memorydata* data, systemstate* sys, componentstate* comp)
+{
+	uint64_t address = 0;
+	for (auto i = 0u; i < data->addresslines; i++)
+	{
+		if (sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get().isHigh())
+		{
+			address |= 1ull << i;
+		}
+	}
+	return (uint32_t)address;
+}
+
+uint64_t memory::_getword(memorydata* data, uint32_t address)
+{
 	auto maxaddress = 1 << data->addresslines;
 	address = address % maxaddress;
 	address *= data->bytesperword;
@@ -29,8 +92,21 @@ uint64_t memory::getword(uint32_t address)
 	{
 		word = (word << 8) | data->bytes[address + i];
 	}
-	auto mask = (1 << data->wordsize) - 1;
+	auto mask = (1LL << data->wordsize) - 1;
 	return word & mask;
+}
+
+void memory::_setword(memorydata* data, uint32_t address, uint64_t word)
+{
+	auto maxaddress = 1 << data->addresslines;
+	address = address % maxaddress;
+	address *= data->bytesperword;
+
+	for (int i = data->bytesperword; i-- > 0;)
+	{
+		data->bytes[address + i] = word & 0xFF;
+		word >>= 8;
+	}
 }
 
 memory& memory::setaddress(vector address)
@@ -51,7 +127,7 @@ memory& memory::setaddress(uint32_t address)
 	auto sys = getsystem();
 	for (auto i = 0u; i < data->addresslines; ++i)
 	{
-		setinput(3 + data->addresslines - i - 1, (address & (1u << i)) ? sys.high() : sys.low());
+		setinput(3 + i, (address & (1u << i)) ? sys.high() : sys.low());
 	}
 	return *this;
 }

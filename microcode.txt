@@ -1,0 +1,61 @@
+
+# 0000 (A)   => out = A, carry=-
+# 0001 (B)   => out = B, carry=-
+# 0010 (AND) => out = A & B, carry=-
+# 0011 (OR)  => out = A | B, carry=-
+# 0100 (XOR) => out = A ^ B, carry=-
+# 0101 (NOT) => out = !A, carry=-
+# 0110 (ADC) => out = A+B+Cin, carry=<overflow>
+# 0111 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
+# 1000 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
+	
+# mov $xxxx,A
+# mov $xxxx,X
+# mov A,$xxxx
+# mov X,$xxxx
+# mov A,X
+# mov X,A
+# mov #xx,A
+# mov #xx,X
+# jmp pc,#0000
+# jmp pc+#xx
+# mov sp,#0000
+# mov A,sp++ / psh A
+# mov --sp,A / pop A
+# mov sp+#xx,A
+# mov pc+#,A
+
+
+# mov <reg8>,<addrmode>
+# mov <addrmode>,<reg8>
+
+# reg8:
+#   A
+#   X
+# addrmode:
+#   #xx    - 8-bit literal value
+#   $xxyy  - content of address [xxyy]
+#   sp+xx  - content of address [sp+#xx]
+#   sp++   - content of address [sp] then sp++
+#   sp++   - sp-- then content of address [sp]
+
+# RES - initialize registers and start executing from $0000
+# 00
+in { instruction=00, c=x, z=x, n=x}
+0 {selalub=0,func=b,                    # alu = 0
+   aluoe,                               # bus = alu
+   clkins,                              # bus -> ins
+   clknz,clkc,                          # bus -> flags
+   clktmpl,clktmph,                     # bus -> tmp
+   clkx,                                # bus -> x
+   clkacc,                              # bus -> acc
+   step=1}
+1 {seladdr=tmp,seladdrinc=0,clkpc,      # tmp -> pc
+   step=2}
+2 {seladdr=tmp,seladdrinc=-1,clksp,     # tmp-1 -> sp
+   step=3}
+3 {seladdr=pc,busrd,                    # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}
+

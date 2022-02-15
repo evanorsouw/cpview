@@ -27,7 +27,7 @@ TEST(clockedlatch, construct)
     sim::clockedlatch lat6("a3", vec);
     sim::clockedlatch lat7(vec, clk);
     sim::clockedlatch lat8("a4", vec, clk);
-    sys.step(2);
+    sys.stepTillStable();
 
     // assert
     ASSERT_THAT(lat1.name(), testing::StartsWith("unnamed"));

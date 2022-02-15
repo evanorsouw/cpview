@@ -17,7 +17,6 @@ namespace sim
 	public:
 		std::vector<std::shared_ptr<componentstate>> components;
 		std::vector<timedwirestate> wirestates;
-		std::vector<wirestate> cachedwirestates;
 		wallclock now;
 		uint32_t fluctuation = 1;
 	};

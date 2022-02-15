@@ -3,12 +3,13 @@
 #define _SYSTEM_H_
 
 #include <memory>
-#include <vector>
 
 #include "systemstate.h"
 
 namespace sim 
 {
+	class clock;
+
 	class system
 	{
 	private:
@@ -35,19 +36,23 @@ namespace sim
 		wire createwire(const wirestate initialsize);
 		wire createwire() { return createwire(wirestate::undefined()); }
 		wire getwire(uint32_t idx) { return wire(_state, idx); }
-		wirestate getwirestate(const wire wire) const;
-		wallclock setwirestate(const wire wire, const wirestate state, uint32_t latency);
+		wirestate getwirestate(const wire &wire) const;
+		void setwirestate(const wire& wire, wirestate state);
+		void setwirestate(const wire& wire, wirestate state, uint32_t latency);
 
+		wallclock now() const { return _state->now; }
 		void step(uint32_t ticks) { step(_state->now + ticks); }
 		void step(const wallclock& targettime);
+		wallclock system::stepTillStable();
+		void stepTillStableBeforeEdge(const sim::clock &clk);
 
 		std::shared_ptr<systemstate> state() const { return _state; }
 
 	private:
-		wallclock progress();
-		wallclock syncCachedOutputs(wallclock nextnow);
+		void progress();
+		void fixWirestates() const;
+		wallclock stableWirestates() const;
 	};
-
 }
 
 #endif

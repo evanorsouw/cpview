@@ -88,15 +88,11 @@ namespace sim
 				return transitionCleared();
 			if (isActive())
 			{
+				if (!rhs.isActive())
+					return *this;
 				if (isLow())
-				{
-					if (rhs.isHigh() && rhs.isActive())
-						return shorted();
-					return low();
-				}
-				if (rhs.isLow() && rhs.isActive())
-					return shorted();
-				return high();
+					return rhs.isLow() ? low() : shorted();
+				return rhs.isHigh() ? high() : shorted();
 			}
 			if (rhs.isActive())
 				return rhs.transitionCleared();
@@ -224,6 +220,12 @@ inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 		s << "-";
 	else
 		s << "?";
+	if (rhs.isRising())
+		s << "^";
+	else if (rhs.isFalling())
+		s << "v";
+	else
+		s << " ";
 	return s;
 }
 

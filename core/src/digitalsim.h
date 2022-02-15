@@ -20,6 +20,7 @@
 #include "lxor.h" 
 #include "memory.h"
 #include "mux.h"
+#include "reset.h"
 #include "system.h"
 #include "tff.h"
 #include "vector.h"

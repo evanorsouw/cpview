@@ -33,10 +33,6 @@ namespace sim
 		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1) : mux(name, selector, { input0, input1 }) {}
 		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1) : mux("", selector, { input0, input1 }) {}
 		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1) : mux(name, selector, { input0, input1 }) {}
-		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux(name, selector, { input0, input1, input2 }) {}
-		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux("", selector, { input0, input1, input2 }) {}
-		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2) : mux(name, selector, { input0, input1, input2 }) {}
-		mux(const std::string name, const sim::wire selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
 		mux(const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux("", selector, { input0, input1, input2,input3 }) {}
 		mux(const std::string name, const sim::vector selector, const sim::vector input0, const sim::vector input1, const sim::vector input2, const sim::vector input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
 		mux(const sim::wire selector, std::initializer_list<vector> inputs) : mux("", sim::vector(selector), inputs) {}
@@ -87,15 +83,15 @@ namespace sim
 		operator vector() const { return q(); }
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
 				uint32_t sel = 0;
 				auto data = (muxdata*)(comp->data);
 				for (auto i = data->nselector; i-- > 0;)
 				{
-					auto state = cachedoutputs[comp->inputs[i]].logicstate();
+					auto state = sys->wirestates[comp->inputs[i]].get().logicstate();
 					if (state == -1)
 					{
 						sel = -1;
@@ -104,19 +100,16 @@ namespace sim
 					sel = (sel << 1) | state;
 				}
 				auto idx = data->nselector + sel * comp->outputs.size();
-				auto componentstable = wallclock::max();
 				auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 				for (auto i = comp->outputs.size(); i-- > 0; )
 				{
-					auto nextstate = sel == -1 ? wirestate::undefined() : cachedoutputs[comp->inputs[idx + i]];
+					auto nextstate = sel == -1 ? wirestate::undefined() : sys->wirestates[comp->inputs[idx + i]].get();
 					auto state = sys->wirestates[comp->outputs[i]];
 					if (state.get().logicstate() != nextstate.logicstate())
 					{
 						state.set(nextstate, nextstable);
-						componentstable = nextstable;
 					}
 				}
-				return componentstable;
 			};
 		}
 

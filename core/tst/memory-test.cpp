@@ -109,7 +109,7 @@ static void verifyProcessRead(wirestate cs, wirestate oe, wirestate we, int addr
 
     // act
     mem.setaddress(address);
-    sys.step(3);
+    auto at = sys.stepTillStable();
     auto value = mem.q()[bit].state();
 
     // assert

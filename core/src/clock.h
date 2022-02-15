@@ -20,7 +20,7 @@ namespace sim
 
 		clock(sim::system sys, uint32_t interval) : clock(sys, "", interval) {}
 		clock(sim::system sys, std::string name, uint32_t interval) : component(sys, simtype::clock, name, std::max(2u, interval), 0, 1, process()) {
-			sys.setwirestate(getoutput(0), wirestate::low(), 0);
+			sys.setwirestate(getoutput(0), wirestate::low());
 		}
 
 		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return out() & rhs; }
@@ -33,20 +33,19 @@ namespace sim
 		wire out() const { return getoutput(0); }
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
 				auto ticksinside = sys->now.ticks() % comp->latency;
-				auto phase = (ticksinside >= comp->latency / 2);
-				auto nextstate = phase == 0 ? wirestate::low() : wirestate::high();
+				auto phase = (ticksinside >= (comp->latency / 2));
+				auto nextstate = phase ? wirestate::low() : wirestate::high();
 				auto state = sys->wirestates[comp->outputs[0]];
-				auto nextstable = sys->now - ticksinside + (phase == 0 ? comp->latency / 2 : comp->latency);
 				if (state.get().logicstate() != nextstate.logicstate())
 				{
-					state.set(nextstate, 0);
+					auto nextstable = (sys->now - ticksinside) + (phase ? comp->latency : comp->latency / 2);
+					state.set(nextstate, nextstable);
 				}
-				return nextstable;
 			};
 		}
 	};

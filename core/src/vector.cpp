@@ -132,6 +132,22 @@ sim::vector sim::vector::append(vector v) const
 	return vnew;
 }
 
+sim::vector sim::vector::append(uint32_t n) const
+{
+	vector vnew(getsystem(), size() + n);
+
+	for (auto i = 0u; i < size(); ++i)
+	{
+		vnew._bits[i] = _bits[i];
+	}
+	for (auto i = 0u; i < n; ++i)
+	{
+		vnew._bits[size() + i] = getsystem().low();
+	}
+
+	return vnew;
+}
+
 sim::vector sim::vector::prepend(wire w) const
 {
 	vector vnew(getsystem(), size() + 1);

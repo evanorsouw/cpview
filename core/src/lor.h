@@ -46,14 +46,14 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
-				auto newstate = cachedoutputs[comp->inputs[0]];
+				auto newstate = sys->wirestates[comp->inputs[0]].get();
 				for (auto i = 1u; i < comp->inputs.size(); i++)
 				{
-					newstate = newstate.ored(cachedoutputs[comp->inputs[i]]);
+					newstate = newstate.ored(sys->wirestates[comp->inputs[i]].get());
 				}
 				auto state = sys->wirestates[comp->outputs[0]];
 				if (state.get().transitionCleared() != newstate.transitionCleared())
@@ -61,7 +61,6 @@ namespace sim
 					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 					state.set(newstate, nextstable);
 				}
-				return state.tget();
 			};
 		}
 	};

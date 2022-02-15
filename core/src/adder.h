@@ -50,19 +50,19 @@ namespace sim
 		wire cout() const { return getoutput(getnoutputs()-1); }
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
 				auto n = (uint32_t)(comp->outputs.size() - 1);
-				uint64_t c = cachedoutputs[comp->inputs[0]].logicstate();
+				uint64_t c = sys->wirestates[comp->inputs[0]].get().logicstate();
 				uint64_t a = 0;
 				uint64_t b = 0;
 				uint64_t sum = 0;
 				for (auto i = n; i-- > 0;)
 				{
-					auto wa = cachedoutputs[comp->inputs[1 + i]].logicstate();
-					auto wb = cachedoutputs[comp->inputs[1 + n + i]].logicstate();
+					auto wa = sys->wirestates[comp->inputs[1 + i]].get().logicstate();
+					auto wb = sys->wirestates[comp->inputs[1 + n + i]].get().logicstate();
 					if (wa == -1 || wb == -1)
 					{
 						sum = -1;
@@ -76,7 +76,6 @@ namespace sim
 					sum = a + b + c;
 				}
 
-				auto componentstable = wallclock::max();
 				auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 				for (auto i = 0u; i < (n + 1); i++)
 				{
@@ -93,10 +92,8 @@ namespace sim
 					if (state.get().logicstate() != nextstate.logicstate())
 					{
 						state.set(nextstate, nextstable);
-						componentstable = nextstable;
 					}
 				}
-				return componentstable;
 			};
 		}
 	};

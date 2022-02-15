@@ -30,12 +30,10 @@ namespace sim
 		operator wire() const { return q(); }
 
 	protected:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return[](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
-			{
-				return wallclock::max();
-			};
+			return[](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			{};
 		}
 	};
 }

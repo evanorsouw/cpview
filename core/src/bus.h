@@ -39,23 +39,24 @@ namespace sim {
 		}
 
 	private:
-		std::function<wallclock(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>, const std::vector<wirestate>&)> process()
+		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp, const std::vector<wirestate>& cachedoutputs)
+			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
 			{
-				auto nextstable = sys->now + 1;
 				if (comp->inputs.size() == 0)
-					return nextstable;
+					return;
+
+				auto newstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 				for (auto i = 0u; i < comp->outputs.size(); ++i)
 				{
-					auto nextstate = cachedoutputs[comp->inputs[i]];
+					auto nextstate = sys->wirestates[comp->inputs[i]].get();
 					for (auto j = i + comp->outputs.size(); j < comp->inputs.size(); j += comp->outputs.size())
 					{
-						nextstate = nextstate.combine(cachedoutputs[comp->inputs[j]]);
+						nextstate = nextstate.combine(sys->wirestates[comp->inputs[j]].get());
 					}
-					sys->wirestates[comp->outputs[i]].set(nextstate, nextstable);
+					auto &wire = sys->wirestates[comp->outputs[i]];
+					wire.set(nextstate, newstable);
 				}
-				return nextstable;
 			};
 		}
 	};

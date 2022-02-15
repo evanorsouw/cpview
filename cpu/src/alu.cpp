@@ -2,10 +2,12 @@
 #include "alu.h"
 #include "adder.h"
 
-sim::alu::alu(std::string name, vector a, vector b, wire cin, vector func)
-	: part(a.getsystem(), name)
-	, _out(a.getsystem(), a.size())
-	, _cout(a.getsystem().low())
+using namespace sim;
+
+cpview::alu::alu(std::string name, sim::vector a, sim::vector b, sim::wire cin, sim::vector func)
+	: sim::part(a.getsystem(), name)
+	, _out(a.getsystem(), 8, 4)
+	, _cout(a.getsystem(), 1, 4)
 {
 	verifySameSystem(b);
 	verifySameSystem(cin);
@@ -18,11 +20,11 @@ sim::alu::alu(std::string name, vector a, vector b, wire cin, vector func)
 
 	auto wundef = getsystem().undefined();
 	auto vundef = vector(getsystem(), a.size());
-	auto adc = sim::adder(a, b, cin);
+	auto adc = adder("ALUADC", a, b, cin);
 	auto rlc = a.append(cin);
 	auto rrc = a.prepend(cin);
 
-	_out = mux(func, {
+	_out = mux("alu", func, {
 		a,                   // 0000
 		b,                   // 0001
 		a & b,               // 0010
@@ -30,20 +32,25 @@ sim::alu::alu(std::string name, vector a, vector b, wire cin, vector func)
 		a ^ b ,              // 0100
 		!a,                  // 0101
 		adc.q(),             // 0110
-		vundef,              // 0111
-		rlc.sub(1,a.size()), // 1000
-		rrc.sub(0,a.size())  // 1001
-		}).q();
-	_cout = mux(func, { 
-		_cout,               // 0000
-		_cout,               // 0001
+		rlc.sub(1,a.size()), // 0111
+		rrc.sub(0,a.size())  // 1000
+		});
+	_cout = mux("aluc", func, {
+		getsystem().low(),   // 0000
+		getsystem().low(),   // 0001
 		_cout,               // 0010
 		_cout,               // 0011
 		_cout,               // 0100
 		_cout,               // 0101
 		adc.cout(),          // 0110
-		wundef,              // 0111
-		rlc[0],              // 1000
-		rrc[a.size()]        // 1001
-		}).q()[0];
+		rlc[0],              // 0111
+		rrc[a.size()]        // 1000
+		});
+}
+
+cpview::alu& cpview::alu::setfunc(sim::vector func) 
+{
+	_out.setsel(func);
+	_cout.setsel(func);
+	return *this;
 }

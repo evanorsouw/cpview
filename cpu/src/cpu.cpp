@@ -3,84 +3,105 @@
 
 #include "alu.h"
 #include "cpu.h"
-#include "microcode.h"
 
-sim::cpu::cpu(wire clk)
-	: part(clk.systemstate(), "")
+using namespace sim;
+
+cpview::cpu::cpu(sim::wire clk, sim::wire reset, std::string microfile)
+	: sim::part(clk.systemstate(), "")
 	, _databus(clk.systemstate(), 8)
-	, _memread(system(clk.systemstate()).createwire())
-	, _memwrite(system(clk.systemstate()).createwire())
+	, _memread(sim::system(clk.systemstate()).createwire())
+	, _memwrite(sim::system(clk.systemstate()).createwire())
 {
-	system sys(clk.systemstate());
+	sim::system sys(clk.systemstate());
 
-	vector seladdr(sys, 2);
-	vector seladd1(sys, 2);
-	vector seladd2(sys, 2);
-	wire selalua = sys.undefined();
-	vector selalub = vector(sys, 2);
+	dff delayedclk(clk, clk);
+	land pclk(clk, lxor(clk, delayedclk));
 
-	vector func(sys, 4);
-	wire aluoe = sys.undefined();
+	clockedlatch cycles("CYCLES", vector(sys, 16), pclk);
+	cycles.setin(mux("cyclemux", reset, adder("cycleadd", cycles, vector(sys, 16).setvalue(1)), vector(sys, 16).setvalue(0)));
 
-	wire enclkpc = sys.createwire();
-	wire enclksp = sys.createwire();
-	wire enclktmpl = sys.createwire();
-	wire enclktmph = sys.createwire();
-	wire enclkx = sys.createwire();
-	wire enclka = sys.createwire();
-	wire enclkins = sys.createwire();
+	//sim::mux ucodeaddress(sys, 14, 1);
+	//ucodeaddress.setsel(reset);
+	//ucodeaddress.setin(1, vector(sys, 14).setvalue(0));
 
-	wire cin = sys.createwire();
+	//_controlstore = std::make_shared<cpview::controlstore>(ucodeaddress);
+	//auto errors = _controlstore->load(microfile);
+	//if (!errors.empty())
+	//	throw errors;
 
-	vector lit0 = vector(sys, 8).setvalue(0);
-	vector lit1 = vector(sys, 8).setvalue(1);
-	vector lit255 = vector(sys, 8).setvalue(255);
+	//_memread = _controlstore->busrd();
+	//_memwrite = sys.low();
 
-	sim::clockedlatch pc("PC", 16, clk & enclkpc);
-	sim::clockedlatch sp("SP", 16, clk & enclksp);
-	sim::clockedlatch tmph("TMPH", _databus, clk & enclktmpl);
-	sim::clockedlatch tmpl("TMPL", _databus, clk & enclktmph);
-	sim::clockedlatch x("X", _databus, clk & enclkx);
-	sim::clockedlatch accu("A", _databus, clk & enclka);
-	sim::clockedlatch ins("INS", _databus, clk & enclkins);
+	//mux flagsmux("FLAGSMUX", _controlstore->selflags(), _databus.outputs().sub(0, 3), vector(sys, 3));
 
-	sim::mux addrmux(seladdr, sp, pc, tmpl.q().append(tmph.q()));
-	sim::mux add1mux(seladd1, lit0, tmpl, x);
-	sim::mux add2mux(seladd2, lit0, lit1, lit255);
-	sim::mux aluamux(selalua, x, accu);
-	sim::mux alubmux(selalub, _databus, lit0, lit1, lit255);
+	//clockedlatch ins("INS", _databus, pclk & _controlstore->enclkins());
+	//clockedlatch flagsnz("NZ", flagsmux.q().sub(0,2), pclk & _controlstore->enclknz());
+	//clockedlatch flagsc("C", flagsmux.q().sub(0,1), pclk & _controlstore->enclkc());
+	//clockedlatch step("STEP", _controlstore->step(), pclk);
+	//
+	//clockedlatch pc("PC", vector(sys, 16), pclk & _controlstore->enclkpc());
+	//clockedlatch sp("SP", vector(sys, 16), pclk & _controlstore->enclksp());
+	//clockedlatch tmph("TMPH", _databus, pclk & _controlstore->enclktmph());
+	//clockedlatch tmpl("TMPL", _databus, pclk & _controlstore->enclktmpl());
+	//clockedlatch x("X", _databus, pclk & _controlstore->enclkx());
+	//clockedlatch acc("ACC", _databus, pclk & _controlstore->enclkacc());
+	//
+	//vector flags = flagsnz.q().append(flagsc.q()).append(vector(sys, 5).setvalue(0));
+	//mux muxalua("ALUMUXA", _controlstore->selalua(), {
+	//	pc.q().sub(0,8),
+	//	pc.q().sub(8,8),
+	//	sp.q().sub(0,8),
+	//	sp.q().sub(8,8),
+	//	tmph, tmpl, x, acc, tmpl, flags
+	//	});
+	//mux muxalub("ALUMUXB", _controlstore->selalub(), {
+	//	vector(sys, 8).setvalue(0),
+	//	vector(sys, 8).setvalue(1),
+	//	vector(sys, 8).setvalue(255),
+	//	_databus
+	//	});
 
-	sim::adder adder1(addrmux, add1mux.q().signextend(16));
-	sim::adder adder2(addrmux, add2mux.q().signextend(16));
+	//ucodeaddress.setin(0, ins.q().append(flags.sub(0,3)).append(step.q()));
 
-	pc.setin(adder2.q());
-	sp.setin(adder2.q());
+	//cpview::alu alu("ALU", muxalua, muxalub, flagsc.q()[0], _controlstore->func());
+	//driver aludriver("ALUDRV", alu.q());
+	//aludriver.setoe(_controlstore->aluoe());
+	//_databus.connect(aludriver);
 
-	sim::alu alu(aluamux, alubmux, cin, func);
-	_databus.connect(sim::driver(alu.q()).setoe(aluoe));
+	//flagsmux.setin(1, vector(alu.cout(), lnor(_databus), _databus.outputs()[7]));
 
-	sim::microcode rom(ins);
-	seladdr = rom.seladdr();
-	seladd1 = rom.seladd1();
-	seladd2 = rom.seladd2();
-	selalua = rom.selalua();
-	selalub = rom.selalub();
-	func = rom.func();
-	aluoe = rom.aluoe();
-	enclkpc = rom.enclkpc();
-	enclksp = rom.enclksp();
-	enclktmpl = rom.enclktmpl();
-	enclktmph = rom.enclktmph();
-	enclkx = rom.enclkx();
-	enclka = rom.enclka();
-	enclkins = rom.enclkins();
+	//mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmpl.q().append(tmph.q()) });
+	//mux muxnextadd("NEXTADD", _controlstore->seladdrinc(), {
+	//	vector(sys,16).setvalue(0),
+	//	vector(sys,16).setvalue(1),
+	//	vector(sys,16).setvalue(-1),
+	//	muxalua.q().signextend(16)
+	//	});
+	//adder nextaddress("NEXTADDR", baseaddress, muxnextadd);
+	//adder sysaddress("ADDRESS", baseaddress, muxalua.q().append(8));
 
-	_vectors.push_back(adder1.q());
-	_vectors.push_back(x.q());
-	_vectors.push_back(accu.q());
-	_vectors.push_back(pc);
-	_vectors.push_back(sp);
-	_vectors.push_back(tmpl);
-	_vectors.push_back(tmph);
-	_vectors.push_back(alu.q());
+	//pc.setin(nextaddress);
+	//sp.setin(nextaddress);
+
+	_vectors.push_back(vector(pclk));
+	_vectors.push_back(cycles);
+	//_vectors.push_back(sysaddress);
+	//_vectors.push_back(baseaddress);
+	//_vectors.push_back(muxnextadd);
+	//_vectors.push_back(nextaddress);
+	//_vectors.push_back(muxalua);
+	//_vectors.push_back(muxalub);
+	//_vectors.push_back(alu.q());
+	//_vectors.push_back(flags.sub(2,1));
+	//_vectors.push_back(alu.cout());
+	//_vectors.push_back(pc);
+	//_vectors.push_back(sp);
+	//_vectors.push_back(tmph);
+	//_vectors.push_back(tmpl);
+	//_vectors.push_back(x);
+	//_vectors.push_back(acc);
+	//_vectors.push_back(flags);
+	//_vectors.push_back(ins);
+	//_vectors.push_back(step);
+	//_vectors.push_back(ucodeaddress);
 }

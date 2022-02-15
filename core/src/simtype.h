@@ -28,6 +28,7 @@ namespace sim
 		memory,
 		mux,
 		part,
+		reset,
 		tff,
 		ntypes
 	};
