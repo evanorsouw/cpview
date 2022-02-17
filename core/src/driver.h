@@ -20,7 +20,7 @@ namespace sim {
 
 	public:
 		driver(const driver& rhs) = default;
-		driver(const wire input, outputtype type=outputtype::PushPull) : driver("", input, type) {}
+		driver(const wire input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
 		driver(const std::string name, const wire input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
 		driver(const vector input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
 		driver(const std::string name, const vector inputs, outputtype type = outputtype::PushPull)
@@ -40,9 +40,9 @@ namespace sim {
 		operator vector() const { return outputs(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return [](systemstate* sys, const componentstate* comp)
 			{
 				auto oe = sys->wirestates[comp->inputs[0]].get();
 				auto data = (driverdata*)(comp->data);
@@ -62,7 +62,7 @@ namespace sim {
 							nextstate = wirestate::high(false);
 						}
 					}
-					else if (oe.isLow()) 
+					else if (oe.isLow())
 					{
 						nextstate = wirestate::open();
 					}

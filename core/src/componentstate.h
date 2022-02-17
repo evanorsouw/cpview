@@ -8,9 +8,7 @@
 #include <vector>
 
 #include "simtype.h"
-#include "wallclock.h"
 #include "wire.h"
-#include "wirestate.h"
 
 namespace sim
 {
@@ -27,7 +25,7 @@ namespace sim
 		uint32_t latency = 0;
 		std::vector<uint32_t> inputs;
 		std::vector<uint32_t> outputs;
-		std::function<void(std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)> process;
+		std::function<void(systemstate *sys, componentstate *comp)> process;
 		void *data = 0;
 	};
 

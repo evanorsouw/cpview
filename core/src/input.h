@@ -7,7 +7,6 @@
 #include <string>
 
 #include "component.h"
-#include "wallclock.h"
 
 namespace sim
 {
@@ -18,21 +17,21 @@ namespace sim
 	public:
 		input(const input& rhs) = default;
 
-		input(system sys) : input(sys, "") {}
-		input(system sys, const std::string name) : input(sys, name, wirestate::undefined()) {}
-		input(system sys, const wirestate initialvalue) : input(sys, "", initialvalue) {}
-		input(system sys, const std::string name, sim::wirestate initialvalue);
+		input(system& sys) : input(sys, "") {}
+		input(system& sys, const std::string &name) : input(sys, name, wirestate::undefined()) {}
+		input(system& sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
+		input(system &sys, const std::string &name, wirestate initialvalue);
 
-		input& operator=(const wirestate& rhs);
+		input& operator=(wirestate rhs);
 
 		wire q() const { return getoutput(0); }
 
 		operator wire() const { return q(); }
 
 	protected:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return[](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return[](systemstate* sys, const componentstate* comp)
 			{};
 		}
 	};

@@ -16,8 +16,8 @@ namespace sim
 	{
 	public:
 		lnot(const lnot& rhs) = default;
-		lnot(const wire w) : lnot("", w) {}
-		lnot(std::string name, const wire w) : component(w.systemstate(), simtype::lor, name, 1, 0, 1, process()) { addinputs({ w }); }
+		lnot(const wire &w) : lnot("", w) {}
+		lnot(const std::string &name, const wire& w) : component(w.getsystem(), simtype::lor, name, 1, 0, 1, process()) { addinputs({ w }); }
 
 		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
 		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
@@ -31,9 +31,9 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return [](systemstate* sys, const componentstate* comp)
 			{
 				auto newstate = sys->wirestates[comp->inputs[0]].get().inverted();
 				auto state = sys->wirestates[comp->outputs[0]];
@@ -44,8 +44,6 @@ namespace sim
 				}
 			};
 		}
-
-
 	};
 }
 

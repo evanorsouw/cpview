@@ -7,7 +7,6 @@
 #include <string>
 
 #include "component.h"
-#include "wallclock.h"
 
 namespace sim
 {
@@ -18,23 +17,16 @@ namespace sim
 	public:
 		dff(const dff& rhs) = default;
 
-		dff(sim::system sys) : dff(sys, "") {}
-		dff(sim::system sys, const std::string name) : dff(name, sys.undefined(), sys.undefined()) {}
-		dff(const wire clk) : dff("", clk) {}
-		dff(const std::string name, const wire clk) : dff("", clk, sim::system(clk.systemstate()).undefined()) {}
-		dff(const wire clk, const wire d) : dff("", clk, d) {}
-		dff(const std::string name, const wire clk, const wire d) : component(clk.systemstate(), simtype::dff, name, 1, 0, 2, process())
-		{
-			verifySameSystem(clk, d);
-			addinputs({ d,clk });
-			sim::system sys(clk.systemstate());
-			sys.setwirestate(getoutput(0), wirestate::low(), 0);
-			sys.setwirestate(getoutput(1), wirestate::high(), 0);
-		}
+		dff(const system& sys) : dff(sys, "") {}
+		dff(const system sys, const std::string name) : dff(name, sys.undefined(), sys.undefined()) {}
+		dff(const wire& clk) : dff("", clk) {}
+		dff(const std::string& name, const wire& clk) : dff(name, clk, system(clk.getsystem()).undefined()) {}
+		dff(const wire& clk, const wire& d) : dff("", clk, d) {}
+		dff(const std::string &name, const wire &clk, const wire &d);
 
-		dff& setclk(const wire clk) { setinput(0, clk); return *this; }
+		dff& setclk(const wire& clk) { setinput(0, clk); return *this; }
 		wire getclk() { return getinput(0); }
-		dff& setd(const wire d) { setinput(1, d); return *this; }
+		dff& setd(const wire& d) { setinput(1, d); return *this; }
 		wire getd() { return getinput(1); }
 
 		wire q() const { return getoutput(0); }
@@ -43,26 +35,8 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
-		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
-			{
-				auto state = sys->wirestates[comp->outputs[0]];
-				auto clk = sys->wirestates[comp->inputs[0]].get();
-				if (clk.isRising())
-				{
-					auto d = sys->wirestates[comp->inputs[1]].get();
-					if (state.get().logicstate() != d.logicstate())
-					{
-						auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
-						state.set(d, nextstable);
-						sys->wirestates[comp->outputs[1]].set(d.inverted(), nextstable);
-					}
-				}
-			};
-		}
+		std::function<void(systemstate*, const componentstate*)> process();
 	};
-
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::dff& rhs)

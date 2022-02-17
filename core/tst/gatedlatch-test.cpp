@@ -148,7 +148,7 @@ TEST(gatedlatch_tests, stream_out)
 
     i1 = wirestate::high();
 
-    sys.step(2);
+    sys.step(1);
     ss << latch;
     sys.step(1);
     ss << latch;

@@ -18,18 +18,18 @@ namespace sim
 	public:
 		lnand(const lnand& rhs) = default;
 
-		lnand(const wire c1, const wire c2) : lnand("", { c2, c1 }) {}
-		lnand(const std::string name, const wire c1, const wire c2) : lnand(name, { c2, c1 }) {}
-		lnand(const wire c1, const wire c2, const wire c3) : lnand("", { c3, c2, c1 }) {}
-		lnand(const std::string name, const wire c1, const wire c2, const wire c3) : lnand(name, { c3, c2, c1 }) {}
-		lnand(const wire c1, const wire c2, const wire c3, const wire c4) : lnand("", { c4, c3, c2, c1 }) {}
-		lnand(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : lnand(name, { c4, c3, c2, c1 }) {}
-		lnand(sim::system sys, uint32_t ninputs) : lnand(sys, "", ninputs) {}
-		lnand(sim::system sys, const std::string name, uint32_t ninputs) : lnand(name, sim::vector(sys, ninputs)) {}
-		lnand(const std::initializer_list<wire> inputs) : lnand("", inputs) {}
-		lnand(const std::string name, const std::initializer_list<wire> inputs) : lnand(name, sim::vector(inputs)) {}
-		lnand(const vector inputs) : lnand("", inputs) {}
-		lnand(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnand, name, 1, 0, 1, process())
+		lnand(const wire &c1, const wire &c2) : lnand("", { c2, c1 }) {}
+		lnand(const std::string& name, const wire& c1, const wire& c2) : lnand(name, { c2, c1 }) {}
+		lnand(const wire& c1, const wire& c2, const wire& c3) : lnand("", { c3, c2, c1 }) {}
+		lnand(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : lnand(name, { c3, c2, c1 }) {}
+		lnand(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnand("", { c4, c3, c2, c1 }) {}
+		lnand(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnand(name, { c4, c3, c2, c1 }) {}
+		lnand(system& sys, uint32_t ninputs) : lnand(sys, "", ninputs) {}
+		lnand(system& sys, const std::string& name, uint32_t ninputs) : lnand(name, sim::vector(sys, ninputs)) {}
+		lnand(const std::initializer_list<wire>& inputs) : lnand("", inputs) {}
+		lnand(const std::string& name, const std::initializer_list<wire>& inputs) : lnand(name, sim::vector(inputs)) {}
+		lnand(const vector& inputs) : lnand("", inputs) {}
+		lnand(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnand, name, 1, 0, 1, process())
 		{ 
 			addinputs(inputs);
 		}
@@ -46,9 +46,9 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return [](systemstate *sys, const componentstate *comp)
 			{
 				auto newstate = sys->wirestates[comp->inputs[0]].get();
 				for (auto i = 1u; i < comp->inputs.size(); i++)

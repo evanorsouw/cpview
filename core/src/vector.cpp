@@ -2,7 +2,7 @@
 #include "system.h"
 #include "vector.h"
 
-sim::vector::vector(sim::system sys, uint32_t n)
+sim::vector::vector(const system &sys, uint32_t n)
 {
 	if (n > 63)
 		throw std::invalid_argument("vector can be at most 63 bits");
@@ -14,7 +14,7 @@ sim::vector::vector(sim::system sys, uint32_t n)
 	}
 }
 
-sim::vector::vector(std::initializer_list<wire> inputs)
+sim::vector::vector(const std::initializer_list<wire> &inputs)
 {
 	if (inputs.size() == 0)
 		throw std::invalid_argument("vector inputs cannot be empty");
@@ -26,12 +26,12 @@ sim::vector::vector(std::initializer_list<wire> inputs)
 	{
 		if (first)
 		{
-			_system = it->systemstate();
+			_system = it->getsystem().state();
 			first = false;
 		}
 		else
 		{
-			system::verifySame(_system, it->systemstate());
+			system::verifySame(_system, it->getsystem());
 		}
 		_bits.insert(_bits.begin(), *it);
 	}
@@ -103,7 +103,7 @@ sim::vector sim::vector::sub(uint32_t start, uint32_t len) const
 	return vsub;
 }
 
-sim::vector sim::vector::append(wire w) const
+sim::vector sim::vector::append(const wire &w) const
 {
 	vector vnew(getsystem(), size());
 
@@ -116,7 +116,7 @@ sim::vector sim::vector::append(wire w) const
 	return vnew;
 }
 
-sim::vector sim::vector::append(vector v) const
+sim::vector sim::vector::append(const vector &v) const
 {
 	vector vnew(getsystem(), size() + v.size());
 
@@ -148,7 +148,7 @@ sim::vector sim::vector::append(uint32_t n) const
 	return vnew;
 }
 
-sim::vector sim::vector::prepend(wire w) const
+sim::vector sim::vector::prepend(const wire &w) const
 {
 	vector vnew(getsystem(), size() + 1);
 
@@ -161,7 +161,7 @@ sim::vector sim::vector::prepend(wire w) const
 	return vnew;
 }
 
-sim::vector sim::vector::prepend(vector v) const
+sim::vector sim::vector::prepend(const vector &v) const
 {
 	vector vnew(getsystem(), size() + v.size());
 

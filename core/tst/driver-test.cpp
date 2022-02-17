@@ -9,9 +9,9 @@ using namespace sim;
 void verifyDriverState(wire w, outputtype type, wirestate oestate, wirestate expectedDriverState)
 {
 	// arrange
-	auto sys = sim::system(w.systemstate());
-	sim::driver drv(w, type);
-	sim::input inp(sys, oestate);
+	auto sys = w.getsystem();
+	driver drv(w, type);
+	input inp(sys, oestate);
 	drv.setoe(inp);
 
 	// act

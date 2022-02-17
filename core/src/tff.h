@@ -18,20 +18,20 @@ namespace sim
 	public:
 		tff(const tff& rhs) = default;
 
-		tff(sim::system sys) : tff(sys, "") {}
-		tff(sim::system sys, const std::string name) : tff("", sys.undefined(), sys.undefined()) {}
-		tff(const wire clk) : tff("", clk, system(clk.systemstate()).undefined()) {}
-		tff(const wire clk, wire t) : tff("", clk, t) {}
-		tff(const std::string name, const wire clk, const wire t) : component(clk.systemstate(), simtype::tff, name, 1, 0, 2, process())
+		tff(system& sys) : tff(sys, "") {}
+		tff(system& sys, const std::string& name) : tff(name, sys.undefined(), sys.undefined()) {}
+		tff(const wire& clk) : tff("", clk, clk.getsystem().undefined()) {}
+		tff(const wire& clk, wire& t) : tff("", clk, t) {}
+		tff(const std::string& name, const wire& clk, const wire& t) : component(clk.getsystem(), simtype::tff, name, 1, 0, 2, process())
 		{
 			addinputs({ t,clk });
 			getsystem().setwirestate(getoutput(0), wirestate::low(), 0);
 			getsystem().setwirestate(getoutput(1), wirestate::high(), 0);
 		}
 
-		tff& setclk(const wire clk) { setinput(0, clk); return *this; }
+		tff& setclk(const wire& clk) { setinput(0, clk); return *this; }
 		wire getclk() { return getinput(0); }
-		tff& sett(const wire d) { setinput(1, d); return *this; }
+		tff& sett(const wire& d) { setinput(1, d); return *this; }
 		wire gett() { return getinput(1); }
 
 		wire q() const { return getoutput(0); }
@@ -40,9 +40,9 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return [](systemstate* sys, const componentstate* comp)
 			{
 				auto state = sys->wirestates[comp->outputs[0]];
 				auto clk = sys->wirestates[comp->inputs[0]].get();
@@ -60,7 +60,7 @@ namespace sim
 					}
 					if (state.get().logicstate() != nextstate.logicstate())
 					{
-						auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+						auto nextstable = sys->now + comp->latency + (rand() % sys->fluctuation);
 						state.set(nextstate, nextstable);
 						sys->wirestates[comp->outputs[1]].set(nextstate.inverted(), nextstable);
 					}

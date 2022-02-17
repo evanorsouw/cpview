@@ -9,8 +9,14 @@ std::vector<sim::wirestate> sim::stringToWirestate(std::string states, bool inve
     {
         switch (*it)
         {
-        case 'x':
+        case '?':
             expandedStates.push_back(wirestate::undefined());
+            break;
+        case 'x':
+            expandedStates.push_back(wirestate::shorted());
+            break;
+        case '-':
+            expandedStates.push_back(wirestate::open());
             break;
         case 'l':
             expandedStates.push_back(invert ? wirestate::high() : wirestate::low());
@@ -27,6 +33,29 @@ std::vector<sim::wirestate> sim::stringToWirestate(std::string states, bool inve
         }
     }
     return expandedStates;
+}
+
+std::string sim::wirestateToString(std::vector<sim::wirestate> wirestates, bool invert)
+{
+    std::string states;
+    for (auto it = wirestates.begin(); it != wirestates.end(); ++it)
+    {
+        if (!invert && it->isLow())
+            states += it->isFalling() ? "L" : "l";
+        else if (invert && it->isHigh())
+            states += it->isRising() ? "L" : "l";
+        else if (!invert && it->isHigh())
+            states += it->isRising() ? "H" : "h";
+        else if (invert && it->isLow())
+            states += it->isFalling() ? "H" : "h";
+        else if (it->isShort())
+            states += "x";
+        else if (it->isOpen())
+            states += "-";
+        else if (it->isUndefined())
+            states += "?";
+    }
+    return states;
 }
 
 sim::vector sim::stringToVector(sim::system sys, std::string wireStates)

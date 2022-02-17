@@ -17,11 +17,8 @@ static void verifyProcess(wirestate ffinitstate, wirestate dstate, std::string e
     sim::system sys;
     sim::clock clk(sys, 3);
     sim::dff ff(clk, sys.createwire(dstate));
-    sys.setwirestate(ff.q(), ffinitstate, 0);
-    sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
-
-    auto expectedQStates = sim::stringToWirestate(expected, false);
-    auto expectedNQStates = sim::stringToWirestate(expected, true);
+    sys.setwirestate(ff.q(), ffinitstate);
+    sys.setwirestate(ff.nq(), ffinitstate.inverted());
 
     // act
     std::vector<wirestate> qStates;
@@ -34,18 +31,18 @@ static void verifyProcess(wirestate ffinitstate, wirestate dstate, std::string e
     }
 
     // assert
-    EXPECT_THAT(qStates, testing::ElementsAreArray(expectedQStates));
-    EXPECT_THAT(nqStates, testing::ElementsAreArray(expectedNQStates));
+    EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
+    EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
 }
 
 TEST(dff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::low(), wirestate::high(), "lllHhhhh");
-    verifyProcess(wirestate::high(), wirestate::low(), "hhhLllll");
+    verifyProcess(wirestate::low(), wirestate::high(), "llHhhhhh");
+    verifyProcess(wirestate::high(), wirestate::low(), "hhLlllll");
     verifyProcess(wirestate::high(), wirestate::high(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), "lllxxxxx");
-    verifyProcess(wirestate::high(), wirestate::undefined(), "hhhxxxxx");
+    verifyProcess(wirestate::low(), wirestate::undefined(), "ll??????");
+    verifyProcess(wirestate::high(), wirestate::undefined(), "hh??????");
 }
 
 TEST(dff_tests, toggle)
@@ -58,14 +55,14 @@ TEST(dff_tests, toggle)
 
     // act
     std::vector<wirestate> states;
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 20; ++i)
     {
-        sys.step(3);
+        sys.step(1);
         states.push_back(ff.q().state());
     }
 
     // assert
-    EXPECT_THAT(states, testing::ElementsAreArray(stringToWirestate("lHLHLHLH")));
+    EXPECT_THAT(wirestateToString(states), testing::Eq("llHhhLllHhhLllHhhLll"));
 }
 
 TEST(dff_tests, stream_out)
@@ -84,8 +81,7 @@ TEST(dff_tests, stream_out)
     ss << ff;
     sys.step(2);
     ss << ff;
-    sys.step(2);
 
     // assert
-    ASSERT_EQ(ss.str(), "?010");
+    ASSERT_EQ(ss.str(), "0010");
 }

@@ -18,19 +18,19 @@ namespace sim
 	public:
 		land(const land& rhs) = default;
 
-		land(const wire c1, const wire c2) : land("", { c2, c1 }) {}
-		land(const std::string name, const wire c1, const wire c2) : land(name, { c2, c1 }) {}
-		land(const wire c1, const wire c2, const wire c3) : land("", { c3, c2, c1 }) {}
-		land(const std::string name, const wire c1, const wire c2, const wire c3) : land(name, { c3, c2, c1 }) {}
-		land(const wire c1, const wire c2, const wire c3, const wire c4) : land("", { c4, c3, c2, c1 }) {}
-		land(const std::string name, const wire c1, const wire c2, const wire c3, const wire c4) : land(name, { c4, c3, c2, c1 }) {}
-		land(sim::system sys, uint32_t ninputs) : land(sys, "", ninputs) {}
-		land(sim::system sys, const std::string name, uint32_t ninputs) : land(name, sim::vector(sys, ninputs)) {}
-		land(const std::initializer_list<wire> inputs) : land("", inputs) {}
-		land(const std::string name, const std::initializer_list<wire> inputs) : land(name, sim::vector(inputs)) {}
-		land(const vector inputs) : land("", inputs) {}
-		land(const std::string name, const vector inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::land, name, 1, 0, 1, process())
-		{ 
+		land(const wire& c1, const wire& c2) : land("", { c2, c1 }) {}
+		land(const std::string& name, const wire& c1, const wire& c2) : land(name, { c2, c1 }) {}
+		land(const wire& c1, const wire& c2, const wire& c3) : land("", { c3, c2, c1 }) {}
+		land(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : land(name, { c3, c2, c1 }) {}
+		land(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : land("", { c4, c3, c2, c1 }) {}
+		land(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : land(name, { c4, c3, c2, c1 }) {}
+		land(system& sys, uint32_t ninputs) : land(sys, "", ninputs) {}
+		land(system& sys, const std::string& name, uint32_t ninputs) : land(name, sim::vector(sys, ninputs)) {}
+		land(const std::initializer_list<wire>& inputs) : land("", inputs) {}
+		land(const std::string& name, const std::initializer_list<wire>& inputs) : land(name, sim::vector(inputs)) {}
+		land(const vector& inputs) : land("", inputs) {}
+		land(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::land, name, 1, 0, 1, process())
+		{
 			addinputs(inputs);
 		}
 
@@ -46,9 +46,9 @@ namespace sim
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
+		std::function<void(systemstate*, const componentstate*)> process()
 		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+			return [](systemstate* sys, const componentstate* comp)
 			{
 				auto newstate = sys->wirestates[comp->inputs[0]].get();
 				for (auto i = 1u; i < comp->inputs.size(); i++)
@@ -64,7 +64,6 @@ namespace sim
 			};
 		}
 	};
-
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::land& rhs)

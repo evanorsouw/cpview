@@ -21,20 +21,20 @@ namespace sim
         std::vector<wire> _bits;
 
     public:
-        vector(const sim::vector& rhs) = default;
-        vector(sim::system sys, uint32_t n=0);
-        vector(const wire i0) : vector({ i0 }) {}
-        vector(const wire i1, const wire i0) : vector({ i1, i0 }) {}
-        vector(const wire i2, const wire i1, const wire i0) : vector({ i2,i1,i0 }) {}
-        vector(const wire i3, const wire i2, const wire i1, const wire i0) : vector({ i3,i2,i1,i0 }) {}
+        vector(const vector& rhs) = default;
+        vector(const system &sys, uint32_t n=0);
+        vector(const wire &i0) : vector({ i0 }) {}
+        vector(const wire &i1, const wire &i0) : vector({ i1, i0 }) {}
+        vector(const wire &i2, const wire &i1, const wire &i0) : vector({ i2,i1,i0 }) {}
+        vector(const wire &i3, const wire &i2, const wire &i1, const wire &i0) : vector({ i3,i2,i1,i0 }) {}
 
         /** Construct a vector from provided wires
           * @param inputs input wires for this vector most significant first
           */
-        vector(const std::initializer_list<wire> inputs);
+        vector(const std::initializer_list<wire> &inputs);
 
         /** @return a vetor instance from the provided value and size */
-        static vector fromLiteral(sim::system sys, uint32_t n, uint64_t value) {
+        static vector fromLiteral(system &sys, uint32_t n, uint64_t value) {
             return vector(sys, n).setvalue(value);
         }
 
@@ -55,12 +55,12 @@ namespace sim
         /** returns a vector with an appended msb
           * @param w the wire to add
           */
-        vector append(wire w) const;
+        vector append(const wire &w) const;
 
         /** returns a vector with another vector appended as msb
           * @param v the vector to add
           */
-        vector append(vector v) const;
+        vector append(const vector &v) const;
 
     	/** returns a vector extended with a specific number of 0-bits
           * @param n the number of bits to add.
@@ -70,12 +70,12 @@ namespace sim
         /** returns a vector with an prepended lsb
           * @param w the wire to add
           */
-        vector prepend(wire w) const;
+        vector prepend(const wire &w) const;
 
         /** returns a vector with another vector prepended as lsb
           * @param v the vector to add
           */
-        vector prepend(vector v) const;
+        vector prepend(const vector &v) const;
 
         /** returns a vector where the msb is repeated to create a larger vector.
           * @param size the size of the extended vector

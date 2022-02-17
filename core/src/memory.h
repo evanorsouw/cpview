@@ -52,9 +52,9 @@ namespace sim
 		operator vector() const { return q(); }
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process();
+		std::function<void(systemstate *, const componentstate *)> process();
 
-		static uint32_t _getaddress(memorydata* data, systemstate* sys, componentstate* comp);
+		static uint32_t _getaddress(memorydata* data, systemstate* sys, const componentstate* comp);
 		static uint64_t _getword(memorydata* data, uint32_t address);
 		static void _setword(memorydata* data, uint32_t address, uint64_t word);
 	};

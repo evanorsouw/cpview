@@ -14,7 +14,6 @@
 #include "system.h"
 #include "systemstate.h"
 #include "vector.h"
-#include "wallclock.h"
 #include "wire.h"
 
 namespace sim
@@ -25,36 +24,36 @@ namespace sim
 	class component
 	{
 	private:
-		std::shared_ptr<systemstate> _system;
+		std::shared_ptr<systemstate> _systemstate;
 		std::shared_ptr<componentstate> _state;
 
 	protected:
 		component(
-			system sys, simtype type, std::string name, uint32_t latency,
+			const system &sys, simtype type, const std::string &name, uint32_t latency,
 			uint32_t ninputs, uint32_t noutputs,
-			std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process);
+			std::function<void(systemstate*, const componentstate*)> process);
 
-		std::shared_ptr<systemstate> getSystemAndThrowIfEmpty(vector vec)
+		system getSystemAndThrowIfEmpty(const vector& vec)
 		{
 			if (vec.size() == 0)
 				throw std::invalid_argument("cannot create gate with 0 inputs");
-			return vec[0].systemstate();
+			return vec[0].getsystem();
 		}
 
-		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.systemstate()); }
-		void verifySameSystem(const wire& lhs, const wire& rhs) const { system::verifySame(lhs.systemstate(), rhs.systemstate()); }
+		void verifySameSystem(const wire& rhs) const { system::verifySame(_systemstate, rhs.getsystem()); }
+		void verifySameSystem(const wire& lhs, const wire& rhs) const { system::verifySame(lhs.getsystem(), rhs.getsystem()); }
 		void verifySameSystem(const system& lhs, const system& rhs) const { system::verifySame(lhs.state(), rhs.state()); }
 
 	public:
 		virtual ~component() {}
 
-		/** Set the latency of this component in clock cycles. 
+		/** Set the latency of this component in clock cycles.
 		 * The effects of chaning inputs is only seen after latency clockticks.
 		 */
-		void setlatency(uint32_t latency) 
-		{ 
+		void setlatency(uint32_t latency)
+		{
 			auto min = _state->type == simtype::input ? 0u : 1u;
-			_state->latency = std::max(min,latency); 
+			_state->latency = std::max(min, latency);
 		}
 
 		/** Get the latency of this component in clock cycles */
@@ -70,28 +69,28 @@ namespace sim
 		uint32_t getnoutputs() const { return (uint32_t)_state->outputs.size(); }
 
 		/** @return the system associated with this component */
-		system getsystem() const;
+		system getsystem() const { return _systemstate; }
 
 	protected:
-		void setinput(uint32_t idx, wire input);
-		void setinputs(uint32_t firstidx, vector inputs);
-		void addinputs(std::initializer_list<wire> inputs) { addinputs(vector(inputs)); }
+		void setinput(uint32_t idx, const wire& input);
+		void setinputs(uint32_t firstidx, const vector& inputs);
+		void addinputs(const std::initializer_list<wire>& inputs) { addinputs(vector(inputs)); }
 		void addinputs(const vector& inputs);
 
 		void setcompdata(void* data) { _state->data = data; }
 		template <typename T> T* getcompdata() const { return (T*)(_state->data); }
 
-		wire getinput(uint32_t idx) const { return wire(_system, _state->inputs[idx]); }
+		wire getinput(uint32_t idx) const { return wire(_systemstate, _state->inputs[idx]); }
 		vector getinputvector(uint32_t offset, uint32_t n) const;
 		wire getoutput(uint32_t idx) const;
 		vector getoutputvector(uint32_t offset, uint32_t n) const;
-		wirestate getwirestate(const wire &wire) const;
+		wirestate getwirestate(const wire& wire) const;
 		void setwirestate(const wire& wire, wirestate state);
 		void setwirestate(const wire& wire, wirestate state, uint32_t latency);
 
-		virtual std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process() 
-		{ 
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+		virtual std::function<void(systemstate*, const componentstate*)> process()
+		{
+			return [](systemstate* sys, const componentstate* comp)
 			{};
 		}
 	};

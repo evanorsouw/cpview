@@ -11,19 +11,12 @@ namespace sim
 	{
 	public:
 		reset(const reset& rhs) = default;
-		reset(system sys, uint32_t delay) : reset(sys, "", delay) {}
-		reset(system sys, std::string name, uint32_t delay);
+		reset(system& sys, uint32_t delay) : reset(sys, "", delay) {}
+		reset(system& sys, const std::string& name, uint32_t delay);
 
 		wire out() const { return getoutput(0); }
 
 		operator wire() const { return out(); }
-
-	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
-		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
-			{};
-		}
 	};
 }
 

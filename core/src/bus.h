@@ -2,9 +2,7 @@
 #ifndef _BUS_H_
 #define _BUS_H_
 
-#include <memory>
 #include "component.h"
-#include "simtype.h"
 #include "system.h"
 #include "vector.h"
 #include "wirestate.h"
@@ -15,59 +13,28 @@ namespace sim {
 	{
 	public:
 		bus(const bus& rhs) = default;
-		bus(system sys, uint32_t width) : bus(sys, "", width) {}
-		bus(system sys, const std::string name, uint32_t width) : component(sys, simtype::bus, name, 0, 0, width, process()) {}
+		bus(system &sys, uint32_t width) : bus(sys, "", width) {}
+		bus(system &sys, const std::string &name, uint32_t width);
 
-		bus& connect(const vector source)
-		{
-			if (source.size() != getnoutputs())
-				throw std::invalid_argument("vector width='" + std::to_string(source.size()) + "' does not match bus width='" + std::to_string(getnoutputs()) + "'");
+		bus& connect(const vector &source);
 
-			addinputs(source);
-			return *this;
-		}
-
-		const sim::vector outputs() const { return getoutputvector(0, getnoutputs()); }
+		const vector outputs() const { return getoutputvector(0, getnoutputs()); }
 
 		operator vector() const { return outputs(); }
 
-		wire operator[](uint32_t idx) const
-		{
-			if (idx >= getnoutputs())
-				throw std::invalid_argument("bus index out of range");
-			return getoutput(idx);
-		}
+		wire operator[](uint32_t idx) const;
 
 	private:
-		std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> process()
-		{
-			return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
-			{
-				if (comp->inputs.size() == 0)
-					return;
-
-				auto newstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
-				for (auto i = 0u; i < comp->outputs.size(); ++i)
-				{
-					auto nextstate = sys->wirestates[comp->inputs[i]].get();
-					for (auto j = i + comp->outputs.size(); j < comp->inputs.size(); j += comp->outputs.size())
-					{
-						nextstate = nextstate.combine(sys->wirestates[comp->inputs[j]].get());
-					}
-					auto &wire = sys->wirestates[comp->outputs[i]];
-					wire.set(nextstate, newstable);
-				}
-			};
-		}
+		std::function<void(systemstate*, const componentstate*)> process();
 	};
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::bus& rhs)
 {
 	auto vec = rhs.outputs();
-	for (auto i = 0u; i < vec.size(); ++i)
+	for (const auto& i : vec)
 	{
-		s << vec[i].state();
+		s << i.state();
 	}
 	return s;
 }

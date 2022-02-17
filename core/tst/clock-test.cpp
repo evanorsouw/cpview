@@ -13,9 +13,6 @@ static void verifyProcess(uint32_t interval, std::string expected)
     // arrange
     sim::system sys;
     sim::clock clk(sys, interval);
-    sys.step(1);
-
-    auto expectedStates = stringToWirestate(expected);
 
     // act
     std::vector<wirestate> states;
@@ -26,7 +23,7 @@ static void verifyProcess(uint32_t interval, std::string expected)
     }
 
     // assert
-    EXPECT_THAT(states, testing::ElementsAreArray(expectedStates));
+    EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
 }
 
 TEST(clock_tests, process)
@@ -45,18 +42,17 @@ TEST(clock_tests, stream_out)
     sim::clock clk(sys, 4);
 
     // act
+    sys.step(1);
     ss << clk;
-    sys.step(2);
+    sys.step(1);
     ss << clk;
-    sys.step(2);
+    sys.step(1);
     ss << clk;
-    sys.step(2);
+    sys.step(1);
     ss << clk;
-    sys.step(2);
-    ss << clk;
-    sys.step(2);
+    sys.step(1);
     ss << clk;
 
     // assert
-    ASSERT_EQ(ss.str(), "?00101");
+    ASSERT_EQ(ss.str(), "00110");
 }

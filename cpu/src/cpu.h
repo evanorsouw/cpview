@@ -4,7 +4,6 @@
 
 #include "bus.h"
 #include "part.h"
-#include "system.h"
 #include "vector.h"
 #include "controlstore.h"
 
@@ -41,13 +40,13 @@ namespace cpview
 		sim::wire _memread;
 		sim::wire _memwrite;
 		std::vector<sim::vector> _vectors;
-		std::shared_ptr<cpview::controlstore> _controlstore;
+		std::shared_ptr<controlstore> _controlstore;
 
 	public:
 		cpu(const cpu& rhs) = default;
-		cpu(sim::wire clk, sim::wire reset, std::string microfile);
+		cpu(const sim::wire& clk, const sim::wire& reset, const std::string& microfile);
 
-		const cpview::controlstore &controlstore() const { return *_controlstore; }
+		const controlstore &controlstore() const { return *_controlstore; }
 		sim::bus databus() const { return _databus; }
 		sim::wire rd() const { return _memread; }
 		sim::wire wr() const { return _memwrite; }

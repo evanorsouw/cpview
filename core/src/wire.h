@@ -8,15 +8,16 @@
 namespace sim
 {
 	class systemstate;
+	class system;
 
 	class wire
 	{
 	private:
-		std::shared_ptr<systemstate> _system;
+		std::shared_ptr<systemstate> _systemstate;
 		uint32_t _id;
 
 	public:
-		wire(std::shared_ptr<systemstate> sys, uint32_t id) : _system(sys), _id(id) {}
+		wire(std::shared_ptr<systemstate> sys, uint32_t id) : _systemstate(sys), _id(id) {}
 		wire(const wire& rhs) = default;
 		wire& operator=(const wire& rhs) = default;
 
@@ -31,7 +32,7 @@ namespace sim
 		/** @return the state of the wire */
 		wirestate state() const;
 
-		std::shared_ptr<systemstate> systemstate() const { return _system; }
+		system getsystem() const;
 	};
 }
 

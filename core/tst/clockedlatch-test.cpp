@@ -90,7 +90,7 @@ TEST(clockedlatch, clock)
     sim::clockedlatch lat(vec, clk);
 
     // act
-    std::vector<uint64_t> states;
+    std::vector<int64_t> states;
     for (int i = 0; i < 16; ++i)
     {
         vec.setvalue(i);
@@ -100,7 +100,7 @@ TEST(clockedlatch, clock)
     }
 
     // assert
-    ASSERT_THAT(states, testing::ElementsAreArray({-1,-1,-1,2,2,2,5,5,5,8,8,8,11,11,11,14}));
+    ASSERT_THAT(states, testing::ElementsAreArray({-1,-1,1,1,1,4,4,4,7,7,7,10,10,10,13,13}));
 }
 
 TEST(clockedlatch, stream_out)

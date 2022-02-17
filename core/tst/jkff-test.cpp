@@ -11,17 +11,14 @@
 
 using namespace sim;
 
-static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kstate, std::string expected)
+static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kstate, const std::string &expected)
 {
     // arrange
     sim::system sys;
     sim::clock clk(sys, 3);
     sim::jkff ff(clk, sys.createwire(jstate), sys.createwire(kstate));
-    sys.setwirestate(ff.q(), ffinitstate, 0);
-    sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
-
-    auto expectedQStates = sim::stringToWirestate(expected, false);
-    auto expectedNQStates = sim::stringToWirestate(expected, true);
+    sys.setwirestate(ff.q(), ffinitstate);
+    sys.setwirestate(ff.nq(), ffinitstate.inverted());
 
     // act
     std::vector<wirestate> qStates;
@@ -34,24 +31,24 @@ static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kst
     }
 
     // assert
-    EXPECT_THAT(qStates, testing::ElementsAreArray(expectedQStates));
-    EXPECT_THAT(nqStates, testing::ElementsAreArray(expectedNQStates));
+    EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
+    EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
 }
 
 TEST(jkff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), wirestate::low(), "llllllll");
     verifyProcess(wirestate::high(), wirestate::low(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "lllHhhhh");
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "llHhhhhh");
     verifyProcess(wirestate::high(), wirestate::high(), wirestate::low(), "hhhhhhhh");
     verifyProcess(wirestate::low(), wirestate::low(), wirestate::high(), "llllllll");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "hhhLllll");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "lllHhhLl");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhhLllHh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "lllxxxxx");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "lllxxxxx");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(), "hhhxxxxx");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "hhhxxxxx");
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "hhLlllll");
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llHhhLll");
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhLllHhh");
+    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "ll??????");
+    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "ll??????");
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(),  "hh??????");
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "hh??????");
 }
 
 TEST(jkff_tests, stream_out)
@@ -72,6 +69,6 @@ TEST(jkff_tests, stream_out)
     sys.step(2);
 
     // assert
-    ASSERT_EQ(ss.str(), "?010");
+    ASSERT_EQ(ss.str(), "0010");
 }
 

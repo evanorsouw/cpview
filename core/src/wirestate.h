@@ -220,12 +220,6 @@ inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 		s << "-";
 	else
 		s << "?";
-	if (rhs.isRising())
-		s << "^";
-	else if (rhs.isFalling())
-		s << "v";
-	else
-		s << " ";
 	return s;
 }
 

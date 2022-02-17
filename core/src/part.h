@@ -29,7 +29,7 @@ namespace sim
 	protected:
 		part(system sys, const std::string name);
 
-		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.systemstate()); }
+		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.getsystem()); }
 		void verifySameSystem(const vector& rhs) const { system::verifySame(_system, rhs.getsystem().state()); }
 
 	public:

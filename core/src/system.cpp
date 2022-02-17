@@ -17,12 +17,12 @@ sim::system::system()
 	_state->wirestates[id].set(wirestate::undefined());
 }
 
-sim::wire sim::system::createwire(const wirestate initialstate)
+sim::wire sim::system::createwire(const wirestate initialstate) const
 {
 	auto id = (uint32_t)_state->wirestates.size();
 
 	timedwirestate timedstate;
-	timedstate.set(initialstate, wallclock(0));
+	timedstate.set(initialstate);
 
 	_state->wirestates.push_back(timedstate);
 	return wire(_state, id);
@@ -33,7 +33,7 @@ sim::wirestate sim::system::getwirestate(const wire &wire) const
 	return _state->wirestates[wire.id()].get();
 }
 
-void sim::system::setwirestate(const wire& wire, wirestate newstate)
+void sim::system::setwirestate(const wire& wire, wirestate newstate) const
 {
 	if (wire.id() <= 2)
 		throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
@@ -41,7 +41,7 @@ void sim::system::setwirestate(const wire& wire, wirestate newstate)
 	_state->wirestates[wire.id()].set(newstate);
 }
 
-void sim::system::setwirestate(const wire& wire, wirestate newstate, uint32_t latency)
+void sim::system::setwirestate(const wire& wire, wirestate newstate, uint32_t latency) const
 {
 	if (wire.id() <= 2)
 		throw std::invalid_argument("setwirestate cannot change state of fixed wire='" + std::to_string(wire.id()) + "'");
@@ -49,7 +49,7 @@ void sim::system::setwirestate(const wire& wire, wirestate newstate, uint32_t la
 	_state->wirestates[wire.id()].set(newstate, _state->now+latency);
 }
 
-void sim::system::registercomponent(::std::shared_ptr<componentstate> component)
+void sim::system::registercomponent(::std::shared_ptr<componentstate> component) const
 {
 	component->id = (uint32_t)_state->components.size();
 
@@ -70,7 +70,7 @@ void sim::system::registercomponent(::std::shared_ptr<componentstate> component)
 	_state->components.push_back(component);
 }
 
-void sim::system::step(const wallclock& targettime)
+void sim::system::step(const wallclock& targettime) const
 {
 	for (;;)
 	{
@@ -85,7 +85,7 @@ void sim::system::step(const wallclock& targettime)
 	_state->now = targettime;
 }
 
-sim::wallclock sim::system::stepTillStable()
+sim::wallclock sim::system::stepTillStable() const
 {
 	for (;;)
 	{
@@ -99,7 +99,7 @@ sim::wallclock sim::system::stepTillStable()
 	return _state->now;
 }
 
-void sim::system::stepTillStableBeforeEdge(const clock &clk)
+void sim::system::stepTillStableBeforeEdge(const clock &clk) const
 {
 	verifySame(clk.getsystem().state());
 
@@ -109,12 +109,13 @@ void sim::system::stepTillStableBeforeEdge(const clock &clk)
 	step(targettime);
 }
 
-void sim::system::progress()
+void sim::system::progress() const
 {
+	auto pstate = _state.get();
 	for (int i = 0; i < _state->components.size(); ++i)
 	{
 		const auto& comp = _state->components[i];
-		comp->process(_state, comp);
+		comp->process(pstate, comp.get());
 	}
 }
 

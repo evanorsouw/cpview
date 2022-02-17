@@ -45,8 +45,6 @@ static void mux_select(sim::mux mux, std::vector<int> values, sim::vector select
     }
     mux.setsel(selector);
 
-    auto expectedStates = sim::stringToWirestate(expected, false);
-
     // act
     mux.getsystem().step(2);
 
@@ -56,7 +54,7 @@ static void mux_select(sim::mux mux, std::vector<int> values, sim::vector select
     {
         states.push_back(mux.q()[i].state());
     }
-    EXPECT_THAT(states, testing::ElementsAreArray(expectedStates));
+    EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
 }
 
 TEST(mux_tests, select)
@@ -78,8 +76,8 @@ TEST(mux_tests, select_selector_undefined)
 {
     sim::system sys;
 
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "xxxx");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "xxxx");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "????");
+    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "????");
 }
 
 TEST(mux_tests, select_input_undefined)

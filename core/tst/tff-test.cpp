@@ -20,9 +20,6 @@ static void verifyProcess(wirestate ffinitstate, wirestate tstate, std::string e
     sys.setwirestate(ff.q(), ffinitstate, 0);
     sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
 
-    auto expectedQStates = sim::stringToWirestate(expected, false);
-    auto expectedNQStates = sim::stringToWirestate(expected, true);
-
     // act
     std::vector<wirestate> qStates;
     std::vector<wirestate> nqStates;
@@ -34,18 +31,18 @@ static void verifyProcess(wirestate ffinitstate, wirestate tstate, std::string e
     }
 
     // assert
-    EXPECT_THAT(qStates, testing::ElementsAreArray(expectedQStates));
-    EXPECT_THAT(nqStates, testing::ElementsAreArray(expectedNQStates));
+    EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
+    EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
 }
 
 TEST(tff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::low(), wirestate::high(), "lllHhhLl");
+    verifyProcess(wirestate::low(), wirestate::high(), "llHhhLll");
     verifyProcess(wirestate::high(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::high(), wirestate::high(), "hhhLllHh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), "lllxxxxx");
-    verifyProcess(wirestate::high(), wirestate::undefined(), "hhhxxxxx");
+    verifyProcess(wirestate::high(), wirestate::high(), "hhLllHhh");
+    verifyProcess(wirestate::low(), wirestate::undefined(),  "ll??????");
+    verifyProcess(wirestate::high(), wirestate::undefined(), "hh??????");
 }
 
 TEST(tff_tests, stream_out)

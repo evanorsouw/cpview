@@ -6,13 +6,13 @@
 
 using namespace sim;
 
-cpview::cpu::cpu(sim::wire clk, sim::wire reset, std::string microfile)
-	: sim::part(clk.systemstate(), "")
-	, _databus(clk.systemstate(), 8)
-	, _memread(sim::system(clk.systemstate()).createwire())
-	, _memwrite(sim::system(clk.systemstate()).createwire())
+cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfile)
+	: part(clk.getsystem(), "")
+	, _databus(clk.getsystem(), 8)
+	, _memread(clk.getsystem().createwire())
+	, _memwrite(clk.getsystem().createwire())
 {
-	sim::system sys(clk.systemstate());
+	sim::system sys(clk.getsystem());
 
 	dff delayedclk(clk, clk);
 	land pclk(clk, lxor(clk, delayedclk));

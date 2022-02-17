@@ -4,7 +4,7 @@
 using namespace sim;
 
 memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
-	: component(oe.systemstate(), simtype::memory, name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, process())
+	: component(oe.getsystem(), simtype::memory, name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, process())
 {
 	if (wordsize < 1 || wordsize > 63)
 		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
@@ -23,9 +23,9 @@ memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const
 	setinput(2, we);
 }
 
-std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>)> memory::process()
+std::function<void(systemstate *, const componentstate*)> memory::process()
 {
-	return [](std::shared_ptr<systemstate> sys, std::shared_ptr<componentstate> comp)
+	return [](systemstate *sys, const componentstate *comp)
 	{
 		auto readstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
 		auto data = (memorydata*)comp->data;
@@ -34,7 +34,7 @@ std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>
 		auto we = sys->wirestates[comp->inputs[2]].get();
 		if (cs.isLow() && oe.isLow() && we.isHigh())
 		{	// read
-			auto address = _getaddress(data, sys.get(), comp.get());
+			auto address = _getaddress(data, sys, comp);
 			uint64_t word = _getword(data, address);
 
 			for (auto i = 0u; i < data->wordsize; i++)
@@ -46,7 +46,7 @@ std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>
 		}
 		else if (cs.isLow() && we.isLow() && !oe.isUndefined())
 		{	// write
-			auto address = _getaddress(data, sys.get(), comp.get());
+			auto address = _getaddress(data, sys, comp);
 			uint64_t word = 0;
 			for (auto i = 0u; i < data->wordsize; i++)
 			{
@@ -68,7 +68,7 @@ std::function<void(std::shared_ptr<systemstate>, std::shared_ptr<componentstate>
 	};
 }
 
-uint32_t memory::_getaddress(memorydata* data, systemstate* sys, componentstate* comp)
+uint32_t memory::_getaddress(memorydata* data, systemstate* sys, const componentstate* comp)
 {
 	uint64_t address = 0;
 	for (auto i = 0u; i < data->addresslines; i++)
