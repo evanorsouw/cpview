@@ -45,16 +45,17 @@ namespace cpview
 
 		sim::vector seladdr() const { return getDecodedVector("seladdr"); }
 		sim::vector seladdrinc() const { return getDecodedVector("seladdrinc"); }
+		sim::vector seladdroff() const { return getDecodedVector("seladdroff"); }
 		sim::vector selalua() const { return getDecodedVector("selalua"); }
 		sim::vector selalub() const { return getDecodedVector("selalub"); }
 		sim::wire selflags() const { return getDecodedWire("selflags"); }
-		sim::wire selcarry() const { return getDecodedWire("selcarry"); }
+		sim::vector selcarry() const { return getDecodedVector("selcarry"); }
 		sim::vector func() const { return getDecodedVector("func"); }
 		sim::wire aluoe() const { return getDecodedWire("aluoe"); }
 		sim::wire enclkpc()   const { return getDecodedWire("clkpc"); }
 		sim::wire enclksp()   const { return getDecodedWire("clksp"); }
-		sim::wire enclktmpl() const { return getDecodedWire("clktmph"); }
-		sim::wire enclktmph() const { return getDecodedWire("clktmpl"); }
+		sim::wire enclktmpl() const { return getDecodedWire("clktmpl"); }
+		sim::wire enclktmph() const { return getDecodedWire("clktmph"); }
 		sim::wire enclkx()    const { return getDecodedWire("clkx"); }
 		sim::wire enclkacc()  const { return getDecodedWire("clkacc"); }
 		sim::wire enclknz()   const { return getDecodedWire("clknz"); }

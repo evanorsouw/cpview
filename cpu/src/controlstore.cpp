@@ -23,34 +23,35 @@ std::vector<controlstore::microstepfield> controlstore::_instructionfields = std
 };
 
 std::vector<controlstore::microstepfield> controlstore::_microcodefields = std::vector<controlstore::microstepfield>{
-	{"busrd",{"0","1"}},
-	{"buswr",{"0","1"}},
-	{"seladdr",{"pc","sp","tmp"}},
-	{"seladdrinc",{"0","1","-1", "alua"}},
-	{"selalua",{"pch","pcl","sph","spl","tmph","tmpl","x","acc","flags"}},
-	{"selalub",{"0","1","-1","bus"}},
-	{"selflags",{"bus","flags"}},
-	{"selcarry",{"bus","flags"}},
-	{"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
-	{"aluoe",{"0","1"}},
-	{"clkpc",{"0","1"}},
-	{"clksp",{"0","1"}},
-	{"clktmpl",{"0","1"}},
-	{"clktmph",{"0","1"}},
-	{"clkx",{"0","1"}},
-	{"clkacc",{"0","1"}},
-	{"clknz",{"0","1"}},
-	{"clkc",{"0","1"}},
-	{"clkins",{"0","1"}},
-	{"step",{"0","1","2","3","","5","6","7"}}
+	/* @0 */  {"busrd",{"0","1"}},
+	/* @1 */  {"buswr",{"0","1"}},
+	/* @2 */  {"seladdr",{"pc","sp","tmp"}},
+	/* @4 */  {"seladdrinc",{"0","1","-1", "bus"}},
+	/* @6 */  {"seladdroff",{"0","x"}},
+	/* @7 */  {"selalua",{"pch","pcl","sph","spl","tmph","tmpl","x","acc","flags"}},
+	/* @11 */ {"selalub",{"0","1","-1","bus"}},
+	/* @13 */ {"selflags",{"bus","flags"}},
+	/* @14 */ {"selcarry",{"0","1","flags"}},
+	/* @16 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	/* @20 */ {"aluoe",{"0","1"}},
+	/* @21 */ {"clkpc",{"0","1"}},
+	/* @22 */ {"clksp",{"0","1"}},
+	/* @23 */ {"clktmpl",{"0","1"}},
+	/* @24 */ {"clktmph",{"0","1"}},
+	/* @25 */ {"clkx",{"0","1"}},
+	/* @26 */ {"clkacc",{"0","1"}},
+	/* @27 */ {"clknz",{"0","1"}},
+	/* @28 */ {"clkc",{"0","1"}},
+	/* @29 */ {"clkins",{"0","1"}},
+	/* @30 */ {"step",{"0","1","2","3","4","5","6","7"}}
 };
 
 
 controlstore::controlstore(const sim::vector &address)
-	: part(address.getsystem(), "controlstore")
+	: part(address.getsystem(), "controlstore", "ctrl")
 	, _address(address)
 	, _decoded(address.getsystem())
-	, _ctrlstore(getsystem(), "CONTROLSTORE", 14, 32)
+	, _ctrlstore(getsystem(), "CONTROLSTORE", 14, 33)
 {
 	if (!_staticinit)
 	{

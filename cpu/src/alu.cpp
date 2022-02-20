@@ -4,8 +4,8 @@
 
 using namespace sim;
 
-cpview::alu::alu(std::string name, sim::vector a, sim::vector b, sim::wire cin, sim::vector func)
-	: sim::part(a.getsystem(), name)
+cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func)
+	: sim::part(a.getsystem(), "alu", name)
 	, _out(a.getsystem(), 8, 4)
 	, _cout(a.getsystem(), 1, 4)
 {
@@ -48,7 +48,7 @@ cpview::alu::alu(std::string name, sim::vector a, sim::vector b, sim::wire cin, 
 		});
 }
 
-cpview::alu& cpview::alu::setfunc(sim::vector func) 
+cpview::alu& cpview::alu::setfunc(const sim::vector &func) 
 {
 	_out.setsel(func);
 	_cout.setsel(func);

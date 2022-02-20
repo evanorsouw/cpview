@@ -2,6 +2,7 @@
 #ifndef _VECTOR_H_
 #define _VECTOR_H_
 
+#include <iomanip>
 #include <memory>
 #include <vector>
 
@@ -111,11 +112,28 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::vector& rhs)
 {
+    auto flags = s.flags();
     for (uint32_t i = rhs.size(); i-->0u;)
     {
         s << rhs[i];
     }
-    s << "(" << rhs.getvalue() << ")";
+    auto nibbles = (rhs.size() + 3) / 4;
+    auto value = rhs.getvalue();
+    s << "(";
+    if (value == -1)
+    {
+        for (auto i = 0u; i < nibbles; ++i)
+        {
+            s << "?";
+        }
+    }
+    else
+    {
+        s << std::hex << std::setw(nibbles) << std::uppercase << std::setfill('0') << value;
+    }
+    s << ")";
+
+    s.flags(flags);
     return s;
 }
 

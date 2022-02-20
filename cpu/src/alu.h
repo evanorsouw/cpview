@@ -36,12 +36,12 @@ namespace cpview
 
 	public:
 		alu(const alu& rhs) = default;
-		alu(sim::system sys, uint32_t width) : alu(sys, "", width) {}
-		alu(sim::system sys, std::string name, uint32_t width) : alu(name, sim::vector(sys, width), sim::vector(sys, width), sys.undefined(), sim::vector(sys, 4)) {}
-		alu(sim::vector a, sim::vector b, sim::wire cin, sim::vector func) : alu("", a, b, cin, func) {}
-		alu(std::string name, sim::vector a, sim::vector b, sim::wire cin, sim::vector func);
+		alu(const sim::system &sys, uint32_t width) : alu(sys, "", width) {}
+		alu(const sim::system &sys, const std::string &name, uint32_t width) : alu(name, sim::vector(sys, width), sim::vector(sys, width), sys.undefined(), sim::vector(sys, 4)) {}
+		alu(const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func) : alu("", a, b, cin, func) {}
+		alu(const std::string &name, const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func);
 
-		alu& setfunc(sim::vector func);
+		alu& setfunc(const sim::vector &func);
 
 		sim::vector q() const { return _out.q(); }
 		sim::wire cout() const { return _cout.q()[0]; }

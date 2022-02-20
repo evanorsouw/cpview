@@ -46,28 +46,31 @@ int main()
 	sim::system sys;
 
 
-	{
-		auto reset = sim::reset(sys, "RESET", 70);
+	//{
+	//	sim::clock clk(sys, "CLK", 20);
 
-		sim::clock clk(sys, "CLK", 10);
-		dff delayedclk(clk, clk);
-		land pclk(clk, lxor(clk, delayedclk));
+	//	sim::reset res(sys, 13);
+	//	sim::mux cyclemux(res, vector(sys, 3).setvalue(0), vector(sys, 3));
+	//	sim::clockedlatch cycles("CYCLES", cyclemux, clk);
+	//	sim::adder nextcycle("cycleadd", cycles, vector(sys, 3).setvalue(1));
+	//	cyclemux.setin(1, nextcycle);
 
-		sim::clockedlatch cycles("CYCLES", vector(sys, 3), clk);
-		sim::adder nextcycle("cycleadd", cycles, vector(sys, 3).setvalue(1));
-		sim::mux cyclemux("cyclemux", reset, nextcycle, vector(sys, 3).setvalue(0));
-		cycles.setin(cyclemux);
+	//	sim::gatedlatch lat(cyclemux.q().sub(0,1), sim::lnot(clk), sys.low());
+	//	auto ce = sim::land(lat.q()[0], clk);
 
-		for (;;)
-		{
-			sys.step(1);
-			//sys.stepTillStableBeforeEdge(clk);
+	//	clockenable ce2(clk, cyclemux.q()[0]);
 
-			std::cout << reset << clk << pclk << " " << ashex(cycles) << " " << ashex(cyclemux) << " " << ashex(nextcycle) << " " << std::endl;
-			//std::cout << clk << pclk << std::endl;
-			//std::cout << sys.now() << " " << clk << std::endl;
-		}
-	}
+
+	//	for (;;)
+	//	{
+	//		sys.step(1);
+	//		//sys.stepTillNextRisingEdge(clk);
+
+	//		std::cout << res << clk << " " << asbin(cycles) << " " << cycles.q()[0] << lat.q()[0] << ce << ce2 << " " << std::endl;
+	//		//std::cout << clk << pclk << std::endl;
+	//		//std::cout << sys.now() << " " << clk << std::endl;
+	//	}
+	//}
 
 	
 
@@ -78,23 +81,18 @@ int main()
 
 	memory ram(sys, "RAM", 16, 8);
 	cpu.databus().connect(ram);
-//	ram.setaddress(cpu.address());
+	ram.setaddress(cpu.address());
 	ram.setdata(cpu.databus());
 	ram.setcs(sys.low());
 	ram.setwe(sys.high());
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0xC0);
-	ram.setword(is++, 0x11); // mov X,#60
-	ram.setword(is++, 0xFE);
+	ram.setword(is++, 0x03); // mov X,#F9
+	ram.setword(is++, 0xF9);
 	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x03); // jnz #-3
-	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x02); // inc X
+	ram.setword(is++, 0x10); // jnz -2
+	ram.setword(is++, 0xFE); 
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x01); // NOP
@@ -107,33 +105,51 @@ int main()
 
 	for (;;)
 	{
-		sys.step(1);
-		//sys.stepTillStableBeforeEdge(clk);
+		//sys.step(1);
+		//sys.stepTillStable();
+		//sys.stepTillNextRisingEdge(clk);
+		sys.stepTillClockedCondition(clk, [&]() { return cpu.step().getvalue() == 0; });
 
 		std::cout
-			<< ashex(cpu.cycles()) << " " << reset << ashex(cpu.pclk())
-			//<< " address:" << ashex(cpu.address()) << " data:" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr() << " res:" << reset << " clk:" << cpu.pclk()[0]
-			//<< " uaddr:" << ashex(cpu.uaddr()) << " decode: " << asbin(cpu.controlstore().decoded())
-			//<< " seladdr:" << ashex(cpu.controlstore().seladdr())
-			//<< " baseaddr:" << ashex(cpu.baseaddress())
-			//<< " seladdrinc:" << ashex(cpu.controlstore().seladdrinc())
-			//<< " nextadd:" << ashex(cpu.nextadd())
-			//<< " nextaddr:" << ashex(cpu.nextaddr())
-			//<< " selalua:" << cpu.controlstore().selalua()
-			//<< " alua:" << cpu.alua()
-			//<< " selalub:" << cpu.controlstore().selalub()
-			//<< " alub:" << cpu.alub()
-			//<< " func:" << cpu.controlstore().func()
-			//<< " alu:" <<asbin(cpu.cin()) << "+" << ashex(cpu.alu()) << "+" << asbin(cpu.cout())
-			//<< " aluoe:" << cpu.controlstore().aluoe()
-			//<< " acc:" << ashex(cpu.acc())
-			//<< " selflgs:" << asbin(cpu.controlstore().selflags())
-			//<< " flags:" << asbin(cpu.flags())
-			//<< " x:" << ashex(cpu.x())
-			//<< " tmph:" << ashex(cpu.tmph())
-			//<< " tmpl:" << ashex(cpu.tmpl())
-			//<< " pc:" << ashex(cpu.pc())
-			//<< " sp:" << ashex(cpu.sp())
+			<< std::setw(8) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset << ashex(cpu.clk())
+			<< " bus@" << ashex(cpu.address()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
+			<< " |"
+			<< " pc:" << ashex(cpu.pc())
+			<< " sp:" << ashex(cpu.sp())
+			<< " A:" << ashex(cpu.acc())
+			<< " X:" << ashex(cpu.x())
+			<< " flags:" << asbin(cpu.flags())
+			<< " |"
+			<< " tmph:" << ashex(cpu.tmph())
+			<< " tmpl:" << ashex(cpu.tmpl())
+			<< " ctrl@" << ashex(cpu.uaddr()) << ":" << asbin(cpu.controlstore().decoded()) << "(" << ashex(cpu.controlstore().step()) << ")"
 			<< std::endl;
+		//std::cout
+		//	<< " seladdr:" << ashex(cpu.controlstore().seladdr())
+		//	<< " baseaddr:" << ashex(cpu.baseaddress())
+		//	<< " seladdrinc:" << ashex(cpu.controlstore().seladdrinc())
+		//	<< " nextadd:" << ashex(cpu.nextadd())
+		//	<< " nextaddr:" << ashex(cpu.nextaddr())
+		//	<< " seladdroff:" << ashex(cpu.controlstore().seladdroff())
+		//	<< " selalua:" << cpu.controlstore().selalua()
+		//	<< " alua:" << cpu.alua()
+		//	<< " selalub:" << cpu.controlstore().selalub()
+		//	<< " alub:" << cpu.alub()
+		//	<< " func:" << cpu.controlstore().func()
+		//	<< " alu:" <<asbin(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << asbin(cpu.cout())
+		//	<< " aluoe:" << cpu.controlstore().aluoe()
+		//	<< " selflgs:" << asbin(cpu.controlstore().selflags())
+		//	<< std::endl;
+		//std::cout << "        "
+		//	<< " ins:" << cpu.controlstore().enclkins()
+		//	<< " acc:" << cpu.controlstore().enclkacc()
+		//	<< " x:" << cpu.controlstore().enclkx()
+		//	<< " nz:" << cpu.controlstore().enclknz()
+		//	<< " c:" << cpu.controlstore().enclkc()
+		//	<< " pc:" << cpu.controlstore().enclkpc()
+		//	<< " sp:" << cpu.controlstore().enclksp()
+		//	<< " tmph:" << cpu.controlstore().enclktmph()
+		//	<< " tmpl:" << cpu.controlstore().enclktmpl()
+		//	<< std::endl;
 	}
 }

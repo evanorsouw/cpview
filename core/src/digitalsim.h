@@ -20,9 +20,12 @@
 #include "lxor.h" 
 #include "memory.h"
 #include "mux.h"
+#include "part.h"
 #include "reset.h"
 #include "system.h"
 #include "tff.h"
 #include "vector.h"
+
+#include "parts\clockenable.h"
 
 #endif

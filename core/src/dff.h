@@ -2,7 +2,6 @@
 #ifndef _DFF_H_
 #define _DFF_H_
 
-#include <iostream>
 #include <memory>
 #include <string>
 

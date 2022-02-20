@@ -1,4 +1,4 @@
-﻿set(BINARY xplayground)
+﻿set(BINARY playground)
 
 file(GLOB_RECURSE SOURCES LIST_DIRECTORIES true *.h *.cpp)
 

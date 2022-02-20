@@ -13,12 +13,13 @@ namespace cpview
 	{
 	public:
 		enum viewpoints {
-			PCLK,
+			CLK,
 			CYCLES,
 			ADDRESSBUS,
 			BASEADDR,
 			NEXTADD,
 			NEXTADDR,
+			OFFADD,
 			ALUA,
 			ALUB,
 			ALU,
@@ -51,7 +52,7 @@ namespace cpview
 		sim::wire rd() const { return _memread; }
 		sim::wire wr() const { return _memwrite; }
 
-		sim::vector pclk() const { return _vectors[viewpoints::PCLK]; }
+		sim::vector clk() const { return _vectors[viewpoints::CLK]; }
 		sim::vector cycles() const { return _vectors[viewpoints::CYCLES]; }
 		sim::vector address() const { return _vectors[viewpoints::ADDRESSBUS]; }
 		sim::vector baseaddress() const { return _vectors[viewpoints::BASEADDR]; }

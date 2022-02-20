@@ -4,7 +4,7 @@
 #include "part.h"  
 #include "system.h"  
 
-sim::part::part(system sys, std::string name)
+sim::part::part(const system &sys, const std::string &parttype, const std::string& name)
 {
 	_system = sys.state();
 	_state = std::make_shared<componentstate>();
@@ -12,6 +12,7 @@ sim::part::part(system sys, std::string name)
 	_state->process = [](systemstate* sys, const componentstate* comp) {};
 	_state->type = simtype::part;
 	_state->name = name;
+	_state->parttype = parttype;
 	_state->latency = 1;
 	sys.registercomponent(_state);
 }

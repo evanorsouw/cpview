@@ -30,7 +30,7 @@ namespace sim
 		mux(const std::string& name, const vector& selector, const vector& input0, const vector& input1, const vector& input2, const vector& input3) : mux(name, selector, { input0, input1, input2,input3 }) {}
 		mux(const wire& selector, std::initializer_list<vector>& inputs) : mux("", vector(selector), inputs) {}
 		mux(const std::string& name, const wire& selector, std::initializer_list<vector>& inputs) : mux(name, vector(selector), inputs) {}
-		mux(const vector& selector, std::initializer_list<vector>& inputs) : mux("", selector, inputs) {}
+		mux(const vector& selector, const std::initializer_list<vector>& inputs) : mux("", selector, inputs) {}
 		mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs);
 
 		mux& setin(uint32_t idx, const vector& inputs);

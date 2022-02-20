@@ -54,8 +54,61 @@ in { instruction=00, c=x, z=x, n=x}
    step=2}
 2 {seladdr=tmp,seladdrinc=-1,clksp,     # tmp-1 -> sp
    step=3}
-3 {seladdr=pc,busrd,                    # bus = read@pc
+3 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
    seladdrinc=1,clkpc,                  # pc+1 -> pc
    clkins,                              # bus -> ins
    step=0}
 
+# NOP - no changes, just increment PC
+in { instruction=01, c=x, z=x, n=x}
+0 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}
+
+# INC X
+# flags: NZ
+in { instruction=02, c=x,z=x,n=x}
+0 {selalua=x,selalub=1,func=adc,selcarry=0,  # alu = X + 1
+   aluoe,                               # alu => bus
+   clkx,                                # bus -> X   
+   selflags=flags,clknz,                # bus -> flags
+   step=1}
+1 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}
+
+# mov X,#xx - load register X with literal value
+# flags: NZ
+# 03 xx
+in {instruction=03, c=x, z=x, n=x}
+0 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkx,                                # bus -> x
+   selflags=flags,clknz,                # bus -> flags
+   step=1}   
+1 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}
+
+# jnz <offset>
+# flags: -
+# 10 xx
+in {instruction=10, c=x, z=0, n=x}
+0 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=bus,clkpc,                # pc+bus -> pc
+   step=1}   
+1 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}
+in {instruction=10, c=x, z=1, n=x}
+0 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   step=1}   
+1 {seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+   seladdrinc=1,clkpc,                  # pc+1 -> pc
+   clkins,                              # bus -> ins
+   step=0}

@@ -2,18 +2,13 @@
 #ifndef _PART_H_
 #define _PART_H_
 
-#include <cstdint>
 #include <memory>
 #include <string>
-#include <vector>
 
 #include "componentstate.h" 
-#include "wirestate.h"
-#include "simtype.h"
 #include "system.h"
 #include "systemstate.h"
 #include "vector.h"
-#include "wallclock.h"
 #include "wire.h"
 
 namespace sim
@@ -27,7 +22,13 @@ namespace sim
 		std::shared_ptr<componentstate> _state;
 
 	protected:
-		part(system sys, const std::string name);
+		/**
+		 * \brief Create a custom part constructed from basic elements.
+		 * \param sys the system this part belongs to.
+		 * \param parttype the type of part e.g. '74181' if this part mimics a 74181 alu.
+		 * \param name the instance name of this part e.g. 'alulow'
+		 */
+		part(const system &sys, const std::string &parttype, const std::string &name);
 
 		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.getsystem()); }
 		void verifySameSystem(const vector& rhs) const { system::verifySame(_system, rhs.getsystem().state()); }
@@ -35,7 +36,10 @@ namespace sim
 	public:
 		virtual ~part() {}
 
-		/** Get the symbolic name for this part assigned during creation */
+		/** Get the symbolic name for this part */
+		const std::string& parttype() const { return _state->parttype; }
+
+		/** Get the symbolic name for this instance */
 		const std::string& name() const { return _state->name; }
 
 		/** @return the system associated with this component */

@@ -79,8 +79,7 @@ void sim::system::step(const wallclock& targettime) const
 		auto nextnow = stableWirestates();
 		if (nextnow >= targettime)
 			break;
-		//_state->now = nextnow;
-		_state->now = _state->now + 1;
+		_state->now = nextnow;
 	}
 	_state->now = targettime;
 }
@@ -99,14 +98,30 @@ sim::wallclock sim::system::stepTillStable() const
 	return _state->now;
 }
 
-void sim::system::stepTillStableBeforeEdge(const clock &clk) const
+void sim::system::stepTillNextRisingEdge(const clock &clk) const
 {
 	verifySame(clk.getsystem().state());
 
-	auto ticksinclockcycle = _state->now.ticks() % (clk.getlatency() / 2);
-	auto tickstogo = clk.getlatency() / 2 - ticksinclockcycle;
+	auto tickstogo = 0ll;
+	auto ticksinclockcycle = _state->now.ticks() % clk.getlatency();
+	if (ticksinclockcycle < clk.getlatency()/2)
+	{
+		tickstogo = clk.getlatency() / 2 - ticksinclockcycle;
+	}
+	else
+	{
+		tickstogo = clk.getlatency() - ticksinclockcycle + clk.getlatency()/2;
+	}
 	auto targettime = _state->now + tickstogo;
 	step(targettime);
+}
+
+void sim::system::stepTillClockedCondition(const clock &clk, std::function<bool()> condition) const
+{
+	do
+	{
+		stepTillNextRisingEdge(clk);
+	} while (condition());
 }
 
 void sim::system::progress() const

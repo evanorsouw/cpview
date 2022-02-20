@@ -45,8 +45,9 @@ namespace sim
 		wallclock now() const { return _state->now; }
 		void step(uint32_t ticks) const { step(_state->now + ticks); }
 		void step(const wallclock& targettime) const;
-		wallclock stepTillStable()const;
-		void stepTillStableBeforeEdge(const clock &clk)const;
+		wallclock stepTillStable() const;
+		void stepTillNextRisingEdge(const clock &clk) const;
+		void stepTillClockedCondition(const clock& clk, std::function<bool()> condition) const;
 
 		std::shared_ptr<systemstate> state() const { return _state; }
 
