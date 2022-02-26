@@ -3,6 +3,7 @@
 #define _WIRE_H_
 
 #include <cstdint>
+
 #include "timedwirestate.h"
 
 namespace sim
@@ -17,7 +18,8 @@ namespace sim
 		uint32_t _id;
 
 	public:
-		wire(std::shared_ptr<systemstate> sys, uint32_t id) : _systemstate(sys), _id(id) {}
+		wire(const system& sys);
+		wire(const system& sys, uint32_t id);
 		wire(const wire& rhs) = default;
 		wire& operator=(const wire& rhs) = default;
 

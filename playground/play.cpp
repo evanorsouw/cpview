@@ -79,6 +79,8 @@ int main()
 	sim::clock clk(sys, "CLK", 50);
 	cpview::cpu cpu(clk, reset, "d:/projects/digitalsim2/microcode.txt");
 
+	cpu.controlstore().dump(std::cout);
+
 	memory ram(sys, "RAM", 16, 8);
 	cpu.databus().connect(ram);
 	ram.setaddress(cpu.address());
@@ -107,8 +109,8 @@ int main()
 	{
 		//sys.step(1);
 		//sys.stepTillStable();
-		//sys.stepTillNextRisingEdge(clk);
-		sys.stepTillClockedCondition(clk, [&]() { return cpu.step().getvalue() == 0; });
+		sys.stepTillNextRisingEdge(clk);
+		//sys.stepTillClockedCondition(clk, [&]() { return cpu.step().getvalue() == 0; });
 
 		std::cout
 			<< std::setw(8) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset << ashex(cpu.clk())
@@ -122,7 +124,7 @@ int main()
 			<< " |"
 			<< " tmph:" << ashex(cpu.tmph())
 			<< " tmpl:" << ashex(cpu.tmpl())
-			<< " ctrl@" << ashex(cpu.uaddr()) << ":" << asbin(cpu.controlstore().decoded()) << "(" << ashex(cpu.controlstore().step()) << ")"
+			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
 			<< std::endl;
 		//std::cout
 		//	<< " seladdr:" << ashex(cpu.controlstore().seladdr())

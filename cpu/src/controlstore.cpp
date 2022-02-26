@@ -14,12 +14,14 @@ using namespace cpview;
 
 bool controlstore::_staticinit;
 
-std::vector<controlstore::microstepfield> controlstore::_instructionfields = std::vector<controlstore::microstepfield>{
-	{"instruction",{"<hex>"},8},
-	{"c",{"0","1","x=-1"},1},
-	{"z",{"0","1","x=-1"},1},
-	{"n",{"0","1","x=-1"},1},
-	{"step",{"0","1","2","3","4","5","6","7"}}
+std::vector<controlstore::conditionvalue> controlstore::_conditions = std::vector<controlstore::conditionvalue>{
+	{"-",0x00,0x00},
+	{"N",0x01,0x01},
+	{"!N",0x01,0x00},
+	{"Z",0x02,0x02},
+	{"!Z",0x02,0x00},
+	{"C",0x04,0x04},
+	{"!C",0x04,0x00}
 };
 
 std::vector<controlstore::microstepfield> controlstore::_microcodefields = std::vector<controlstore::microstepfield>{
@@ -42,27 +44,106 @@ std::vector<controlstore::microstepfield> controlstore::_microcodefields = std::
 	/* @26 */ {"clkacc",{"0","1"}},
 	/* @27 */ {"clknz",{"0","1"}},
 	/* @28 */ {"clkc",{"0","1"}},
-	/* @29 */ {"clkins",{"0","1"}},
-	/* @30 */ {"step",{"0","1","2","3","4","5","6","7"}}
+	/* @29 */ {"uload",{"0","1"}}
 };
 
 
-controlstore::controlstore(const sim::vector &address)
-	: part(address.getsystem(), "controlstore", "ctrl")
-	, _address(address)
-	, _decoded(address.getsystem())
-	, _ctrlstore(getsystem(), "CONTROLSTORE", 14, 33)
+controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
+	: part(reset.getsystem(), "controlstore", "ctrl")
+	, _uaddr(reset.getsystem(), 10)
+	, _condition(reset.getsystem())
+	, _conditionflags(reset.getsystem())
+	, _incaddrmux(reset.getsystem(),"QMUX",10, 1)
+	, _opcodeaddrmux(reset.getsystem(), 9, 1)
+	, _adder(reset.getsystem(),10)
+	, _addrstore(getsystem(), "ADDRSTORE", 9, 6+10)
+	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 30)
 {
 	if (!_staticinit)
 	{
 		initializeStatics();
 		_staticinit = true;
 	}
-	_ctrlstore.setaddress(address);
+
 	_ctrlstore.setcs(this->getsystem().low());
 	_ctrlstore.setoe(this->getsystem().low());
 	_ctrlstore.setwe(this->getsystem().high());
-	_decoded = _ctrlstore.q();
+
+	_addrstore.setcs(this->getsystem().low());
+	_addrstore.setoe(this->getsystem().low());
+	_addrstore.setwe(this->getsystem().high());
+
+	_opcodeaddrmux.setsel(reset);
+	_opcodeaddrmux.setin(0, sim::vector(getsystem(), 9).setvalue(0));
+	_addrstore.setaddress(_opcodeaddrmux);
+
+	_uaddr.setclock(clk);
+	_incaddrmux.setsel(lnot(uload()) & reset);
+	_incaddrmux.setin(0, _addrstore.q().sub(6, 10));
+	_adder.seta(_uaddr);
+	_adder.setb(vector(getsystem(), 10).setvalue(1));
+	_incaddrmux.setin(1, _adder);
+	_uaddr.setin(_incaddrmux);
+
+	_ctrlstore.setaddress(_uaddr);
+}
+
+controlstore &controlstore::setopcode(const sim::vector& opcode, const sim::vector& conditionflags)
+{
+	auto mask = _addrstore.q().sub(0, 3);
+	auto value = _addrstore.q().sub(3, 3);
+	auto condition = lor(
+		lxor(mask[0] & conditionflags[0], value[0]),
+		lxor(mask[1] & conditionflags[1], value[1]),
+		lxor(mask[2] & conditionflags[2], value[2])
+	);
+	_opcodeaddrmux.setin(1, opcode.append(condition));
+	return *this;
+}
+
+void controlstore::dump(std::ostream& s) const
+{
+	auto flags = s.flags();
+	auto nbits = (_addrstore.wordsize() + 3) / 4;
+	auto skip = false;
+	for (auto i = 0u; i < (1ull << _addrstore.addresslines()); ++i)
+	{
+		auto word = _addrstore.getword(i);
+		if (word == 0 && ((i & 0xff) > 0))
+		{
+			skip = true;
+		}
+		else
+		{
+			if (skip)
+				s << "...\n";
+			skip = false;
+			s << std::hex << std::setfill('0') << std::setw(nbits) << i << " => ";
+			s << std::setw(3) << (word >> 6) << " &";
+			s << ((word >> 2) & 1);
+			s << ((word >> 1) & 1);
+			s << ((word >> 0) & 1) << " =";
+			s << ((word >> 5) & 1);
+			s << ((word >> 4) & 1);
+			s << ((word >> 3) & 1) << "\n";
+		}
+	}
+	s << "\n";
+	nbits = (_ctrlstore.addresslines() + 3) / 4;
+	for (auto i = 0u; i < (1ull << _ctrlstore.addresslines()); ++i)
+	{
+		auto word = _ctrlstore.getword(i);
+		if (word == 0)
+			continue;
+
+		s << std::setw(nbits) << std::setfill('0') << i << ":";
+		for (auto j = _ctrlstore.wordsize(); j-- > 0; )
+		{
+			s << ((word & (1ull << j)) ? 1 : 0);
+		}
+		s << "\n";
+	}
+	s.flags(flags);
 }
 
 std::vector<std::string> controlstore::load(std::string microcodefile)
@@ -73,24 +154,25 @@ std::vector<std::string> controlstore::load(std::string microcodefile)
 	return compile(ss.str(), microcodefile);
 }
 
-std::vector<std::string> controlstore::compile(std::string controlstore, std::string source)
+std::vector<std::string> controlstore::compile(std::string controlstore, std::string origin)
 {
-	tokenizer tok(controlstore, source);
+	tokenizer tok(controlstore, origin);
 	_errors.clear();
 
+	_uaddress = 0;
 	while (!tok.isEof())
 	{
 		if (!compileInstruction(tok))
 		{
 			alignParser(tok);
 		}
+		tok.skipWhites();
 	}
 	return _errors;
 }
 
 void controlstore::initializeStatics()
 {
-	initializeMicrostep(_instructionfields);
 	initializeMicrostep(_microcodefields);
 }
 
@@ -109,6 +191,7 @@ void controlstore::initializeMicrostep(std::vector<microstepfield> &steps)
 		offset += step.size;
 	}
 }
+
 void controlstore::alignParser(tokenizer& tok)
 {
 	while (!tok.isEof())
@@ -117,72 +200,122 @@ void controlstore::alignParser(tokenizer& tok)
 			tok.advance();
 
 		tok.skipWhites();
-		if (tok.trymatch("in"))
+		if (tok.trymatch("{"))
 			return;
 	}
 }
 
 bool controlstore::compileInstruction(tokenizer& tok)
 {
-	if (!tok.match("in"))
-		return addError(tok.location() + ": error: expected keyword 'in'");
+	if (!tok.match("{"))
+		return addError(tok.location() + ": error: expected '{' to start new instruction");
 
-	std::map<std::string, int> instructionProperties;
-	if (!parseKeyValueSet(tok, instructionProperties, _instructionfields))
-		return false;
+	if (!tok.match("opcode"))
+		return addError(tok.location() + ": error: expected 'opcode'");
 
-	for (auto step = 0; step < 8; ++step)
+	if (!tok.match("="))
+		return addError(tok.location() + ": error: expected '='");
+
+	auto opcode = 0;
+	if (!tok.parseInteger(opcode, 16))
+		return addError(tok.location() + ": error: expected hex opcode after '='");
+
+	if (!tok.match(','))
+		return addError(tok.location() + ": error: expected ','");
+
+	if (tok.trymatch("condition"))
 	{
-		int value;
-		if (!tok.parseInteger(value))
-		{
-			tok.skipWhites();
-			if (tok.isEof() || tok.trymatch("in"))
-				break;
-			return addError(tok.location() + ": error: expected step number '" + std::to_string(step) + "'");
-		}
-		if (value != step)
-			return addError(tok.location() + 
-				": error: expected step number '" + std::to_string(step) + "' instead of '" + std::to_string(value) + "'");
+		if (!parseConditionalInstruction(tok, opcode))
+			return false;
+	}
+	else
+	{
+		_addrstore.setword(opcode, _uaddress << 6);
+		_addrstore.setword(opcode | 0x100, _uaddress << 6);
+
+		if (!parseInstruction(tok))
+			return false;
+
+		if (!tok.match("}"))
+			return addError(tok.location() + ": error: expected '}' to terminate opcode");
+	}
+	return true;
+}
+
+bool controlstore::parseInstruction(tokenizer &tok)
+{
+	do
+	{
+		if (!tok.match("{"))
+			return addError(tok.location() + ": error: expected '{'");
 
 		std::map<std::string, int> stepProps;
 		if (!parseKeyValueSet(tok, stepProps, _microcodefields))
 			return false;
 
-		auto insProps = instructionProperties;
-		insProps["step"] = step;
+		if (!tok.match("}"))
+			return addError(tok.location() + ": error: expected '}' to terminate step");
 
-		processInstructionStep(insProps, stepProps);
-	}
+		auto stepcode = assembleStepCode(stepProps);
+		_ctrlstore.setword(_uaddress++, stepcode);
+
+	} while (tok.match(","));
 
 	return true;
 }
 
-bool controlstore::processInstructionStep(const std::map<std::string, int> &insSet, const std::map<std::string, int> &stepSet)
+bool controlstore::parseConditionalInstruction(tokenizer &tok, int opcode)
 {
-	long address = 0;
-	for (auto it = insSet.begin(); it != insSet.end(); ++it)
-	{
-		auto itins = std::find_if(_instructionfields.begin(), _instructionfields.end(), [&](microstepfield ip) {return ip.field == it->first; });
-		if (itins == _instructionfields.end())
-			return addError("instruction field='" + it->first + "' is unknown");
-		auto value = it->second;
-		if (value == -1) {
-			std::map copyInsSet(insSet);
-			copyInsSet[it->first] = 0;
-			if (!processInstructionStep(copyInsSet, stepSet))
-				return false;
-			copyInsSet[it->first] = 1;
-			if (!processInstructionStep(copyInsSet, stepSet))
-				return false;
-			return true;
-		}
-		value = (value & ~(~0ll << itins->size)) << itins->offset;
-		address |= value;
-	}
+	if (!tok.match("condition"))
+		return addError(tok.location() + ": error: expected 'condition'");
 
+	if (!tok.match("="))
+		return addError(tok.location() + ": error: expected '='");
+
+	conditionvalue* condition = nullptr;
+	tok.skipWhites();
+	for (auto i=0u; i<_conditions.size(); ++i)
+	{
+		auto pos = tok.save();
+		if (tok.match(_conditions[i].field) && tok.match(","))
+		{
+			condition = &_conditions[i];
+			break;
+		}
+		tok.restore(pos);
+	}
+	if (!condition)
+		return addError(tok.location() + ": error: not valid condition recognized");
+
+	_addrstore.setword(opcode | 0x000,
+		(condition->flagsmask & 7) |
+		((condition->flagsvalue & 7) << 3) |
+		(_uaddress << 6));
+
+	if (!parseInstruction(tok))
+		return false;
+
+	if (!tok.match("else"))
+		return addError(tok.location() + ": error: expected 'else'");
+
+	_addrstore.setword(opcode | 0x100,
+		(condition->flagsmask & 7) |
+		((condition->flagsvalue & 7) << 3) |
+		(_uaddress << 6));
+
+	if (!parseInstruction(tok))
+		return false;
+
+	if (!tok.match("}"))
+		return addError(tok.location() + ": error: expected '}' to terminate opcode");
+
+	return true;
+}
+
+long long controlstore::assembleStepCode(const std::map<std::string, int> &stepfields)
+{
 	long long data = 0;
-	for (auto it = stepSet.begin(); it != stepSet.end(); ++it)
+	for (auto it = stepfields.begin(); it != stepfields.end(); ++it)
 	{
 		auto itstep = std::find_if(_microcodefields.begin(), _microcodefields.end(), [&](microstepfield ip) {return ip.field == it->first; });
 		if (itstep == _microcodefields.end())
@@ -191,27 +324,13 @@ bool controlstore::processInstructionStep(const std::map<std::string, int> &insS
 		value = (value & ~(~0ll << itstep->size)) << itstep->offset;
 		data |= value;
 	}
-
-	_ctrlstore.setword(address, data);
-
-	return true;
+	return data;
 }
 
 bool controlstore::parseKeyValueSet(tokenizer& tok, std::map < std::string, int> & values, const std::vector<microstepfield> &keys)
 {
-	if (!tok.match("{"))
-		return addError(tok.location() + " error: expected '{'");
-
-	auto first = true;
-	for (;;)
+	do
 	{
-		if (tok.match("}"))
-			return true;
-
-		if (!first && !tok.match(","))
-			return addError(tok.location() + " error: expected ',' to start a new field or '}' to terminate the field=value sequence");
-		first = false;
-
 		std::string name, value;
 		if (!parseFieldName(tok, name))
 			return addError(tok.location() + " error: expected <field> or field=<value>");
@@ -273,7 +392,9 @@ bool controlstore::parseKeyValueSet(tokenizer& tok, std::map < std::string, int>
 				return addError(tok.location() + " error: field='" + name + "' does not have a value");
 			}
 		}
-	}
+	} while (tok.match(","));
+
+	return true;
 }
 
 bool controlstore::addError(const std::string &error)
@@ -334,7 +455,7 @@ sim::vector controlstore::getDecodedVector(const char *field) const
 	auto it = std::find_if(_microcodefields.begin(), _microcodefields.end(), [=](const microstepfield& stp) {return !strcmp(stp.field, field); });
 	if (it == _microcodefields.end())
 		throw new std::exception(("invalid decoded field='" + std::string(field) + "' requested").c_str());
-	return _decoded.sub(it->offset, it->size);
+	return _ctrlstore.q().sub(it->offset, it->size);
 }
 
 sim::wire controlstore::getDecodedWire(const char* field) const
@@ -344,6 +465,6 @@ sim::wire controlstore::getDecodedWire(const char* field) const
 		throw new std::exception(("invalid decoded field='" + std::string(field) + "' requested").c_str());
 	if (it->size != 1)
 		throw new std::exception(("cannot retrieve decoded vector field='" + std::string(field) + "' as wire").c_str());
-	return _decoded[it->offset];
+	return _ctrlstore.q()[it->offset];
 }
 

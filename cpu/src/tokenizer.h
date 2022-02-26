@@ -101,7 +101,7 @@ public:
 
     bool trymatch(const std::string token);
 
-    bool parseInteger(int &store);
+    bool parseInteger(int& store, int base=10);
 
     /** @return The current linenumber in the stream. */
     int lineno() const;
@@ -112,6 +112,14 @@ public:
     std::string source() const { return _source; }
 
     std::string location() const;
+
+    int save() const { return _head; }
+
+    void restore(int pos) { _head = pos; }
+
+private:
+    bool isbasedigit(char c, int base);
+    int tobasedigit(char c, int base);
 };
 
 } // namespace api

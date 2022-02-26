@@ -23,26 +23,43 @@ namespace cpview
 			int size;
 			int offset;
 		};
+		struct conditionvalue
+		{
+			const char* field;
+			int flagsmask;
+			int flagsvalue;
+		};
 
 	private:
-		sim::vector _address;
-		sim::vector _decoded;
+		sim::clockedlatch _uaddr;
+		sim::wire _condition;
+		sim::vector _conditionflags;
 		std::vector<std::string> _errors;
+		sim::memory _addrstore;
 		sim::memory _ctrlstore;
+		sim::mux _incaddrmux;
+		sim::mux _opcodeaddrmux;
+		sim::adder _adder;
+		int _uaddress = 0;
 		static bool _staticinit;
 		static std::vector<microstepfield> _microcodefields;
-		static std::vector<microstepfield> _instructionfields;
+		static std::vector<conditionvalue> _conditions;
 
 	public:
 		controlstore(const controlstore& rhs) = default;
-		controlstore(const sim::vector& romvector);
+		controlstore(const sim::wire &reset, const sim::wire &clk);
+
+		controlstore& setopcode(const sim::vector& opcode, const sim::vector& conditionflags);
 
 		std::vector<std::string> load(std::string microcodefile);
-		std::vector<std::string> compile(std::string controlstore, std::string source);
+		std::vector<std::string> compile(std::string controlstore, std::string origin);
+		void dump(std::ostream &s) const;
 
-		sim::vector address() const { return _address; }
-		sim::vector decoded() const { return _decoded; }
+		sim::vector uaddr() const { return _uaddr; }
+		sim::vector ucode() const { return _ctrlstore.q(); }
 
+		sim::wire busrd() const { return getDecodedWire("busrd"); }
+		sim::wire buswr() const { return getDecodedWire("buswr"); }
 		sim::vector seladdr() const { return getDecodedVector("seladdr"); }
 		sim::vector seladdrinc() const { return getDecodedVector("seladdrinc"); }
 		sim::vector seladdroff() const { return getDecodedVector("seladdroff"); }
@@ -52,26 +69,25 @@ namespace cpview
 		sim::vector selcarry() const { return getDecodedVector("selcarry"); }
 		sim::vector func() const { return getDecodedVector("func"); }
 		sim::wire aluoe() const { return getDecodedWire("aluoe"); }
-		sim::wire enclkpc()   const { return getDecodedWire("clkpc"); }
-		sim::wire enclksp()   const { return getDecodedWire("clksp"); }
+		sim::wire enclkpc() const { return getDecodedWire("clkpc"); }
+		sim::wire enclksp() const { return getDecodedWire("clksp"); }
 		sim::wire enclktmpl() const { return getDecodedWire("clktmpl"); }
 		sim::wire enclktmph() const { return getDecodedWire("clktmph"); }
-		sim::wire enclkx()    const { return getDecodedWire("clkx"); }
-		sim::wire enclkacc()  const { return getDecodedWire("clkacc"); }
-		sim::wire enclknz()   const { return getDecodedWire("clknz"); }
-		sim::wire enclkc()    const { return getDecodedWire("clkc"); }
-		sim::wire enclkins()  const { return getDecodedWire("clkins"); }
-		sim::wire busrd()     const { return getDecodedWire("busrd"); }
-		sim::wire buswr()     const { return getDecodedWire("buswr"); }
-		sim::vector step()    const { return getDecodedVector("step"); }
+		sim::wire enclkx() const { return getDecodedWire("clkx"); }
+		sim::wire enclkacc() const { return getDecodedWire("clkacc"); }
+		sim::wire enclknz() const { return getDecodedWire("clknz"); }
+		sim::wire enclkc() const { return getDecodedWire("clkc"); }
+		sim::wire uload() const { return getDecodedWire("uload"); }
 
 	private:
 		void initializeStatics();
 		void initializeMicrostep(std::vector<microstepfield>& steps);
 		void alignParser(tokenizer& tok);
 		bool compileInstruction(tokenizer& tok);
+		bool parseInstruction(tokenizer &tok);
+		bool parseConditionalInstruction(tokenizer &tok, int opcode);
 		bool parseKeyValueSet(tokenizer& tok, std::map<std::string, int>& values, const std::vector<microstepfield>& keys);
-		bool processInstructionStep(const std::map<std::string, int>& instructionSet, const std::map<std::string, int>& stepSet);
+		long long assembleStepCode(const std::map<std::string, int>& stepfields);
 		bool addError(const std::string& error);
 		bool parseFieldName(tokenizer& tok, std::string& name);
 		bool parseFieldValue(tokenizer& tok, std::string& value);

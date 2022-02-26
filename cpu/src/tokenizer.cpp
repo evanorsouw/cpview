@@ -81,29 +81,44 @@ bool tokenizer::trymatch(std::string token)
     return found;
 }
 
-bool tokenizer::parseInteger(int &store)
+bool tokenizer::parseInteger(int &store, int base)
 {
     skipWhites();
     auto save = _head;
 
-    if (!match('-') && !isdigit(head()))
-        return false;
-
-    store = 0;
-    int digits = 0;
-    while (::isdigit(head()))
+    auto negative = base == 10 && match('-');
+    if (isbasedigit(head(), base))
     {
-        store = store * 10 + next() - '0';
-        digits++;
+        while (isbasedigit(head(), base))
+        {
+            store = store * base + tobasedigit(next(), base);
+        }
+        store = negative ? -store : store;
+        return true;
     }
 
-    if (digits == 0)
-    {
-        _head = save;
-        return false;
-    }
+    _head = save;
+    return false;
+}
 
-    return true;
+bool tokenizer::isbasedigit(char c, int base)
+{
+    if (base == 2 && c == '0' || c == '1')
+        return true;
+    if (base == 10 && ::isdigit(c))
+        return true;
+    if (base == 16 && ::isxdigit(c))
+        return true;
+    return false;
+}
+
+int tokenizer::tobasedigit(char c, int base)
+{
+    if (base == 2 || base == 10)
+        return c - '0';
+    if (c >= '0' || c <= '9')
+        return c - '0';
+    return ::tolower(c) - 'a' + 10;
 }
 
 int tokenizer::lineno() const

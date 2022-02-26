@@ -35,7 +35,7 @@ namespace sim
 		uint32_t wordsize() const { return getcompdata<memorydata>()->wordsize; }
 
 		void setword(uint32_t address, uint64_t word) { _setword(getcompdata<memorydata>(), address, word); }
-		uint64_t getword(uint32_t address) { return _getword(getcompdata<memorydata>(), address); }
+		uint64_t getword(uint32_t address) const { return _getword(getcompdata<memorydata>(), address); }
 
 		memory& setcs(const wire cs) { setinput(0, cs); return *this; }
 		wire getcs() { return getinput(0); }

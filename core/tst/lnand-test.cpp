@@ -156,14 +156,11 @@ static void verifyOperatorAnd(wirestate s1, wirestate s2, wirestate s3, wirestat
     // act
     auto w = gate & i3;
 
-    sys.step(2);
-    auto ws1 = w.state();
-    sys.step(1);
-    auto ws2 = w.state();
+    sys.stepTillStable();
+    auto ws = w.state();
 
     // assert
-    EXPECT_EQ(ws1, wirestate::undefined());
-    EXPECT_EQ(ws2, expectedState);
+    EXPECT_EQ(ws, expectedState);
 }
 
 TEST(lnand_tests, operator_and)
@@ -190,14 +187,11 @@ static void verifyOperatorOr(wirestate s1, wirestate s2, wirestate s3, wirestate
     // act
     auto w = gate | i3;
 
-    sys.step(2);
-    auto ws1 = w.state();
-    sys.step(1);
-    auto ws2 = w.state();
+    sys.stepTillStable();
+    auto ws = w.state();
 
     // assert
-    EXPECT_EQ(ws1, wirestate::undefined());
-    EXPECT_EQ(ws2, expectedState);
+    EXPECT_EQ(ws, expectedState);
 }
 
 TEST(lnand_tests, operator_or)

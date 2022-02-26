@@ -2,9 +2,11 @@
 #ifndef _SYSTEM_H_
 #define _SYSTEM_H_
 
+#include <functional>
 #include <memory>
 
 #include "systemstate.h"
+#include "wire.h"
 
 namespace sim 
 {
@@ -32,9 +34,9 @@ namespace sim
 
 		void registercomponent(std::shared_ptr<componentstate> component) const;
 
-		wire low() const { return wire(_state, 0); }
-		wire high() const { return wire(_state, 1); }
-		wire undefined() const { return wire(_state, 2); }
+		wire low() const { return wire(_state, systemstate::id_low); }
+		wire high() const { return wire(_state, systemstate::id_high); }
+		wire undefined() const { return wire(_state, systemstate::id_undefined); }
 		wire createwire(wirestate initialsize) const;
 		wire createwire() const { return createwire(wirestate::undefined()); }
 		wire getwire(uint32_t idx) const { return wire(_state, idx); }

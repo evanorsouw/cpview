@@ -116,5 +116,5 @@ TEST(clockedlatch, stream_out)
     ss << latch;
 
     // assert
-    ASSERT_EQ(ss.str(), "1101(13)");
+    ASSERT_EQ(ss.str(), "1101(D)");
 }

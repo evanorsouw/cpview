@@ -171,7 +171,7 @@ TEST(wirestate_tests, anded)
     EXPECT_EQ(wirestate::low().anded(wirestate::high()), wirestate::low());
     EXPECT_EQ(wirestate::high().anded(wirestate::high()), wirestate::high());
     EXPECT_EQ(wirestate::undefined().anded(wirestate::high()), wirestate::undefined());
-    EXPECT_EQ(wirestate::low().anded(wirestate::undefined()), wirestate::undefined());
+    EXPECT_EQ(wirestate::low().anded(wirestate::undefined()), wirestate::low());
 }
 
 TEST(wirestate_tests, ored)
@@ -180,7 +180,7 @@ TEST(wirestate_tests, ored)
     EXPECT_EQ(wirestate::high().ored(wirestate::low()), wirestate::high());
     EXPECT_EQ(wirestate::low().ored(wirestate::high()), wirestate::high());
     EXPECT_EQ(wirestate::high().ored(wirestate::high()), wirestate::high());
-    EXPECT_EQ(wirestate::undefined().ored(wirestate::high()), wirestate::undefined());
+    EXPECT_EQ(wirestate::undefined().ored(wirestate::high()), wirestate::high());
     EXPECT_EQ(wirestate::low().ored(wirestate::undefined()), wirestate::undefined());
 }
 

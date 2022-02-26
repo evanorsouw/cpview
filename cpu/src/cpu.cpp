@@ -14,28 +14,23 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 {
 	sim::system sys(clk.getsystem());
 
-	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
-	cycles.setin(mux("cyclemux", reset, vector(sys, 16).setvalue(0), adder("cycleadd", cycles, vector(sys, 16).setvalue(1))));
-
-	sim::mux ucodeaddress(sys, 14, 1);
-	ucodeaddress.setsel(reset);
-	ucodeaddress.setin(0, vector(sys, 14).setvalue(0));
-
-	_controlstore = std::make_shared<cpview::controlstore>(ucodeaddress);
+	_controlstore = std::make_shared<cpview::controlstore>(reset, clk);
 	auto errors = _controlstore->load(microfile);
 	if (!errors.empty())
 		throw errors;
 
+	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
+	cycles.setin(mux("cyclemux", reset, vector(sys, 16).setvalue(0), adder("cycleadd", cycles, vector(sys, 16).setvalue(1))));
+
+	mux flagsmux("FLAGSMUX", _controlstore->selflags(), _databus.outputs().sub(0, 3), vector(sys, 3));
+	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _controlstore->enclknz()));
+	clockedlatch flagsc("C", flagsmux.q().sub(0, 1), clockenable(clk, _controlstore->enclkc()));
+
+	_controlstore->setopcode(_databus, flagsnz.q().append(flagsc.q()));
+
 	_memread = _controlstore->busrd();
 	_memwrite = _controlstore->buswr();
 
-	mux flagsmux("FLAGSMUX", _controlstore->selflags(), _databus.outputs().sub(0, 3), vector(sys, 3));
-
-	clockedlatch ins("INS", _databus, clockenable(clk, _controlstore->enclkins()));
-	clockedlatch flagsnz("NZ", flagsmux.q().sub(0,2), clockenable(clk, _controlstore->enclknz()));
-	clockedlatch flagsc("C", flagsmux.q().sub(0,1), clockenable(clk, _controlstore->enclkc()));
-	clockedlatch step("STEP", _controlstore->step(), clk);
-	
 	clockedlatch pc("PC", vector(sys, 16), clockenable(clk, _controlstore->enclkpc()));
 	clockedlatch sp("SP", vector(sys, 16), clockenable(clk, _controlstore->enclksp()));
 	clockedlatch tmph("TMPH", _databus, clockenable(clk, _controlstore->enclktmph()));
@@ -57,8 +52,6 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 		vector(sys, 8).setvalue(255),
 		_databus
 		});
-
-	ucodeaddress.setin(1, ins.q().append(flags.sub(0,3)).append(step.q()));
 
 	mux alucarry(_controlstore->selcarry(), {sys.low(), sys.high(), flags[2]});
 	cpview::alu alu("ALU", muxalua, muxalub, alucarry.q()[0], _controlstore->func());
@@ -102,7 +95,4 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 	_vectors.push_back(x);
 	_vectors.push_back(acc);
 	_vectors.push_back(flags);
-	_vectors.push_back(ins);
-	_vectors.push_back(step);
-	_vectors.push_back(ucodeaddress);
 }

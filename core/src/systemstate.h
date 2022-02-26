@@ -5,15 +5,20 @@
 #include <memory>
 #include <vector>
 
-#include "componentstate.h"
 #include "timedwirestate.h"
 #include "wallclock.h"
-#include "wirestate.h"
 
 namespace sim 
 {
+	class componentstate;
+
 	class systemstate
 	{
+	public:
+		static const int id_low = 0;
+		static const int id_high = 1;
+		static const int id_undefined = 2;
+
 	public:
 		std::vector<std::shared_ptr<componentstate>> components;
 		std::vector<timedwirestate> wirestates;

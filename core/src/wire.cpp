@@ -6,6 +6,16 @@
 #include "systemstate.h"
 #include "wire.h"
 
+sim::wire::wire(const system& sys)
+	: wire(sys, systemstate::id_undefined)
+{
+}
+
+sim::wire::wire(const system & sys, uint32_t id)
+	: _systemstate(sys.state()), _id(id)
+{
+}
+
 sim::wire sim::wire::operator &(const sim::wire& rhs) const
 {
 	return sim::land(*this, rhs);

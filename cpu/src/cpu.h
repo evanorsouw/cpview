@@ -31,10 +31,7 @@ namespace cpview
 			TMPL,
 			X,
 			ACC,
-			FLAGS,
-			INS,
-			STEP,
-			UADDR
+			FLAGS
 		};
 	private:
 		sim::bus _databus;
@@ -70,9 +67,6 @@ namespace cpview
 		sim::vector x() const { return _vectors[viewpoints::X]; }
 		sim::vector acc() const { return _vectors[viewpoints::ACC]; }
 		sim::vector flags() const { return _vectors[viewpoints::FLAGS]; }
-		sim::vector ins() const { return _vectors[viewpoints::INS]; }
-		sim::vector step() const { return _vectors[viewpoints::STEP]; }
-		sim::vector uaddr() const { return _vectors[viewpoints::UADDR]; }
 	};
 }
 

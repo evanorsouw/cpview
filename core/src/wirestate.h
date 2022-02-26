@@ -126,20 +126,20 @@ namespace sim
 		/** @return the active or passive AND of 2 given states, where any undefined input results in an undefined output. */
 		wirestate anded(const wirestate& rhs, bool active = true) const
 		{
-			if (isUndefined() || rhs.isUndefined())
-				return undefined(active);
 			if (isLow() || rhs.isLow())
 				return low(active);
+			if (isUndefined() || rhs.isUndefined())
+				return undefined(active);
 			return high(active);
 		}
 
 		/** @return the active or passive OR of 2 given states, where any undefined input results in an undefined output. */
 		wirestate ored(const wirestate& rhs, bool active = true) const
 		{
-			if (isUndefined() || rhs.isUndefined())
-				return undefined(active);
 			if (isHigh() || rhs.isHigh())
 				return high(active);
+			if (isUndefined() || rhs.isUndefined())
+				return undefined(active);
 			return low(active);
 		}
 
