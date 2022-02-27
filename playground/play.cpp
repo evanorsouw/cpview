@@ -5,11 +5,13 @@
 #include <memory>
 
 #include "digitalsim.h"
+#include "instruction.h"
 #include "cpu.h"
 #include "controlstore.h"
 
 using namespace sim;
 using namespace cpview;
+using namespace assemble;
 
 std::string ashex(sim::vector v)
 {
@@ -90,19 +92,17 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x03); // mov X,#F9
-	ram.setword(is++, 0xF9);
-	ram.setword(is++, 0x02); // inc X
-	ram.setword(is++, 0x10); // jnz -2
-	ram.setword(is++, 0xFE); 
-	ram.setword(is++, 0x01); // NOP
-	ram.setword(is++, 0x01); // NOP
-	ram.setword(is++, 0x01); // NOP
+	ram.setword(is++, 0x05); // mov X,$1234
+	ram.setword(is++, 0x01);
+	ram.setword(is++, 0x23);
+	ram.setword(is++, 0x02); // INC X
+	ram.setword(is++, 0x10); // JNZ -2
+	ram.setword(is++, 0xFE); // NOP
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x00); // RES
 
-	ram.setword(0x123, 0x51);
+	ram.setword(0x123, 0xF1);
 	ram.setword(0xFFFF, 0xDE);
 
 	for (;;)
@@ -110,7 +110,7 @@ int main()
 		//sys.step(1);
 		//sys.stepTillStable();
 		sys.stepTillNextRisingEdge(clk);
-		//sys.stepTillClockedCondition(clk, [&]() { return cpu.step().getvalue() == 0; });
+		//sys.stepTillClockedCondition(clk, [&]() { return cpu.instructionstart(); });
 
 		std::cout
 			<< std::setw(8) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset << ashex(cpu.clk())
@@ -126,6 +126,17 @@ int main()
 			<< " tmpl:" << ashex(cpu.tmpl())
 			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
 			<< std::endl;
+
+		if (cpu.instructionstart())
+		{
+			auto pc = cpu.pc().getvalue();
+			auto opcode = ram.getword(pc + 0);
+			auto b1 = ram.getword(pc + 1);
+			auto b2 = ram.getword(pc + 2);
+			std::cout << " " << std::setfill('0') << std::setw(4) << pc << " " << instruction::disassemble(opcode, b1, b2, pc) << "\n";
+		}
+
+
 		//std::cout
 		//	<< " seladdr:" << ashex(cpu.controlstore().seladdr())
 		//	<< " baseaddr:" << ashex(cpu.baseaddress())

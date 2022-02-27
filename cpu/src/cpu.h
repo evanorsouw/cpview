@@ -49,6 +49,8 @@ namespace cpview
 		sim::wire rd() const { return _memread; }
 		sim::wire wr() const { return _memwrite; }
 
+		bool instructionstart() { return _controlstore->uload().state().isHigh(); }
+
 		sim::vector clk() const { return _vectors[viewpoints::CLK]; }
 		sim::vector cycles() const { return _vectors[viewpoints::CYCLES]; }
 		sim::vector address() const { return _vectors[viewpoints::ADDRESSBUS]; }

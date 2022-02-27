@@ -84,15 +84,30 @@
   }
 }
 
+# DEC X
+# flags: NZ
+{ opcode=03,
+  {
+    selalua=x,selalub=-1,func=adc,selcarry=0,  # alu = X - 1
+    aluoe,                               # alu => bus
+    clkx,                                # bus -> X   
+    selflags=flags,clknz                 # bus -> flags
+  }, {
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    uload                                # load new ucode address
+  }
+}
+
 # mov X,#xx - load register X with literal value
 # flags: NZ
-# 03 xx
-{ opcode=03,
+# 04 xx
+{ opcode=04,
   {
     seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
     seladdrinc=1,clkpc,                  # pc+1 -> pc
     clkx,                                # bus -> x
-    selflags=flags,clknz                 # bus -> flags
+    selflags=flags,clknz                 # bus => flags
   }, {   
     seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
     seladdrinc=1,clkpc,                  # pc+1 -> pc
@@ -100,11 +115,57 @@
   }
 }
 
+# mov X,$<addr> - load register X from address $<addr>
+# flags: NZ
+# 05 xx
+{ opcode=05,
+  {
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    clktmph                              # bus -> tmph
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    clktmpl                              # bus -> tmpl
+  }, {   
+    seladdr=tmp,seladdroff=0,busrd,      # bus = read@tmp
+    clkx,                                # bus -> x
+    selflags=flags,clknz                 # bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    uload                                # load new ucode address
+  }
+}
+
+
 # jnz <offset>
 # flags: -
 # 10 xx
 { opcode=10,
   condition=!Z,
+  { 
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=bus,clkpc                 # pc+bus -> pc
+  },{
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    uload                                # load new ucode address
+  } else {
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc                   # pc+1 -> pc
+  }, {
+    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
+    seladdrinc=1,clkpc,                  # pc+1 -> pc
+    uload                                # load new ucode address
+  }
+}
+
+# jz <offset>
+# flags: -
+# 11 xx
+{ opcode=11,
+  condition=Z,
   { 
     seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
     seladdrinc=bus,clkpc                 # pc+bus -> pc
