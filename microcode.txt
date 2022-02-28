@@ -1,24 +1,3 @@
-; RES - initialize registers and start executing from $0000
-{ opcode=00, 
-  mnemonic=RES,
-  {
-    selalub=0,func=b,                    ; alu = 0
-    aluoe,                               ; bus = alu
-    clknz,clkc,                          ; bus -> flags
-    clktmp2l,clktmp2h,                   ; bus -> tmp2
-    clkx,                                ; bus -> x
-    clka                               ; bus -> acc
-  }, { 
-    seladdr=tmp2,seladdrinc=0,clkpc,     ; tmp2 -> pc
-	clktmp1                              ; tmp2 -> tmp1
-  }, { 
-    seladdr=tmp1,seladdrinc=-1,clksp     ; tmp1-1 -> sp
-  }, { 
-    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
-    seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
-  }
-}
 
 ; NOP - no changes, just increment PC
 { opcode=01, 
@@ -26,7 +5,7 @@
   {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -43,7 +22,7 @@
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -60,7 +39,7 @@
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -88,7 +67,7 @@
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -116,7 +95,7 @@
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -135,7 +114,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -160,7 +139,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -192,7 +171,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -210,7 +189,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -235,7 +214,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -267,7 +246,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -292,7 +271,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -324,7 +303,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -356,7 +335,7 @@
   }, {   
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -372,14 +351,14 @@
   },{
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   } else {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc                   ; pc+1 -> pc
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -395,14 +374,14 @@
   },{
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   } else {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc                   ; pc+1 -> pc
   }, {
     seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
     seladdrinc=1,clkpc,                  ; pc+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -421,7 +400,7 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -446,7 +425,7 @@
   }, {
     seladdr=tmp2,busrd,     			 ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -471,7 +450,7 @@
   }, {
     seladdr=tmp2,busrd,     			 ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -499,7 +478,7 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -534,7 +513,7 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -574,7 +553,7 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -593,7 +572,7 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }
 
@@ -624,6 +603,6 @@
   }, {
     seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
     seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
-    uload                                ; load new ucode address
+    clkload                                ; load new ucode address
   }
 }

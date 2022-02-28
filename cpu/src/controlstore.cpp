@@ -9,6 +9,7 @@
 #include "controlstore.h"
 #include "tokenizer.h"
 #include "instruction.h"
+#include "opcodes.h"
 
 using namespace sim;
 using namespace cpview;  
@@ -58,7 +59,7 @@ std::vector<controlstore::microstepfield> controlstore::_microcodefields = std::
 	{"clka",{"0","1"}},
 	{"clknz",{"0","1"}},
 	{"clkc",{"0","1"}},
-	{"uload",{"0","1"}}
+	{"clkload",{"0","1"}}
 };
 
 
@@ -79,6 +80,8 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 		_staticinit = true;
 	}
 
+	addInstruction(opcode00_res());
+
 	_ctrlstore.setcs(this->getsystem().low());
 	_ctrlstore.setoe(this->getsystem().low());
 	_ctrlstore.setwe(this->getsystem().high());
@@ -92,7 +95,7 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 	_addrstore.setaddress(_opcodeaddrmux);
 
 	_uaddr.setclock(clk);
-	_incaddrmux.setsel(lnot(uload()) & reset);
+	_incaddrmux.setsel(lnot(clkload()) & reset);
 	_incaddrmux.setin(0, _addrstore.q().sub(6, 10));
 	_adder.seta(_uaddr);
 	_adder.setb(vector(getsystem(), 10).setvalue(1));
@@ -100,6 +103,41 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 	_uaddr.setin(_incaddrmux);
 
 	_ctrlstore.setaddress(_uaddr);
+}
+
+void controlstore::addInstruction(const instruction& instruction)
+{
+	if (instruction.hasBranch())
+	{
+		_addrstore.setword(instruction.opcode() | 0x000,
+			(instruction.condition().flagsmask & 7) |
+			((instruction.condition().flagsvalue & 7) << 3) |
+			(_uaddress << 6));
+
+		addInstructionSteps(instruction, 0, instruction.iBranch());
+
+		_addrstore.setword(instruction.opcode() | 0x100,
+			(instruction.condition().flagsmask & 7) |
+			((instruction.condition().flagsvalue & 7) << 3) |
+			(_uaddress << 6));
+
+		addInstructionSteps(instruction, instruction.iBranch(), instruction.ucodesize());
+	}
+	else
+	{
+		_addrstore.setword(instruction.opcode() | 0x000, _uaddress << 6);
+		_addrstore.setword(instruction.opcode() | 0x100, _uaddress << 6);
+
+		addInstructionSteps(instruction, 0, instruction.ucodesize());
+	}
+}
+
+void controlstore::addInstructionSteps(const instruction &instruction, size_t start, size_t end)
+{
+	for(auto i=start; i<end; ++i)
+	{
+		_ctrlstore.setword(_uaddress++, instruction.ucode(i));
+	}
 }
 
 controlstore &controlstore::setopcode(const sim::vector& opcode, const sim::vector& conditionflags)
@@ -173,7 +211,7 @@ std::vector<std::string> controlstore::compile(std::string controlstore, std::st
 	tokenizer tok(controlstore, origin);
 	_errors.clear();
 
-	_uaddress = 0;
+	//_uaddress = 0;
 	while (!tok.isEof())
 	{
 		if (!compileInstruction(tok))

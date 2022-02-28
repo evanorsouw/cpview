@@ -48,6 +48,8 @@ namespace cpview
 		controlstore(const controlstore& rhs) = default;
 		controlstore(const sim::wire &reset, const sim::wire &clk);
 
+		void addInstruction(const instruction &instruction);
+
 		controlstore& setopcode(const sim::vector& opcode, const sim::vector& conditionflags);
 
 		std::vector<std::string> load(std::string microcodefile);
@@ -79,11 +81,12 @@ namespace cpview
 		sim::wire enclka() const { return getDecodedWire("clka"); }
 		sim::wire enclknz() const { return getDecodedWire("clknz"); }
 		sim::wire enclkc() const { return getDecodedWire("clkc"); }
-		sim::wire uload() const { return getDecodedWire("uload"); }
+		sim::wire clkload() const { return getDecodedWire("clkload"); }
 
 	private:
 		void initializeStatics();
 		void initializeMicrostep(std::vector<microstepfield>& steps);
+		void addInstructionSteps(const instruction& instruction, size_t start, size_t end);
 		void alignParser(tokenizer& tok);
 		bool parseInstructionFields(tokenizer& tok, instruction& info);
 		bool parseOperand(tokenizer& tok, operand &operand);
