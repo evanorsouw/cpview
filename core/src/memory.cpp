@@ -57,8 +57,9 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 			}
 			_setword(data, address, word);
 		}
-		else
-		{	// chip not selected or read with outputs disabled
+
+		if (cs.isHigh() || oe.isHigh())
+		{
 			for (auto i = 0u; i < comp->outputs.size(); i++)
 			{
 				auto state = sys->wirestates[comp->outputs[i]];

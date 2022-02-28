@@ -8,7 +8,7 @@ using namespace sim;
 
 cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfile)
 	: part(clk.getsystem(), "cpu", "")
-	, _databus(clk.getsystem(), 8)
+	, _databus(clk.getsystem(), "databus", 8)
 	, _memread(clk.getsystem().createwire())
 	, _memwrite(clk.getsystem().createwire())
 {
@@ -33,10 +33,11 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 
 	clockedlatch pc("PC", vector(sys, 16), clockenable(clk, _controlstore->enclkpc()));
 	clockedlatch sp("SP", vector(sys, 16), clockenable(clk, _controlstore->enclksp()));
-	clockedlatch tmph("TMPH", _databus, clockenable(clk, _controlstore->enclktmph()));
-	clockedlatch tmpl("TMPL", _databus, clockenable(clk, _controlstore->enclktmpl()));
+	clockedlatch tmp1("TMP1", vector(sys,16), clockenable(clk, _controlstore->enclktmp1()));
+	clockedlatch tmp2h("TMP2H", _databus, clockenable(clk, _controlstore->enclktmp2h()));
+	clockedlatch tmp2l("TMP2l", _databus, clockenable(clk, _controlstore->enclktmp2l()));
 	clockedlatch x("X", _databus, clockenable(clk, _controlstore->enclkx()));
-	clockedlatch acc("ACC", _databus, clockenable(clk, _controlstore->enclkacc()));
+	clockedlatch acc("ACC", _databus, clockenable(clk, _controlstore->enclka()));
 	
 	vector flags = flagsnz.q().append(flagsc.q()).append(vector(sys, 5).setvalue(0));
 	mux muxalua("ALUMUXA", _controlstore->selalua(), {
@@ -44,7 +45,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 		pc.q().sub(8,8),
 		sp.q().sub(0,8),
 		sp.q().sub(8,8),
-		tmph, tmpl, x, acc, tmpl, flags
+		x, acc, flags, tmp2l
 		});
 	mux muxalub("ALUMUXB", _controlstore->selalub(), {
 		vector(sys, 8).setvalue(0),
@@ -61,7 +62,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 
 	flagsmux.setin(1, vector(alu.cout(), lnor(_databus), _databus.outputs()[7]));
 
-	mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmpl.q().append(tmph.q()) });
+	mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmp1, tmp2l.q().append(tmp2h.q()) });
 	mux muxnextadd("NEXTADD", _controlstore->seladdrinc(), {
 		vector(sys,16).setvalue(0),
 		vector(sys,16).setvalue(1),
@@ -70,11 +71,12 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 		});
 	adder nextaddress("NEXTADDR", baseaddress, muxnextadd);
 
-	mux muxaddroffset("OFFADD", _controlstore->seladdroff(), vector(sys, 8).setvalue(0), x);
+	mux muxaddroffset("OFFADD", _controlstore->seladdroff(), { vector(sys, 8).setvalue(0), vector(sys, 8).setvalue(1), x });
 	adder sysaddress("ADDRESS", baseaddress, muxaddroffset.q().append(8));
 
 	pc.setin(nextaddress);
 	sp.setin(nextaddress);
+	tmp1.setin(nextaddress);
 
 	_vectors.push_back(vector(clk));
 	_vectors.push_back(cycles);
@@ -90,8 +92,8 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 	_vectors.push_back(alu.cout());
 	_vectors.push_back(pc);
 	_vectors.push_back(sp);
-	_vectors.push_back(tmph);
-	_vectors.push_back(tmpl);
+	_vectors.push_back(tmp1);
+	_vectors.push_back(tmp2l.q().append(tmp2h));
 	_vectors.push_back(x);
 	_vectors.push_back(acc);
 	_vectors.push_back(flags);

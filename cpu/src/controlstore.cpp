@@ -8,13 +8,26 @@
 #include "digitalsim.h"
 #include "controlstore.h"
 #include "tokenizer.h"
+#include "instruction.h"
 
 using namespace sim;
 using namespace cpview;  
 
 bool controlstore::_staticinit;
 
-std::vector<controlstore::conditionvalue> controlstore::_conditions = std::vector<controlstore::conditionvalue>{
+std::map<const char*, operand> controlstore::_operands = std::map<const char*, operand>{
+    {"X",operand::X},
+    {"A",operand::A},
+    {"#<8>",operand::Literal},
+	{"<16>+X",operand::Indexed},
+	{"<16>",operand::Absolute},
+	{"[<16>]+X",operand::IndirectIndexed},
+	{"[<16>]",operand::Indirect},
+    {"[<16>+X]",operand::IndexedIndirect},
+    {"PC+<8>",operand::PCRelative}
+};
+
+std::vector<conditionvalue> controlstore::_conditions = std::vector<conditionvalue>{
 	{"-",0x00,0x00},
 	{"N",0x01,0x01},
 	{"!N",0x01,0x00},
@@ -25,26 +38,27 @@ std::vector<controlstore::conditionvalue> controlstore::_conditions = std::vecto
 };
 
 std::vector<controlstore::microstepfield> controlstore::_microcodefields = std::vector<controlstore::microstepfield>{
-	/* @0 */  {"busrd",{"0","1"}},
-	/* @1 */  {"buswr",{"0","1"}},
-	/* @2 */  {"seladdr",{"pc","sp","tmp"}},
-	/* @4 */  {"seladdrinc",{"0","1","-1", "bus"}},
-	/* @6 */  {"seladdroff",{"0","x"}},
-	/* @7 */  {"selalua",{"pch","pcl","sph","spl","tmph","tmpl","x","acc","flags"}},
-	/* @11 */ {"selalub",{"0","1","-1","bus"}},
-	/* @13 */ {"selflags",{"bus","flags"}},
-	/* @14 */ {"selcarry",{"0","1","flags"}},
-	/* @16 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
-	/* @20 */ {"aluoe",{"0","1"}},
-	/* @21 */ {"clkpc",{"0","1"}},
-	/* @22 */ {"clksp",{"0","1"}},
-	/* @23 */ {"clktmpl",{"0","1"}},
-	/* @24 */ {"clktmph",{"0","1"}},
-	/* @25 */ {"clkx",{"0","1"}},
-	/* @26 */ {"clkacc",{"0","1"}},
-	/* @27 */ {"clknz",{"0","1"}},
-	/* @28 */ {"clkc",{"0","1"}},
-	/* @29 */ {"uload",{"0","1"}}
+	{"busrd",{"0","1"}},
+	{"buswr",{"0","1"}},
+	{"seladdr",{"pc","sp","tmp1", "tmp2"}},
+	{"seladdrinc",{"0","1","-1", "bus"}},
+	{"seladdroff",{"0","1","x"}},
+	{"selalua",{"pch","pcl","sph","spl","x","a","flags","tmp2l"}},
+	{"selalub",{"0","1","-1","bus"}},
+	{"selflags",{"bus","flags"}},
+	{"selcarry",{"0","1","flags"}},
+	{"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	{"aluoe",{"0","1"}},
+	{"clkpc",{"0","1"}},
+	{"clksp",{"0","1"}},
+	{"clktmp1",{"0","1"}},
+	{"clktmp2h",{"0","1"}},
+	{"clktmp2l",{"0","1"}},
+	{"clkx",{"0","1"}},
+	{"clka",{"0","1"}},
+	{"clknz",{"0","1"}},
+	{"clkc",{"0","1"}},
+	{"uload",{"0","1"}}
 };
 
 
@@ -57,7 +71,7 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 	, _opcodeaddrmux(reset.getsystem(), 9, 1)
 	, _adder(reset.getsystem(),10)
 	, _addrstore(getsystem(), "ADDRSTORE", 9, 6+10)
-	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 30)
+	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 32)
 {
 	if (!_staticinit)
 	{
@@ -210,36 +224,95 @@ bool controlstore::compileInstruction(tokenizer& tok)
 	if (!tok.match("{"))
 		return addError(tok.location() + ": error: expected '{' to start new instruction");
 
-	if (!tok.match("opcode"))
-		return addError(tok.location() + ": error: expected 'opcode'");
-
-	if (!tok.match("="))
-		return addError(tok.location() + ": error: expected '='");
-
-	auto opcode = 0;
-	if (!tok.parseInteger(opcode, 16))
-		return addError(tok.location() + ": error: expected hex opcode after '='");
-
-	if (!tok.match(','))
-		return addError(tok.location() + ": error: expected ','");
-
-	if (tok.trymatch("condition"))
+	int opcode = -1;
+	std::string mnemonic;
+	operand operand1 = operand::None;
+	operand operand2 = operand::None;
+	conditionvalue* condition = nullptr;
+	do
 	{
-		if (!parseConditionalInstruction(tok, opcode))
+		if (tok.trymatch("{"))
+			break;
+
+		if (tok.match("opcode"))
+		{
+			if (!tok.match("=") || !tok.parseInteger(opcode, 16))
+				return addError(tok.location() + ": error: expected =<opcode>");
+		}
+		else if (tok.match("mnemonic"))
+		{
+			if (!tok.match("=") || !tok.parseIdentifier(mnemonic))
+				return addError(tok.location() + ": error: expected =<mnemonic>");
+		}
+		else if (tok.match("operand1"))
+		{
+			if (!tok.match("=") || !parseOperand(tok, operand1))
+				return addError(tok.location() + ": error: expected =<operand>");
+		}
+		else if (tok.match("operand2"))
+		{
+			if (!tok.match("=") || !parseOperand(tok, operand2))
+				return addError(tok.location() + ": error: expected =<operand>");
+		}
+		else if (tok.match("condition"))
+		{
+			if (!tok.match("="))
+				return addError(tok.location() + ": error: expected '='");
+
+			tok.skipWhites();
+			for (auto i = 0u; i < _conditions.size(); ++i)
+			{
+				auto pos = tok.save();
+				if (tok.match(_conditions[i].field) && tok.match(","))
+				{
+					condition = &_conditions[i];
+					break;
+				}
+				tok.restore(pos);
+			}
+			if (!condition)
+				return addError(tok.location() + ": error: not valid condition recognized");
+		}
+		else
+			return addError(tok.location() + ": error: expected 'opcode', 'mnemonic', 'operand1', 'operand2' or 'condition'");
+
+	} while (tok.match(","));
+
+	instruction info(opcode, mnemonic, operand1, operand2);
+
+	if (condition)
+	{
+		if (!parseConditionalInstruction(tok, info, condition))
 			return false;
 	}
 	else
 	{
-		_addrstore.setword(opcode, _uaddress << 6);
-		_addrstore.setword(opcode | 0x100, _uaddress << 6);
+		_addrstore.setword(info.opcode(), _uaddress << 6);
+		_addrstore.setword(info.opcode() | 0x100, _uaddress << 6);
 
 		if (!parseInstruction(tok))
 			return false;
-
-		if (!tok.match("}"))
-			return addError(tok.location() + ": error: expected '}' to terminate opcode");
 	}
+
+	if (!tok.match("}"))
+		return addError(tok.location() + ": error: expected '}' to terminate opcode");
+
+	_instructions[info.opcode()] = info;
+
 	return true;
+}
+
+bool controlstore::parseOperand(tokenizer &tok, operand &operand)
+{
+	for(auto it=_operands.begin(); it != _operands.end(); ++it)
+	{
+		if (tok.match(it->first))
+		{
+			operand = it->second;
+			return true;
+		}
+	}
+	return addError(tok.location() + "error: unsupported operand");
 }
 
 bool controlstore::parseInstruction(tokenizer &tok)
@@ -264,30 +337,9 @@ bool controlstore::parseInstruction(tokenizer &tok)
 	return true;
 }
 
-bool controlstore::parseConditionalInstruction(tokenizer &tok, int opcode)
+bool controlstore::parseConditionalInstruction(tokenizer &tok, instruction &info, conditionvalue *condition)
 {
-	if (!tok.match("condition"))
-		return addError(tok.location() + ": error: expected 'condition'");
-
-	if (!tok.match("="))
-		return addError(tok.location() + ": error: expected '='");
-
-	conditionvalue* condition = nullptr;
-	tok.skipWhites();
-	for (auto i=0u; i<_conditions.size(); ++i)
-	{
-		auto pos = tok.save();
-		if (tok.match(_conditions[i].field) && tok.match(","))
-		{
-			condition = &_conditions[i];
-			break;
-		}
-		tok.restore(pos);
-	}
-	if (!condition)
-		return addError(tok.location() + ": error: not valid condition recognized");
-
-	_addrstore.setword(opcode | 0x000,
+	_addrstore.setword(info.opcode() | 0x000,
 		(condition->flagsmask & 7) |
 		((condition->flagsvalue & 7) << 3) |
 		(_uaddress << 6));
@@ -298,18 +350,12 @@ bool controlstore::parseConditionalInstruction(tokenizer &tok, int opcode)
 	if (!tok.match("else"))
 		return addError(tok.location() + ": error: expected 'else'");
 
-	_addrstore.setword(opcode | 0x100,
+	_addrstore.setword(info.opcode() | 0x100,
 		(condition->flagsmask & 7) |
 		((condition->flagsvalue & 7) << 3) |
 		(_uaddress << 6));
 
-	if (!parseInstruction(tok))
-		return false;
-
-	if (!tok.match("}"))
-		return addError(tok.location() + ": error: expected '}' to terminate opcode");
-
-	return true;
+	return parseInstruction(tok);
 }
 
 long long controlstore::assembleStepCode(const std::map<std::string, int> &stepfields)

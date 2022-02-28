@@ -11,7 +11,6 @@
 
 using namespace sim;
 using namespace cpview;
-using namespace assemble;
 
 std::string ashex(sim::vector v)
 {
@@ -74,8 +73,6 @@ int main()
 	//	}
 	//}
 
-	
-
 
 	auto reset = sim::reset(sys, "RESET", 70);
 	sim::clock clk(sys, "CLK", 50);
@@ -88,28 +85,38 @@ int main()
 	ram.setaddress(cpu.address());
 	ram.setdata(cpu.databus());
 	ram.setcs(sys.low());
-	ram.setwe(sys.high());
+	ram.setwe(lnot(cpu.wr()));
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x05); // mov X,$1234
+	//ram.setword(is++, 0x10); // mov x, #$10
+	//ram.setword(is++, 0x02);
+	ram.setword(is++, 0x2C); // jsr [$0123]
 	ram.setword(is++, 0x01);
-	ram.setword(is++, 0x23);
-	ram.setword(is++, 0x02); // INC X
-	ram.setword(is++, 0x10); // JNZ -2
-	ram.setword(is++, 0xFE); // NOP
+	ram.setword(is++, 0x23); 
+	ram.setword(is++, 0x01);
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x00); // RES
 
-	ram.setword(0x123, 0xF1);
-	ram.setword(0xFFFF, 0xDE);
+	ram.setword(0x123, 0x10);
+	ram.setword(0x124, 0x00);
+	ram.setword(0x125, 0x13);
+	ram.setword(0x126, 0x81);
+	ram.setword(0x127, 0x2f);
+	ram.setword(0x1000, 0x01);
+	ram.setword(0x1001, 0x2e);
+	ram.setword(0x1002, 0x02);
+	ram.setword(0x1003, 0x46);
+	ram.setword(0xa0b7, 0x65);
+
+	auto instructions = cpu.controlstore().instructions();
 
 	for (;;)
 	{
 		//sys.step(1);
-		//sys.stepTillStable();
 		sys.stepTillNextRisingEdge(clk);
+		//sys.stepTillStable();
 		//sys.stepTillClockedCondition(clk, [&]() { return cpu.instructionstart(); });
 
 		std::cout
@@ -122,47 +129,20 @@ int main()
 			<< " X:" << ashex(cpu.x())
 			<< " flags:" << asbin(cpu.flags())
 			<< " |"
-			<< " tmph:" << ashex(cpu.tmph())
-			<< " tmpl:" << ashex(cpu.tmpl())
+			<< " alu:" << ashex(cpu.alu())
+			<< " tmp1:" << ashex(cpu.tmp1())
+			<< " tmp2:" << ashex(cpu.tmp2())
 			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
 			<< std::endl;
 
 		if (cpu.instructionstart())
 		{
-			auto pc = cpu.pc().getvalue();
+			auto pc = cpu.address().getvalue();
 			auto opcode = ram.getword(pc + 0);
 			auto b1 = ram.getword(pc + 1);
 			auto b2 = ram.getword(pc + 2);
-			std::cout << " " << std::setfill('0') << std::setw(4) << pc << " " << instruction::disassemble(opcode, b1, b2, pc) << "\n";
+			auto &ins = instructions[opcode];
+			std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << ins.disassemble(b1, b2, pc) << "\n";
 		}
-
-
-		//std::cout
-		//	<< " seladdr:" << ashex(cpu.controlstore().seladdr())
-		//	<< " baseaddr:" << ashex(cpu.baseaddress())
-		//	<< " seladdrinc:" << ashex(cpu.controlstore().seladdrinc())
-		//	<< " nextadd:" << ashex(cpu.nextadd())
-		//	<< " nextaddr:" << ashex(cpu.nextaddr())
-		//	<< " seladdroff:" << ashex(cpu.controlstore().seladdroff())
-		//	<< " selalua:" << cpu.controlstore().selalua()
-		//	<< " alua:" << cpu.alua()
-		//	<< " selalub:" << cpu.controlstore().selalub()
-		//	<< " alub:" << cpu.alub()
-		//	<< " func:" << cpu.controlstore().func()
-		//	<< " alu:" <<asbin(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << asbin(cpu.cout())
-		//	<< " aluoe:" << cpu.controlstore().aluoe()
-		//	<< " selflgs:" << asbin(cpu.controlstore().selflags())
-		//	<< std::endl;
-		//std::cout << "        "
-		//	<< " ins:" << cpu.controlstore().enclkins()
-		//	<< " acc:" << cpu.controlstore().enclkacc()
-		//	<< " x:" << cpu.controlstore().enclkx()
-		//	<< " nz:" << cpu.controlstore().enclknz()
-		//	<< " c:" << cpu.controlstore().enclkc()
-		//	<< " pc:" << cpu.controlstore().enclkpc()
-		//	<< " sp:" << cpu.controlstore().enclksp()
-		//	<< " tmph:" << cpu.controlstore().enclktmph()
-		//	<< " tmpl:" << cpu.controlstore().enclktmpl()
-		//	<< std::endl;
 	}
 }

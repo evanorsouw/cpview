@@ -26,7 +26,7 @@ void tokenizer::skipWhites()
         {
             advance();
         }
-        else if (head() == '#')
+        else if (head() == ';')
         {
             while (!isEof() && next() != '\n')
                 ;
@@ -86,6 +86,7 @@ bool tokenizer::parseInteger(int &store, int base)
     skipWhites();
     auto save = _head;
 
+    store = 0;
     auto negative = base == 10 && match('-');
     if (isbasedigit(head(), base))
     {
@@ -116,7 +117,7 @@ int tokenizer::tobasedigit(char c, int base)
 {
     if (base == 2 || base == 10)
         return c - '0';
-    if (c >= '0' || c <= '9')
+    if (c >= '0' && c <= '9')
         return c - '0';
     return ::tolower(c) - 'a' + 10;
 }

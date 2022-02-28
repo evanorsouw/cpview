@@ -27,8 +27,8 @@ namespace cpview
 			COUT,
 			PC,
 			SP,
-			TMPH,
-			TMPL,
+			TMP1,
+			TMP2,
 			X,
 			ACC,
 			FLAGS
@@ -64,8 +64,8 @@ namespace cpview
 		sim::vector cout() const { return _vectors[viewpoints::COUT]; }
 		sim::vector pc() const { return _vectors[viewpoints::PC]; }
 		sim::vector sp() const { return _vectors[viewpoints::SP]; }
-		sim::vector tmpl() const { return _vectors[viewpoints::TMPL]; }
-		sim::vector tmph() const { return _vectors[viewpoints::TMPH]; }
+		sim::vector tmp1() const { return _vectors[viewpoints::TMP1]; }
+		sim::vector tmp2() const { return _vectors[viewpoints::TMP2]; }
 		sim::vector x() const { return _vectors[viewpoints::X]; }
 		sim::vector acc() const { return _vectors[viewpoints::ACC]; }
 		sim::vector flags() const { return _vectors[viewpoints::FLAGS]; }

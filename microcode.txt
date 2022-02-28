@@ -1,184 +1,629 @@
-
-# 0000 (A)   => out = A, carry=-
-# 0001 (B)   => out = B, carry=-
-# 0010 (AND) => out = A & B, carry=-
-# 0011 (OR)  => out = A | B, carry=-
-# 0100 (XOR) => out = A ^ B, carry=-
-# 0101 (NOT) => out = !A, carry=-
-# 0110 (ADC) => out = A+B+Cin, carry=<overflow>
-# 0111 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
-# 1000 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
-	
-# mov $xxxx,A
-# mov $xxxx,X
-# mov A,$xxxx
-# mov X,$xxxx
-# mov A,X
-# mov X,A
-# mov #xx,A
-# mov #xx,X
-# jmp pc,#0000
-# jmp pc+#xx
-# mov sp,#0000
-# mov A,sp++ / psh A
-# mov --sp,A / pop A
-# mov sp+#xx,A
-# mov pc+#,A
-
-
-# mov <reg8>,<addrmode>
-# mov <addrmode>,<reg8>
-
-# reg8:
-#   A
-#   X
-# addrmode:
-#   #xx    - 8-bit literal value
-#   xxyy   - content of address [xxyy]
-#   [xxyy] - read content of 16b pointer @xxyy
-#   sp+xx  - content of address [sp+#xx]
-#   sp++   - content of address [sp] then sp++
-#   sp++   - sp-- then content of address [sp]
-
-# RES - initialize registers and start executing from $0000
+; RES - initialize registers and start executing from $0000
 { opcode=00, 
+  mnemonic=RES,
   {
-    selalub=0,func=b,                    # alu = 0
-    aluoe,                               # bus = alu
-    clknz,clkc,                          # bus -> flags
-    clktmpl,clktmph,                     # bus -> tmp
-    clkx,                                # bus -> x
-    clkacc                               # bus -> acc
+    selalub=0,func=b,                    ; alu = 0
+    aluoe,                               ; bus = alu
+    clknz,clkc,                          ; bus -> flags
+    clktmp2l,clktmp2h,                   ; bus -> tmp2
+    clkx,                                ; bus -> x
+    clka                               ; bus -> acc
   }, { 
-    seladdr=tmp,seladdrinc=0,clkpc       # tmp -> pc
+    seladdr=tmp2,seladdrinc=0,clkpc,     ; tmp2 -> pc
+	clktmp1                              ; tmp2 -> tmp1
   }, { 
-    seladdr=tmp,seladdrinc=-1,clksp      # tmp-1 -> sp
+    seladdr=tmp1,seladdrinc=-1,clksp     ; tmp1-1 -> sp
   }, { 
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# NOP - no changes, just increment PC
+; NOP - no changes, just increment PC
 { opcode=01, 
+  mnemonic=NOP,
   {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# INC X
-# flags: NZ
+; INC X
+; flags: NZ
 { opcode=02,
+  mnemonic=INC,
+  operand1=X,
   {
-    selalua=x,selalub=1,func=adc,selcarry=0,  # alu = X + 1
-    aluoe,                               # alu => bus
-    clkx,                                # bus -> X   
-    selflags=flags,clknz                 # bus -> flags
+    selalua=x,selalub=1,func=adc,selcarry=0,  ; alu = X + 1
+    aluoe,                               ; alu => bus
+    clkx,                                ; bus -> X   
+    selflags=flags,clknz                 ; bus -> flags
   }, {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# DEC X
-# flags: NZ
+; DEC X
+; flags: NZ
 { opcode=03,
+  mnemonic=DEC,
+  operand1=X,  
   {
-    selalua=x,selalub=-1,func=adc,selcarry=0,  # alu = X - 1
-    aluoe,                               # alu => bus
-    clkx,                                # bus -> X   
-    selflags=flags,clknz                 # bus -> flags
+    selalua=x,selalub=-1,func=adc,selcarry=0,  ; alu = X - 1
+    aluoe,                               ; alu => bus
+    clkx,                                ; bus -> X   
+    selflags=flags,clknz                 ; bus -> flags
   }, {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# mov X,#xx - load register X with literal value
-# flags: NZ
-# 04 xx
+; INC $xxyy
+; flags: NZ
 { opcode=04,
+  mnemonic=INC,
+  operand1=<16>,  
   {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    clkx,                                # bus -> x
-    selflags=flags,clknz                 # bus => flags
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
   }, {   
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+	clktmp1,
+	clktmp2l
+  }, {
+	selalua=tmp2l,selalub=1,func=adc,selcarry=0,
+	seladdr=tmp1,buswr,aluoe,
+    selflags=flags,clknz                 ; bus -> flags
+  }, {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# mov X,$<addr> - load register X from address $<addr>
-# flags: NZ
-# 05 xx
+; DEC $xxyy
+; flags: NZ
 { opcode=05,
+  mnemonic=DEC,
+  operand1=<16>,  
   {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    clktmph                              # bus -> tmph
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
   }, {   
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    clktmpl                              # bus -> tmpl
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
   }, {   
-    seladdr=tmp,seladdroff=0,busrd,      # bus = read@tmp
-    clkx,                                # bus -> x
-    selflags=flags,clknz                 # bus => flags
-  }, {   
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+	clktmp1,
+	clktmp2l
+  }, {
+	selalua=tmp2l,selalub=-1,func=adc,selcarry=0,
+	seladdr=tmp1,buswr,aluoe,
+    selflags=flags,clknz                 ; bus -> flags
+  }, {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
 
-# jnz <offset>
-# flags: -
-# 10 xx
+; mov X,#xx 
+; flags: NZ
 { opcode=10,
+  mnemonic=MOV,
+  operand1=X,  
+  operand2=#<8>,  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clkx,                                ; bus -> x
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov X,$<addr> - load register X from address $<addr>
+; flags: NZ
+{ opcode=11,
+  mnemonic=MOV,
+  operand1=X,  
+  operand2=<16>,  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+    clkx,                                ; bus -> x
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov X,[$<addr>] - load register X from indirect address $<addr>
+; flags: NZ
+{ opcode=12,
+  mnemonic=MOV,
+  operand1=X,  
+  operand2=[<16>],  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+    seladdrinc=1,clktmp1,                ; tmp1+1 -> tmp1
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=tmp1,seladdroff=0,busrd,     ; bus = read@tmp1
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp1
+    clkx,                            	 ; bus -> X
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,#xx 
+; flags: NZ
+{ opcode=13,
+  mnemonic=MOV,
+  operand1=A,  
+  operand2=#<8>,  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clka,                                ; bus -> a
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,$<addr> - load register A from address $<addr>
+; flags: NZ
+{ opcode=14,
+  mnemonic=MOV,
+  operand1=A,  
+  operand2=<16>,  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+    clka,                              ; bus -> acc
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,[$<addr>] - load register A from indirect address $<addr>
+; flags: NZ
+{ opcode=15,
+  mnemonic=MOV,
+  operand1=A,  
+  operand2=[<16>],  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+    seladdrinc=1,clktmp1,                ; tmp1+1 -> tmp1
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=tmp1,seladdroff=0,busrd,     ; bus = read@tmp1
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp1
+    clka,                           	 ; bus -> ACC
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,$<addr>+X - load register A from address $<addr>
+; flags: NZ
+{ opcode=16,
+  mnemonic=MOV,
+  operand1=A,  
+  operand2=<16>+X,  
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=x,busrd,     ; bus = read@tmp2+X
+    clka,                              ; bus -> acc
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,[$<addr>+X]
+; flags: NZ
+{ opcode=17,
+  mnemonic=MOV,
+  operand1=A,
+  operand2=[<16>+X],
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=x,busrd,     ; bus = read@tmp2
+    seladdrinc=1,clktmp1,                ; tmp1+1 -> tmp1
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=tmp1,seladdroff=x,busrd,     ; bus = read@tmp1
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp1
+    clka,                           	 ; bus -> ACC
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; mov A,[$<addr>]+X
+; flags: NZ
+{ opcode=18,
+  mnemonic=MOV,
+  operand1=A,
+  operand2=[<16>]+X,
+  {
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@tmp2
+    seladdrinc=1,clktmp1,                ; tmp1+1 -> tmp1
+    clktmp2h                             ; bus -> tmp2h
+  }, {   
+    seladdr=tmp1,seladdroff=0,busrd,     ; bus = read@tmp1
+    clktmp2l                             ; bus -> tmp2l
+  }, {   
+    seladdr=tmp2,seladdroff=x,busrd,     ; bus = read@tmp1
+    clka,                           	 ; bus -> ACC
+    selflags=flags,clknz                 ; bus => flags
+  }, {   
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jnz <offset>
+; flags: -
+{ opcode=20,
+  mnemonic=JNZ,
+  operand1=PC+<8>,  
   condition=!Z,
   { 
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=bus,clkpc                 # pc+bus -> pc
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=bus,clkpc                 ; pc+bus -> pc
   },{
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   } else {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc                   # pc+1 -> pc
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc                   ; pc+1 -> pc
   }, {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   }
 }
 
-# jz <offset>
-# flags: -
-# 11 xx
-{ opcode=11,
+; jz <offset>
+; flags: -
+{ opcode=21,
+  mnemonic=JZ,
+  operand1=PC+<8>,
   condition=Z,
   { 
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=bus,clkpc                 # pc+bus -> pc
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=bus,clkpc                 ; pc+bus -> pc
   },{
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
   } else {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc                   # pc+1 -> pc
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc                   ; pc+1 -> pc
   }, {
-    seladdr=pc,seladdroff=0,busrd,       # bus = read@pc
-    seladdrinc=1,clkpc,                  # pc+1 -> pc
-    uload                                # load new ucode address
+    seladdr=pc,seladdroff=0,busrd,       ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; pc+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jmp <address>
+; flags: -
+{ opcode=28,
+  mnemonic=JMP,
+  operand1=<16>,
+  {
+	seladdr=pc,seladdroff=0,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,seladdroff=0,busrd,
+	clktmp2l
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jmp [<address>]
+; flags: -
+{ opcode=29,
+  mnemonic=JMP,
+  operand1=[<16>],
+  {
+	seladdr=pc,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,busrd,
+	clktmp2l
+  }, {
+	seladdr=tmp2,busrd,seladdrinc=1,
+	clktmp1,clktmp2h
+  }, {
+	seladdr=tmp1,busrd,
+	clktmp2l
+  }, {
+    seladdr=tmp2,busrd,     			 ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jmp [<address>+X]
+; flags: -
+{ opcode=2A,
+  mnemonic=JMP,
+  operand1=[<16>+X],
+  {
+	seladdr=pc,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,busrd,
+	clktmp2l
+  }, {
+	seladdr=tmp2,busrd,seladdrinc=1,seladdroff=x,
+	clktmp1,clktmp2h
+  }, {
+	seladdr=tmp1,busrd,seladdroff=x,
+	clktmp2l
+  }, {
+    seladdr=tmp2,busrd,     			 ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jsr <address>
+; flags: -
+{ opcode=2B,
+  mnemonic=JSR,
+  operand1=<16>,
+  {
+	seladdr=pc,seladdroff=0,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,seladdroff=0,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2l
+  }, {
+	selalua=pcl,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=pch,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jsr [<address>]
+; flags: -
+{ opcode=2C,
+  mnemonic=JSR,
+  operand1=[<16>],
+  {
+	seladdr=pc,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2l
+  }, {
+	seladdr=tmp2,seladdroff=0,busrd,
+	seladdrinc=1,clktmp1,
+	clktmp2h
+  }, {
+	seladdr=tmp1,seladdroff=0,busrd,
+	clktmp2l
+  }, {
+	selalua=pcl,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=pch,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; jir <address>
+; flags: -
+{ opcode=2D,
+  mnemonic=JIR,
+  operand1=<16>,
+  {
+	seladdr=pc,seladdroff=0,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2h
+  }, {
+	seladdr=pc,seladdroff=0,busrd,
+	seladdrinc=1,clkpc,
+	clktmp2l
+  }, {
+	selalua=pcl,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=pch,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=x,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=a,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+	selalua=flags,func=a,aluoe,
+	seladdr=sp,buswr,
+	seladdrinc=-1,clksp
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; ret
+; flags: -
+{ opcode=2E,
+  mnemonic=RET,
+  {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clktmp2l
+  }, {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clktmp2h
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
+  }
+}
+
+; reti
+; flags: -
+{ opcode=2F,
+  mnemonic=RETI,
+  {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	selflags=bus,clknz,clkc
+  }, {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clka
+  }, {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clkx
+  }, {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clktmp2l
+  }, {
+	seladdr=sp,seladdroff=1,busrd,
+	seladdrinc=1,clksp,
+	clktmp2h
+  }, {
+    seladdr=tmp2,seladdroff=0,busrd,     ; bus = read@pc
+    seladdrinc=1,clkpc,                  ; tmp2+1 -> pc
+    uload                                ; load new ucode address
   }
 }

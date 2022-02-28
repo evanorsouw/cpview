@@ -7,7 +7,10 @@
 #include <set>
 #include <string>
 
+#include "conditionvalue.h"
+#include "instruction.h"
 #include "part.h"
+#include "operand.h"
 #include "tokenizer.h"
 #include "vector.h"
 
@@ -22,12 +25,6 @@ namespace cpview
 			std::vector<const char*>values;
 			int size;
 			int offset;
-		};
-		struct conditionvalue
-		{
-			const char* field;
-			int flagsmask;
-			int flagsvalue;
 		};
 
 	private:
@@ -44,6 +41,8 @@ namespace cpview
 		static bool _staticinit;
 		static std::vector<microstepfield> _microcodefields;
 		static std::vector<conditionvalue> _conditions;
+		static std::map<const char*, operand> controlstore::_operands;
+		std::map<int, instruction> _instructions;
 
 	public:
 		controlstore(const controlstore& rhs) = default;
@@ -54,6 +53,8 @@ namespace cpview
 		std::vector<std::string> load(std::string microcodefile);
 		std::vector<std::string> compile(std::string controlstore, std::string origin);
 		void dump(std::ostream &s) const;
+
+		std::map<int, instruction> instructions() const { return _instructions; }
 
 		sim::vector uaddr() const { return _uaddr; }
 		sim::vector ucode() const { return _ctrlstore.q(); }
@@ -71,10 +72,11 @@ namespace cpview
 		sim::wire aluoe() const { return getDecodedWire("aluoe"); }
 		sim::wire enclkpc() const { return getDecodedWire("clkpc"); }
 		sim::wire enclksp() const { return getDecodedWire("clksp"); }
-		sim::wire enclktmpl() const { return getDecodedWire("clktmpl"); }
-		sim::wire enclktmph() const { return getDecodedWire("clktmph"); }
+		sim::wire enclktmp1() const { return getDecodedWire("clktmp1"); }
+		sim::wire enclktmp2h() const { return getDecodedWire("clktmp2h"); }
+		sim::wire enclktmp2l() const { return getDecodedWire("clktmp2l"); }
 		sim::wire enclkx() const { return getDecodedWire("clkx"); }
-		sim::wire enclkacc() const { return getDecodedWire("clkacc"); }
+		sim::wire enclka() const { return getDecodedWire("clka"); }
 		sim::wire enclknz() const { return getDecodedWire("clknz"); }
 		sim::wire enclkc() const { return getDecodedWire("clkc"); }
 		sim::wire uload() const { return getDecodedWire("uload"); }
@@ -83,9 +85,11 @@ namespace cpview
 		void initializeStatics();
 		void initializeMicrostep(std::vector<microstepfield>& steps);
 		void alignParser(tokenizer& tok);
+		bool parseInstructionFields(tokenizer& tok, instruction& info);
+		bool parseOperand(tokenizer& tok, operand &operand);
 		bool compileInstruction(tokenizer& tok);
 		bool parseInstruction(tokenizer &tok);
-		bool parseConditionalInstruction(tokenizer &tok, int opcode);
+		bool parseConditionalInstruction(tokenizer &tok, instruction &info, conditionvalue *condition);
 		bool parseKeyValueSet(tokenizer& tok, std::map<std::string, int>& values, const std::vector<microstepfield>& keys);
 		long long assembleStepCode(const std::map<std::string, int>& stepfields);
 		bool addError(const std::string& error);
