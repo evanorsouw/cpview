@@ -13,7 +13,6 @@ namespace cpview
 	{
 	public:
 		enum viewpoints {
-			CLK,
 			CYCLES,
 			ADDRESSBUS,
 			BASEADDR,
@@ -34,24 +33,29 @@ namespace cpview
 			FLAGS
 		};
 	private:
+		sim::wire _clk;
 		sim::bus _databus;
 		sim::wire _memread;
 		sim::wire _memwrite;
 		std::vector<sim::vector> _vectors;
 		std::shared_ptr<controlstore> _controlstore;
+		std::map<uint8_t, instruction> _instructions;
 
 	public:
 		cpu(const cpu& rhs) = default;
-		cpu(const sim::wire& clk, const sim::wire& reset, const std::string& microfile);
+		cpu(const sim::wire& clk, const sim::wire& reset);
 
 		const controlstore &controlstore() const { return *_controlstore; }
 		sim::bus databus() const { return _databus; }
 		sim::wire rd() const { return _memread; }
 		sim::wire wr() const { return _memwrite; }
+		sim::wire clk() const { return _clk; }
 
+		const std::vector<instruction> instructions() const;
 		bool instructionstart() { return _controlstore->clkload().state().isHigh(); }
 
-		sim::vector clk() const { return _vectors[viewpoints::CLK]; }
+		std::vector<uint8_t> assemble(uint16_t base, const std::string& code);
+
 		sim::vector cycles() const { return _vectors[viewpoints::CYCLES]; }
 		sim::vector address() const { return _vectors[viewpoints::ADDRESSBUS]; }
 		sim::vector baseaddress() const { return _vectors[viewpoints::BASEADDR]; }
@@ -67,8 +71,11 @@ namespace cpview
 		sim::vector tmp1() const { return _vectors[viewpoints::TMP1]; }
 		sim::vector tmp2() const { return _vectors[viewpoints::TMP2]; }
 		sim::vector x() const { return _vectors[viewpoints::X]; }
-		sim::vector acc() const { return _vectors[viewpoints::ACC]; }
+		sim::vector a() const { return _vectors[viewpoints::ACC]; }
 		sim::vector flags() const { return _vectors[viewpoints::FLAGS]; }
+
+	private:
+		void addInstruction(const instruction& instruction);
 	};
 }
 

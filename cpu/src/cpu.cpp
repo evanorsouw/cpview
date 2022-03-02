@@ -3,11 +3,13 @@
 
 #include "alu.h"
 #include "cpu.h"
+#include "opcodes/opcodes.h"
 
 using namespace sim;
 
-cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfile)
+cpview::cpu::cpu(const wire &clk, const wire &reset)
 	: part(clk.getsystem(), "cpu", "")
+	, _clk(clk)
 	, _databus(clk.getsystem(), "databus", 8)
 	, _memread(clk.getsystem().createwire())
 	, _memwrite(clk.getsystem().createwire())
@@ -15,9 +17,31 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 	sim::system sys(clk.getsystem());
 
 	_controlstore = std::make_shared<cpview::controlstore>(reset, clk);
-	auto errors = _controlstore->load(microfile);
-	if (!errors.empty())
-		throw errors;
+	addInstruction(opcode_res(0x00));
+	addInstruction(opcode_nop(0x01));
+	addInstruction(opcode_inc_x(0x02));
+	addInstruction(opcode_dec_x(0x03));
+	addInstruction(opcode_inc_abs(0x04));
+	addInstruction(opcode_dec_abs(0x05));
+	addInstruction(opcode_mov_x_lit(0x10));
+	addInstruction(opcode_mov_x_abs(0x11));
+	addInstruction(opcode_mov_x_ind(0x12));
+	addInstruction(opcode_mov_a_lit(0x13));
+	addInstruction(opcode_mov_a_abs(0x14));
+	addInstruction(opcode_mov_a_ind(0x15));
+	addInstruction(opcode_mov_a_idx(0x16));
+	addInstruction(opcode_mov_a_idxind(0x17));
+	addInstruction(opcode_mov_a_indidx(0x18));
+	addInstruction(opcode_jnz(0x20));
+	addInstruction(opcode_jz(0x21));
+	addInstruction(opcode_jmp_abs(0x28));
+	addInstruction(opcode_jmp_ind(0x29));
+	addInstruction(opcode_jmp_idxind(0x2A));
+	addInstruction(opcode_jsr_abs(0x2B));
+	addInstruction(opcode_jsr_ind(0x2C));
+	addInstruction(opcode_jir_abs(0x2D));
+	addInstruction(opcode_ret(0x2E));
+	addInstruction(opcode_reti(0x2F));
 
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
 	cycles.setin(mux("cyclemux", reset, vector(sys, 16).setvalue(0), adder("cycleadd", cycles, vector(sys, 16).setvalue(1))));
@@ -78,7 +102,6 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 	sp.setin(nextaddress);
 	tmp1.setin(nextaddress);
 
-	_vectors.push_back(vector(clk));
 	_vectors.push_back(cycles);
 	_vectors.push_back(sysaddress);
 	_vectors.push_back(baseaddress);
@@ -98,3 +121,29 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const std::string &microfil
 	_vectors.push_back(acc);
 	_vectors.push_back(flags);
 }
+
+const std::vector<cpview::instruction> cpview::cpu::instructions() const
+{
+	std::vector<instruction> instructions;
+	for (auto it = _instructions.begin(); it != _instructions.end(); ++it)
+	{
+		instructions.push_back(it->second);
+	}
+	return instructions;
+}
+
+std::vector<uint8_t> cpview::cpu::assemble(uint16_t base, const std::string& code)
+{
+	return instruction::assemble(base, code, instructions());
+}
+
+void cpview::cpu::addInstruction(const instruction& instruction)
+{
+	if (_instructions.find(instruction.opcode()) != _instructions.end())
+		throw std::exception((std::string("redefinition of opcode='") + std::to_string(instruction.opcode()) + "'").c_str());
+
+	_instructions[instruction.opcode()] = instruction;
+	_controlstore->addInstruction(instruction);
+}
+
+

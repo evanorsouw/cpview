@@ -5,6 +5,8 @@
 
 #include "instruction.h"
 
+#include <regex>
+
 #include "conditionvalue.h"
 
 using namespace cpview;
@@ -52,16 +54,13 @@ instruction::instruction(int opcode, std::string mnemonic, operand operand1, ope
 	, _condition{nullptr}
 	, _ibranch{0}
 {
-	if (!_staticinit)
-	{
-		initializeStatics();
-		_staticinit = true;
-	}
+	initializeStatics();
 	nextStep();
 }
 
-void instruction::initializeStatics() const
+void instruction::initializeStatics() 
 {
+	_staticinit = true;
 	int offset = 0;
 	for(auto it=_microcodefields.begin(); it!=_microcodefields.end(); ++it)
 	{
@@ -78,8 +77,6 @@ void instruction::initializeStatics() const
 
 uint64_t instruction::getmask(const char* field, const char* value) const
 {
-	long long data = 0;
-
 	auto itfield = std::find_if(_microcodefields.begin(), _microcodefields.end(), [&](microstepfield ip) {return !_strcmpi(ip.field, field); });
 	if (itfield == _microcodefields.end())
 		throw std::exception((std::string("step field='") + field + "' is unknown").c_str());
@@ -152,6 +149,16 @@ instruction& instruction::alub(int value)
 	return alub(std::to_string(value).c_str());
 }
 
+instruction& instruction::carry(const char* sel)
+{
+	return addMaskToStep(getmask("selcarry", sel));
+}
+
+instruction& instruction::carry(int value)
+{
+	return carry(std::to_string(value).c_str());
+}
+
 instruction& instruction::flags(const char* sel)
 {
 	return addMaskToStep(getmask("selflags", sel));
@@ -202,10 +209,20 @@ instruction& instruction::branch(const char* condition)
 		{
 			_condition = &_conditions[i];
 			_ibranch = _ucode.size();
+			nextStep();
 			return *this;
 		}
 	}
 	throw std::exception((std::string("invalid condition='") + condition + "'").c_str());
+}
+
+sim::vector instruction::getFieldVector(const sim::vector& vector, const char* field)
+{
+	initializeStatics();
+	auto it = std::find_if(_microcodefields.begin(), _microcodefields.end(), [=](const microstepfield& stp) {return !strcmp(stp.field, field); });
+	if (it == _microcodefields.end())
+		throw new std::exception(("invalid decoded field='" + std::string(field) + "' requested").c_str());
+	return vector.sub(it->offset, it->size);
 }
 
 std::string instruction::disassemble(uint8_t b1, uint8_t  b2, uint16_t pc) const
@@ -264,3 +281,119 @@ void instruction::createOperand(std::stringstream& ss, operand operand, uint8_t 
 	}
 }
 
+std::vector<uint8_t> instruction::assemble(uint16_t pc, const std::string& code, const std::vector<instruction> &instructions)
+{
+	std::stringstream ss(code);
+	std::string line;
+	std::vector<uint8_t> bytes;
+
+	while (std::getline(ss, line, '\n'))
+	{
+		std::regex pattern(R"(^\s*(\w+)\s*(([^,]+)(,(.+))?)?$)");
+		std::smatch m;
+		if (!std::regex_match(line, m, pattern))
+			return {};
+
+		auto opcode = m[1].str();
+		operand op1, op2;
+		std::vector<uint8_t> opbytes;
+		if (!assembleOperand(m[3], opbytes, op1))
+			return {};
+		if (!assembleOperand(m[5], opbytes, op2))
+			return {};
+
+		auto found = false;
+		for (auto it = instructions.begin(); it != instructions.end(); ++it)
+		{
+			if (!_strcmpi(it->_mnemonic.c_str(), opcode.c_str()) && it->_operand1 == op1 && it->_operand2 == op2)
+			{
+				bytes.push_back(it->_opcode);
+				for (auto byte : opbytes)
+				{
+					bytes.push_back(byte);
+				}
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			return {};
+	}
+	return bytes;
+}
+
+bool instruction::assembleOperand(const std::string &txt, std::vector<uint8_t> &bytes, operand &op)
+{
+	std::smatch m;
+
+	if (std::regex_match(txt, std::regex(R"(^\s*$)")))
+	{
+		op = operand::None;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*[Aa]\s*$)")))
+	{
+		op = operand::A;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*[Xx]\s*$)")))
+	{
+		op = operand::X;
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*#\s*((\$[a-fA-F0-9]+)|(\d+))\s*$)")))
+	{
+		addBytes(bytes, 1, m[2].matched ? m[2] : m[3]);
+		op = operand::Literal;
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*$)")))
+	{
+		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::Absolute;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*,[Xx]\s*$)")))
+	{
+		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::Indexed;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\]\s*$)")))
+	{
+		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::Indirect;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\]\s*\+[xX]\s*$)")))
+	{
+		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::IndirectIndexed;
+	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+\s*,\s*[xX]\s*\]\s*$)")))
+	{
+		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::IndexedIndirect;
+	}
+	else
+		return false;
+
+	return true;
+}
+
+bool instruction::addBytes(std::vector<uint8_t> &bytes, int n, const std::string &val)
+{
+	auto value = 0ll;
+	auto max = 1ll << (n * 8);
+	auto min = -max / 2;
+	if (val[0] == '$')
+	{
+		value = std::stol(val.c_str()+1, nullptr, 16);
+	}
+	else
+	{
+		value = std::stol(val.c_str());
+	}
+	if (value < min)
+		return false;
+	if (value >= max)
+		return false;
+	for (int i=n; n-->0; )
+	{
+		bytes.push_back((value >> (n * 8)) & 0xFF);
+	}
+	return true;
+}

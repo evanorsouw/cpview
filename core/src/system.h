@@ -10,6 +10,7 @@
 
 namespace sim 
 {
+	class component;
 	class clock;
 
 	class system
@@ -48,8 +49,8 @@ namespace sim
 		void step(uint32_t ticks) const { step(_state->now + ticks); }
 		void step(const wallclock& targettime) const;
 		wallclock stepTillStable() const;
-		void stepTillNextRisingEdge(const clock &clk) const;
-		void stepTillClockedCondition(const clock& clk, std::function<bool()> condition) const;
+		void stepRisingEdges(const wire &clk, int n=1) const;
+		void stepTillClockedCondition(const wire& clk, std::function<bool()> condition) const;
 
 		std::shared_ptr<systemstate> state() const { return _state; }
 
@@ -57,6 +58,9 @@ namespace sim
 		void progress() const;
 		void fixWirestates() const;
 		wallclock stableWirestates() const;
+		componentstate *getClockForWire(const wire& clk) const;
+		void stepRisingEdges(const componentstate* clk, int n) const;
+		void stepTillClockedCondition(const componentstate* clk, std::function<bool()> condition) const;
 	};
 }
 

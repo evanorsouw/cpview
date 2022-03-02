@@ -98,30 +98,54 @@ sim::wallclock sim::system::stepTillStable() const
 	return _state->now;
 }
 
-void sim::system::stepTillNextRisingEdge(const clock &clk) const
+void sim::system::stepRisingEdges(const wire& clk, int n) const
 {
 	verifySame(clk.getsystem().state());
-
-	auto tickstogo = 0ll;
-	auto ticksinclockcycle = _state->now.ticks() % clk.getlatency();
-	if (ticksinclockcycle < clk.getlatency()/2)
-	{
-		tickstogo = clk.getlatency() / 2 - ticksinclockcycle;
-	}
-	else
-	{
-		tickstogo = clk.getlatency() - ticksinclockcycle + clk.getlatency()/2;
-	}
-	auto targettime = _state->now + tickstogo;
-	step(targettime);
+	stepRisingEdges(getClockForWire(clk), n);
 }
 
-void sim::system::stepTillClockedCondition(const clock &clk, std::function<bool()> condition) const
+void sim::system::stepRisingEdges(const componentstate* clk, int n) const
+{
+	while (n-- > 0)
+	{
+		auto tickstogo = 0ll;
+		auto ticksinclockcycle = _state->now.ticks() % clk->latency;
+		if (ticksinclockcycle < clk->latency / 2)
+		{
+			tickstogo = clk->latency / 2 - ticksinclockcycle;
+		}
+		else
+		{
+			tickstogo = clk->latency - ticksinclockcycle + clk->latency / 2;
+		}
+		auto targettime = _state->now + tickstogo;
+		step(targettime);
+	}
+}
+
+void sim::system::stepTillClockedCondition(const wire& clk, std::function<bool()> condition) const
+{
+	verifySame(clk.getsystem().state());
+	stepTillClockedCondition(getClockForWire(clk), condition);
+}
+
+void sim::system::stepTillClockedCondition(const componentstate *clk, std::function<bool()> condition) const
 {
 	do
 	{
-		stepTillNextRisingEdge(clk);
-	} while (condition());
+		stepRisingEdges(clk, 1);
+	} while (!condition());
+}
+
+sim::componentstate *sim::system::getClockForWire(const wire &clk) const
+{
+	for (auto i=0u; i<_state->components.size(); ++i)
+	{
+		auto comp = _state->components[i];
+		if (comp->type == simtype::clock && comp->outputs[0] == clk.id())
+			return comp.get();
+	}
+	throw std::exception((std::string("wire='") + std::to_string(clk.id()) + "' is not a clock").c_str());
 }
 
 void sim::system::progress() const

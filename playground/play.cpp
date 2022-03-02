@@ -65,7 +65,7 @@ int main()
 	//	for (;;)
 	//	{
 	//		sys.step(1);
-	//		//sys.stepTillNextRisingEdge(clk);
+	//		//sys.stepRisingEdges(clk);
 
 	//		std::cout << res << clk << " " << asbin(cycles) << " " << cycles.q()[0] << lat.q()[0] << ce << ce2 << " " << std::endl;
 	//		//std::cout << clk << pclk << std::endl;
@@ -76,7 +76,7 @@ int main()
 
 	auto reset = sim::reset(sys, "RESET", 70);
 	sim::clock clk(sys, "CLK", 50);
-	cpview::cpu cpu(clk, reset, "d:/projects/digitalsim2/microcode.txt");
+	cpview::cpu cpu(clk, reset);
 
 	cpu.controlstore().dump(std::cout);
 
@@ -89,12 +89,11 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	//ram.setword(is++, 0x10); // mov x, #$10
-	//ram.setword(is++, 0x02);
-	ram.setword(is++, 0x2C); // jsr [$0123]
-	ram.setword(is++, 0x01);
-	ram.setword(is++, 0x23); 
-	ram.setword(is++, 0x01);
+	ram.setword(is++, 0x10); // mov x, #$10
+	ram.setword(is++, 0xF9);
+	ram.setword(is++, 0x02);
+	ram.setword(is++, 0x20); // jnz
+	ram.setword(is++, 0xfE);
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x01); // NOP
 	ram.setword(is++, 0x00); // RES
@@ -105,17 +104,17 @@ int main()
 	ram.setword(0x126, 0x81);
 	ram.setword(0x127, 0x2f);
 	ram.setword(0x1000, 0x01);
-	ram.setword(0x1001, 0x2e);
-	ram.setword(0x1002, 0x02);
-	ram.setword(0x1003, 0x46);
+	ram.setword(0x1001, 0x52);
+	ram.setword(0x1002, 0x10);
+	ram.setword(0x1003, 0x01);
 	ram.setword(0xa0b7, 0x65);
 
-	auto instructions = cpu.controlstore().instructions();
+	auto instructions = cpu.instructions();
 
 	for (;;)
 	{
 		//sys.step(1);
-		sys.stepTillNextRisingEdge(clk);
+		sys.stepRisingEdges(clk);
 		//sys.stepTillStable();
 		//sys.stepTillClockedCondition(clk, [&]() { return cpu.instructionstart(); });
 
@@ -124,8 +123,8 @@ int main()
 			<< " bus@" << ashex(cpu.address()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
 			<< " |"
 			<< " pc:" << ashex(cpu.pc())
-			<< " sp:" << ashex(cpu.sp())
-			<< " A:" << ashex(cpu.acc())
+			<< " x:" << ashex(cpu.x())
+			<< " A:" << ashex(cpu.a())
 			<< " X:" << ashex(cpu.x())
 			<< " flags:" << asbin(cpu.flags())
 			<< " |"

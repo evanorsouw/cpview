@@ -584,8 +584,8 @@ inline void PrintTo(const ::std::wstring& s, ::std::ostream* os) {
 
 #if GTEST_INTERNAL_HAS_STRING_VIEW
 // Overload for internal::StringView.
-inline void PrintTo(internal::StringView sp, ::std::ostream* os) {
-  PrintTo(::std::string(sp), os);
+inline void PrintTo(internal::StringView x, ::std::ostream* os) {
+  PrintTo(::std::string(x), os);
 }
 #endif  // GTEST_INTERNAL_HAS_STRING_VIEW
 

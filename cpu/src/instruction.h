@@ -2,11 +2,13 @@
 #ifndef _INSTRUCTIONS_H_
 #define _INSTRUCTIONS_H_
 
+#include <map>
 #include <string>
 #include <vector>
 
-#include "operand.h"
 #include "conditionvalue.h"
+#include "digitalsim.h"
+#include "operand.h"
 
 namespace cpview
 {
@@ -42,11 +44,15 @@ namespace cpview
 		const std::string& mnemonic() const { return _mnemonic; }
 		uint64_t ucode(size_t idx) const { return _ucode[idx]; }
 		size_t ucodesize() const { return _ucode.size(); }
+
 		std::string disassemble(uint8_t b1, uint8_t  b2, uint16_t pc) const;
+		static std::vector<uint8_t> assemble(uint16_t pc, const std::string &line, const std::vector<instruction>& instructions);
 
 		bool hasBranch() const { return _condition != nullptr; }
 		size_t iBranch() const { return _ibranch; }
 		const conditionvalue &condition() const { return *_condition; }
+
+		static sim::vector getFieldVector(const sim::vector& vector, const char* field);
 
 		// builder methods
 		instruction& busrd();
@@ -59,6 +65,8 @@ namespace cpview
 		instruction& alua(const char *  sel);
 		instruction& alub(const char *  sel);
 		instruction& alub(int sel);
+		instruction& carry(const char* sel);
+		instruction& carry(int sel);
 		instruction& flags(const char *  sel);
 		instruction& flags(int value);
 		instruction& func(const char *  sel);
@@ -74,10 +82,12 @@ namespace cpview
 		instruction& branch(const char *condition);
 
 	private:
-		void initializeStatics() const;
+		static void initializeStatics();
 		uint64_t getmask(const char* field, const char* value) const;
-		instruction& instruction::addMaskToStep(uint64_t mask);
+		instruction& addMaskToStep(uint64_t mask);
 		static void createOperand(std::stringstream& ss, operand operand, uint8_t b1, uint8_t b2, uint16_t pc);
+		static bool assembleOperand(const std::string& txt, std::vector<uint8_t>& bytes, operand &op);
+		static bool addBytes(std::vector<uint8_t> &bytes, int n, const std::string& val);
 	};
 }
 

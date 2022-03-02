@@ -34,6 +34,9 @@ namespace sim
 		/** @return the state of the wire */
 		wirestate state() const;
 
+		/** set state of the wire */
+		wire &state(wirestate s);
+
 		system getsystem() const;
 	};
 }

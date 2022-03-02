@@ -2,16 +2,13 @@
 #ifndef _CONTROLSTORE_H_
 #define _CONTROLSTORE_H_
 
-#include <iostream>
 #include <map>
-#include <set>
 #include <string>
 
-#include "conditionvalue.h"
+#include "digitalsim.h"
 #include "instruction.h"
-#include "part.h"
 #include "operand.h"
-#include "tokenizer.h"
+#include "part.h"
 #include "vector.h"
 
 namespace cpview
@@ -39,24 +36,18 @@ namespace cpview
 		sim::adder _adder;
 		int _uaddress = 0;
 		static bool _staticinit;
-		static std::vector<microstepfield> _microcodefields;
-		static std::vector<conditionvalue> _conditions;
 		static std::map<const char*, operand> controlstore::_operands;
-		std::map<int, instruction> _instructions;
 
 	public:
 		controlstore(const controlstore& rhs) = default;
 		controlstore(const sim::wire &reset, const sim::wire &clk);
 
-		void addInstruction(const instruction &instruction);
-
 		controlstore& setopcode(const sim::vector& opcode, const sim::vector& conditionflags);
+		void addInstruction(const instruction &instruction);
 
 		std::vector<std::string> load(std::string microcodefile);
 		std::vector<std::string> compile(std::string controlstore, std::string origin);
 		void dump(std::ostream &s) const;
-
-		std::map<int, instruction> instructions() const { return _instructions; }
 
 		sim::vector uaddr() const { return _uaddr; }
 		sim::vector ucode() const { return _ctrlstore.q(); }
@@ -84,22 +75,7 @@ namespace cpview
 		sim::wire clkload() const { return getDecodedWire("clkload"); }
 
 	private:
-		void initializeStatics();
-		void initializeMicrostep(std::vector<microstepfield>& steps);
 		void addInstructionSteps(const instruction& instruction, size_t start, size_t end);
-		void alignParser(tokenizer& tok);
-		bool parseInstructionFields(tokenizer& tok, instruction& info);
-		bool parseOperand(tokenizer& tok, operand &operand);
-		bool compileInstruction(tokenizer& tok);
-		bool parseInstruction(tokenizer &tok);
-		bool parseConditionalInstruction(tokenizer &tok, instruction &info, conditionvalue *condition);
-		bool parseKeyValueSet(tokenizer& tok, std::map<std::string, int>& values, const std::vector<microstepfield>& keys);
-		long long assembleStepCode(const std::map<std::string, int>& stepfields);
-		bool addError(const std::string& error);
-		bool parseFieldName(tokenizer& tok, std::string& name);
-		bool parseFieldValue(tokenizer& tok, std::string& value);
-		bool hextoint(std::string s, int& v);
-		bool hextoint(char c, int& v);
 		sim::vector getDecodedVector(const char* key) const;
 		sim::wire getDecodedWire(const char* key) const;
 	};

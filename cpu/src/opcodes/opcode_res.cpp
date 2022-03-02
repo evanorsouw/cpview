@@ -4,9 +4,10 @@
 
 using namespace cpview;
 
-instruction opcode00_res()
+instruction opcode_res(uint8_t opcode)
 {
-	return instruction(0x00, "RES", operand::None, operand::None)
+	return instruction(opcode, "RES", operand::None, operand::None)
+		.nextStep()
 		.alub(0).func("B").aluoe().clock("NZ", "C", "TMP2L", "TMP2H", "X", "A")
 		.nextStep()
 		.addr("tmp2").addrinc(0).clock("pc", "TMP1")
