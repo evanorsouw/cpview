@@ -14,23 +14,35 @@ cpview::cpu createCPU()
     cpview::cpu cpu(clk, reset);
     sys.stepRisingEdges(clk, 1);
     reset = sim::wirestate::high();
-    sys.stepRisingEdges(clk, 5);
 
     return cpu;
 }
 
-void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, int x, int flags)
+void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags)
 {
-    EXPECT_EQ(cpu.pc().getvalue(), pc) << tst;
-    EXPECT_EQ(cpu.sp().getvalue(), sp) << tst;
-    EXPECT_EQ(cpu.a().getvalue(), a) << tst;
-    EXPECT_EQ(cpu.x().getvalue(), x) << tst;
-    EXPECT_EQ(cpu.flags().getvalue(), flags) << tst;
+    if (pc != -1) EXPECT_EQ(cpu.pc().getvalue(), pc) << tst;
+    if (sp != -1) EXPECT_EQ(cpu.sp().getvalue(), sp) << tst;
+    if (a != -1) EXPECT_EQ(cpu.a().getvalue(), a) << tst;
+    if (x!= -1) EXPECT_EQ(cpu.x().getvalue(), x) << tst;
+    if (y != -1) EXPECT_EQ(cpu.flags().getvalue(), flags) << tst;
 }
 
-int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string initcode, std::string code)
+void verifyRegisters(cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags)
+{
+    verifyRegisters("", cpu, pc, sp, a, x, y, flags);
+}
+
+int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string code, int maxCycles)
 {
     auto sys = cpu.getsystem();
+
+    std::string initcode;
+    auto idx = code.find("\n-\n");
+    if (idx != -1)
+    {
+        initcode = code.substr(0, idx);
+        code = code.substr(idx + 3);
+    }
 
     ram.setaddress(cpu.address());
     ram.setdata(cpu.databus());
@@ -39,22 +51,41 @@ int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string initcode, std
     ram.setoe(!cpu.rd());
     ram.setwe(!cpu.wr());
 
-    auto bytes = cpu.assemble(0, initcode);
+    auto initbytes = cpu.assemble(0, initcode);
+    for (auto i = 0u; i < initbytes.size(); ++i)
+    {
+        ram.setword(i, initbytes[i]);
+    }
+    auto initAddress = initbytes.size();
+    auto bytes = cpu.assemble(initAddress, code);
     for (auto i = 0u; i < bytes.size(); ++i)
     {
-        ram.setword(i, bytes[i]);
+        ram.setword(initAddress + i, bytes[i]);
     }
-    auto address = bytes.size();
-    sys.stepTillClockedCondition(cpu.clk(), [&] { return cpu.pc().getvalue() == address; });
-    auto cycles = cpu.cycles().getvalue();
+    auto address = initAddress + bytes.size();
 
-    bytes = cpu.assemble(address, code);
-    for (auto i = 0u; i < bytes.size(); ++i)
+	auto cycles = 0;
+    if (initAddress > 0)
     {
-        ram.setword(bytes.size() + i, bytes[i]);
+        sys.stepTillClockedCondition(cpu.clk(), [&]
+        {
+            auto cycles = cpu.cycles().getvalue();
+            auto pc = cpu.pc().getvalue();
+            return (pc == initAddress && cpu.instructionstart()) || (cycles > maxCycles);
+        });
+        cycles = cpu.cycles().getvalue();
     }
-    address += bytes.size();
-    sys.stepTillClockedCondition(cpu.clk(), [&] { return cpu.pc().getvalue() == address; });
+    else
+    {
+        cycles = RESET_CYCLES;
+    }
+
+    sys.stepTillClockedCondition(cpu.clk(), [&]
+    {
+        auto cycles = cpu.cycles().getvalue();
+        auto pc = cpu.pc().getvalue();
+        return (pc == address && cpu.instructionstart()) || (cycles > maxCycles);
+    });
     cycles = cpu.cycles().getvalue() - cycles;
     return cycles;
 }

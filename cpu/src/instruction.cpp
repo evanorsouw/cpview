@@ -12,27 +12,28 @@
 using namespace cpview;
 
 std::vector<instruction::microstepfield> instruction::_microcodefields = std::vector<instruction::microstepfield>{
-	{"busrd",{"0","1"}},
-	{"buswr",{"0","1"}},
-	{"seladdr",{"pc","sp","tmp1", "tmp2"}},
-	{"seladdrinc",{"0","1","-1", "bus"}},
-	{"seladdroff",{"0","1","x"}},
-	{"selalua",{"pch","pcl","sph","spl","x","a","flags","tmp2l"}},
-	{"selalub",{"0","1","-1","bus"}},
-	{"selflags",{"bus","flags"}},
-	{"selcarry",{"0","1","flags"}},
-	{"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
-	{"aluoe",{"0","1"}},
-	{"clkpc",{"0","1"}},
-	{"clksp",{"0","1"}},
-	{"clktmp1",{"0","1"}},
-	{"clktmp2h",{"0","1"}},
-	{"clktmp2l",{"0","1"}},
-	{"clkx",{"0","1"}},
-	{"clka",{"0","1"}},
-	{"clknz",{"0","1"}},
-	{"clkc",{"0","1"}},
-	{"clkload",{"0","1"}}
+	/* 00 */ {"busrd",{"0","1"}},
+	/* 01 */ {"buswr",{"0","1"}},
+	/* 02 */ {"seladdr",{"pc","sp","tmp1", "tmp2"}},
+	/* 04 */ {"seladdrinc",{"0","1","-1", "bus"}},
+	/* 06 */ {"seladdroff",{"0","1","x","y"}},
+	/* 08 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags"}},
+	/* 11 */ {"selalub",{"0","1","-1","bus"}},
+	/* 13 */ {"selflags",{"asis","calc"}},
+	/* 14 */ {"selcarry",{"0","1","flags"}},
+	/* 16 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	/* 20 */ {"aluoe",{"0","1"}},
+	/* 21 */ {"clkpc",{"0","1"}},
+	/* 22 */ {"clksp",{"0","1"}},
+	/* 23 */ {"clktmp1",{"0","1"}},
+	/* 24 */ {"clktmp2h",{"0","1"}},
+	/* 25 */ {"clktmp2l",{"0","1"}},
+	/* 26 */ {"clka",{"0","1"}},
+	/* 27 */ {"clkx",{"0","1"}},
+	/* 28 */ {"clky",{"0","1"}},
+	/* 29 */ {"clknz",{"0","1"}},
+	/* 30 */ {"clkc",{"0","1"}},
+	/* 31 */ {"clkload",{"0","1"}}
 };
 
 std::vector<conditionvalue> instruction::_conditions = std::vector<conditionvalue>{
@@ -51,11 +52,13 @@ instruction::instruction(int opcode, std::string mnemonic, operand operand1, ope
 	, _operand1{operand1}
 	, _operand2{operand2}
 	, _size{0}
+	, _cycles{0}
 	, _condition{nullptr}
 	, _ibranch{0}
 {
 	initializeStatics();
 	nextStep();
+	_size = 1 + sizeOfOperand(operand1) + sizeOfOperand(operand2);
 }
 
 void instruction::initializeStatics() 
@@ -89,7 +92,7 @@ uint64_t instruction::getmask(const char* field, const char* value) const
 			return bits;
 		}
 	}
-	throw std::exception((std::string("value='") + field + "' is unknown for field='" + field + "'").c_str());
+	throw std::exception((std::string("value='") + value + "' is unknown for field='" + field + "'").c_str());
 }
 
 instruction &instruction::addMaskToStep(uint64_t mask)
@@ -198,6 +201,7 @@ instruction& instruction::clock(const char* c1, const char* c2, const char* c3, 
 instruction& instruction::nextStep()
 {
 	_ucode.push_back(0ull);
+	_cycles++;
 	return *this;
 }
 
@@ -251,17 +255,26 @@ void instruction::createOperand(std::stringstream& ss, operand operand, uint8_t 
 	{
 	case operand::None:
 		break;
+	case operand::Flags:
+		ss << "status";
+		break;
 	case operand::X:
 		ss << "X";
+		break;
+	case operand::Y:
+		ss << "Y";
 		break;
 	case operand::A:
 		ss << "A";
 		break;
-	case operand::Literal:
+	case operand::Immediate:
 		ss << "#$" << std::setw(2) << (int)b1;
 		break;
-	case operand::Indexed:
+	case operand::IndexedX:
 		ss << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "+X";
+		break;
+	case operand::IndexedY:
+		ss << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "+Y";
 		break;
 	case operand::Absolute:
 		ss << "$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2;
@@ -269,11 +282,17 @@ void instruction::createOperand(std::stringstream& ss, operand operand, uint8_t 
 	case operand::Indirect:
 		ss << "[$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "]";
 		break;
-	case operand::IndirectIndexed:
+	case operand::IndirectIndexedX:
 		ss << "[$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "]+X";
 		break;
-	case operand::IndexedIndirect:
+	case operand::IndirectIndexedY:
+		ss << "[$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "]+Y";
+		break;
+	case operand::IndexedXIndirect:
 		ss << "[$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "+X]";
+		break;
+	case operand::IndexedYIndirect:
+		ss << "[$" << std::setw(2) << (int)b1 << std::setw(2) << (int)b2 << "+Y]";
 		break;
 	case operand::PCRelative:
 		ss << "$" << std::hex << std::setfill('0') << std::setw(4) << (pc + (int8_t)b1);
@@ -305,13 +324,27 @@ std::vector<uint8_t> instruction::assemble(uint16_t pc, const std::string& code,
 		auto found = false;
 		for (auto it = instructions.begin(); it != instructions.end(); ++it)
 		{
-			if (!_strcmpi(it->_mnemonic.c_str(), opcode.c_str()) && it->_operand1 == op1 && it->_operand2 == op2)
+			if (_strcmpi(it->_mnemonic.c_str(), opcode.c_str()))
+				continue;
+
+			if (it->_operand1 == op1 && it->_operand2 == op2)
 			{
 				bytes.push_back(it->_opcode);
 				for (auto byte : opbytes)
 				{
 					bytes.push_back(byte);
 				}
+				found = true;
+				break;
+			}
+			else if (it->_operand1 == operand::PCRelative && it->_operand2 == operand::None && op1 == operand::Absolute)
+			{
+				bytes.push_back(it->_opcode);
+				auto address = (opbytes[0] << 8) | opbytes[1];
+				auto delta = address - (pc + 1);
+				if (delta < -128 || delta > 127)
+					return {};
+				bytes.push_back(delta);
 				found = true;
 				break;
 			}
@@ -330,6 +363,10 @@ bool instruction::assembleOperand(const std::string &txt, std::vector<uint8_t> &
 	{
 		op = operand::None;
 	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*[Ff]lags\s*$)")))
+	{
+		op = operand::Flags;
+	}
 	else if (std::regex_match(txt, std::regex(R"(^\s*[Aa]\s*$)")))
 	{
 		op = operand::A;
@@ -338,35 +375,54 @@ bool instruction::assembleOperand(const std::string &txt, std::vector<uint8_t> &
 	{
 		op = operand::X;
 	}
+	else if (std::regex_match(txt, std::regex(R"(^\s*[Yy]\s*$)")))
+	{
+		op = operand::Y;
+	}
 	else if (std::regex_match(txt, m, std::regex(R"(^\s*#\s*((\$[a-fA-F0-9]+)|(\d+))\s*$)")))
 	{
-		addBytes(bytes, 1, m[2].matched ? m[2] : m[3]);
-		op = operand::Literal;
+		op = operand::Immediate;
+		addBytes(bytes, sizeOfOperand(op), m[2].matched ? m[2] : m[3]);
 	}
 	else if (std::regex_match(txt, m, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*$)")))
 	{
-		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
 		op = operand::Absolute;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
-	else if (std::regex_match(txt, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*,[Xx]\s*$)")))
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+[Xx]\s*$)")))
 	{
-		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
-		op = operand::Indexed;
+		op = operand::IndexedX;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
-	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\]\s*$)")))
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+[Yy]\s*$)")))
 	{
-		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
+		op = operand::IndexedY;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*\(\s*((\$[a-fA-F0-9]+)|(\d+))\s*\)\s*$)")))
+	{
 		op = operand::Indirect;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
-	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\]\s*\+[xX]\s*$)")))
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*\(\s*((\$[a-fA-F0-9]+)|(\d+))\s*\)\s*\+[xX]\s*$)")))
 	{
-		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
-		op = operand::IndirectIndexed;
+		op = operand::IndirectIndexedX;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
-	else if (std::regex_match(txt, std::regex(R"(^\s*\[\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+\s*,\s*[xX]\s*\]\s*$)")))
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*\(\s*((\$[a-fA-F0-9]+)|(\d+))\s*\)\s*\+[yY]\s*$)")))
 	{
-		addBytes(bytes, 2, m[1].matched ? m[1] : m[2]);
-		op = operand::IndexedIndirect;
+		op = operand::IndirectIndexedY;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*\(\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+\s*[xX]\s*\)\s*$)")))
+	{
+		op = operand::IndexedXIndirect;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*\(\s*((\$[a-fA-F0-9]+)|(\d+))\s*\+\s*[yY]\s*\)\s*$)")))
+	{
+		op = operand::IndexedYIndirect;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
 	else
 		return false;
@@ -391,9 +447,36 @@ bool instruction::addBytes(std::vector<uint8_t> &bytes, int n, const std::string
 		return false;
 	if (value >= max)
 		return false;
-	for (int i=n; n-->0; )
+	while (n-->0)
 	{
 		bytes.push_back((value >> (n * 8)) & 0xFF);
 	}
 	return true;
+}
+
+int instruction::sizeOfOperand(operand operand)
+{
+	switch (operand)
+	{
+	case operand::None:
+	case operand::Flags:
+	case operand::A:
+	case operand::X:
+	case operand::Y:
+		return 0;
+	case operand::PCRelative:
+	case operand::Immediate:
+		return 1;
+	case operand::Absolute:
+	case operand::IndexedX:
+	case operand::IndexedY:
+	case operand::Indirect:
+	case operand::IndexedXIndirect:
+	case operand::IndexedYIndirect:
+	case operand::IndirectIndexedX:
+	case operand::IndirectIndexedY:
+		return 2;
+	default:
+		return 999;
+	}
 }

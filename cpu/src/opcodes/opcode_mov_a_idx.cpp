@@ -6,12 +6,12 @@ using namespace cpview;
 
 instruction opcode_mov_a_idx(uint8_t opcode)
 {
-    return instruction(opcode, "MOV", operand::A, operand::Indexed)
+    return instruction(opcode, "MOV", operand::A, operand::IndexedX)
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
         .nextStep()
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")
 	    .nextStep()
-        .addr("tmp2").addroff("x").busrd().clock("a", "nz").flags("flags")
+        .addr("tmp2").addroff("x").busrd().clock("a", "nz").flags("calc")
 		.nextStep()
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

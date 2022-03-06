@@ -36,12 +36,12 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 		rrc.sub(0,a.size())  // 1000
 		});
 	_cout = mux("aluc", func, {
-		getsystem().low(),   // 0000
-		getsystem().low(),   // 0001
-		_cout,               // 0010
-		_cout,               // 0011
-		_cout,               // 0100
-		_cout,               // 0101
+		cin,                 // 0000
+		cin,                 // 0001
+		cin,                 // 0010
+		cin,                 // 0011
+		cin,                 // 0100
+		cin,                 // 0101
 		adc.cout(),          // 0110
 		rlc[0],              // 0111
 		rrc[a.size()]        // 1000

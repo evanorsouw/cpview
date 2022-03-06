@@ -34,8 +34,14 @@ namespace sim
 		uint32_t addresslines() const { return getcompdata<memorydata>()->addresslines; }
 		uint32_t wordsize() const { return getcompdata<memorydata>()->wordsize; }
 
-		void setword(uint32_t address, uint64_t word) { _setword(getcompdata<memorydata>(), address, word); }
+		void setword(uint32_t address, uint64_t word) { setword(address, { word }); }
+		void setword(uint32_t address, uint64_t w1, uint64_t w2) { setword(address, { w1,w2 }); };
+		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3) { setword(address, { w1,w2,w3 }); };
+		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4) { setword(address, { w1,w2,w3,w4 }); };
+		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5) { setword(address, { w1,w2,w3,w4,w5 }); };
+		void setword(uint32_t address, std::initializer_list<uint64_t> words);
 		uint64_t getword(uint32_t address) const { return _getword(getcompdata<memorydata>(), address); }
+
 
 		memory& setcs(const wire cs) { setinput(0, cs); return *this; }
 		wire getcs() { return getinput(0); }

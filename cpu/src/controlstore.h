@@ -68,8 +68,9 @@ namespace cpview
 		sim::wire enclktmp1() const { return getDecodedWire("clktmp1"); }
 		sim::wire enclktmp2h() const { return getDecodedWire("clktmp2h"); }
 		sim::wire enclktmp2l() const { return getDecodedWire("clktmp2l"); }
-		sim::wire enclkx() const { return getDecodedWire("clkx"); }
 		sim::wire enclka() const { return getDecodedWire("clka"); }
+		sim::wire enclkx() const { return getDecodedWire("clkx"); }
+		sim::wire enclky() const { return getDecodedWire("clky"); }
 		sim::wire enclknz() const { return getDecodedWire("clknz"); }
 		sim::wire enclkc() const { return getDecodedWire("clkc"); }
 		sim::wire clkload() const { return getDecodedWire("clkload"); }

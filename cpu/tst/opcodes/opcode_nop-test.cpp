@@ -16,12 +16,13 @@ TEST(cpu_tests, opcode_nop_1)
     // act
     auto cycles = executeTillEnd(cpu, ram,
         "mov a, #1\n"
-        "mov x, #2\n",
+        "mov x, #2\n"
+        "-\n"
         "nop");
 
     // assert
-    ASSERT_EQ(cycles, 1);
-    verifyRegisters("nop", cpu, 0x0005, 0xFFFF, 0x01, 0x02, 0x00);
+    EXPECT_EQ(cycles, 1);
+    verifyRegisters(cpu, 0x0005, 0xFFFF, 0x01, 0x02, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_nop_2)
@@ -33,12 +34,13 @@ TEST(cpu_tests, opcode_nop_2)
     // act
     auto cycles = executeTillEnd(cpu, ram,
         "mov a, #1\n"
-        "mov x, #200\n",
+        "mov x, #200\n"
+        "-\n"
         "nop");
 
     // assert
-    ASSERT_EQ(cycles, 1);
-    verifyRegisters("nop", cpu, 0x0005, 0xFFFF, 0x01, 200, 0b0001);
+    EXPECT_EQ(cycles, 1);
+    verifyRegisters(cpu, 0x0005, 0xFFFF, 0x01, 200, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_nop_3)
@@ -50,11 +52,12 @@ TEST(cpu_tests, opcode_nop_3)
     // act
     auto cycles = executeTillEnd(cpu, ram,
         "mov a, #1\n"
-        "mov x, #0\n",
+        "mov x, #0\n"
+        "-\n"
         "nop");
 
     // assert
-    ASSERT_EQ(cycles, 1);
-    verifyRegisters("nop", cpu, 0x0005, 0xFFFF, 0x01, 0, 0b0010);
+    EXPECT_EQ(cycles, 1);
+    verifyRegisters(cpu, 0x0005, 0xFFFF, 0x01, 0, 0, FLAGS_Z);
 }
 

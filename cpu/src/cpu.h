@@ -28,8 +28,9 @@ namespace cpview
 			SP,
 			TMP1,
 			TMP2,
-			X,
 			ACC,
+			X,
+			Y,
 			FLAGS
 		};
 	private:
@@ -52,9 +53,11 @@ namespace cpview
 		sim::wire clk() const { return _clk; }
 
 		const std::vector<instruction> instructions() const;
+		const instruction& getInstruction(int opcode) const;
+		const instruction& getInstruction(const std::string &code) const;
 		bool instructionstart() { return _controlstore->clkload().state().isHigh(); }
 
-		std::vector<uint8_t> assemble(uint16_t base, const std::string& code);
+		std::vector<uint8_t> assemble(uint16_t base, const std::string& code) const;
 
 		sim::vector cycles() const { return _vectors[viewpoints::CYCLES]; }
 		sim::vector address() const { return _vectors[viewpoints::ADDRESSBUS]; }
@@ -70,11 +73,13 @@ namespace cpview
 		sim::vector sp() const { return _vectors[viewpoints::SP]; }
 		sim::vector tmp1() const { return _vectors[viewpoints::TMP1]; }
 		sim::vector tmp2() const { return _vectors[viewpoints::TMP2]; }
-		sim::vector x() const { return _vectors[viewpoints::X]; }
 		sim::vector a() const { return _vectors[viewpoints::ACC]; }
+		sim::vector x() const { return _vectors[viewpoints::X]; }
+		sim::vector y() const { return _vectors[viewpoints::Y]; }
 		sim::vector flags() const { return _vectors[viewpoints::FLAGS]; }
 
 	private:
+		void addInstructions();
 		void addInstruction(const instruction& instruction);
 	};
 }

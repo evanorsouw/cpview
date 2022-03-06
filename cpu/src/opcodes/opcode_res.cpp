@@ -8,7 +8,7 @@ instruction opcode_res(uint8_t opcode)
 {
 	return instruction(opcode, "RES", operand::None, operand::None)
 		.nextStep()
-		.alub(0).func("B").aluoe().clock("NZ", "C", "TMP2L", "TMP2H", "X", "A")
+		.alub(0).func("B").aluoe().flags("asis").clock("NZ", "C", "TMP2L", "TMP2H").clock("A", "X", "Y")
 		.nextStep()
 		.addr("tmp2").addrinc(0).clock("pc", "TMP1")
 		.nextStep()

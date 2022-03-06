@@ -23,6 +23,14 @@ memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const
 	setinput(2, we);
 }
 
+void memory::setword(uint32_t address, std::initializer_list<uint64_t> words)
+{
+	for(auto w : words)
+	{
+		_setword(getcompdata<memorydata>(), address++, w);
+	}
+}
+
 std::function<void(systemstate *, const componentstate*)> memory::process()
 {
 	return [](systemstate *sys, const componentstate *comp)
@@ -32,6 +40,7 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 		auto cs = sys->wirestates[comp->inputs[0]].get();
 		auto oe = sys->wirestates[comp->inputs[1]].get();
 		auto we = sys->wirestates[comp->inputs[2]].get();
+		auto setOpenState = true;
 		if (cs.isLow() && oe.isLow() && we.isHigh())
 		{	// read
 			auto address = _getaddress(data, sys, comp);
@@ -43,8 +52,9 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 				auto &state = sys->wirestates[comp->outputs[i]];
 				state.set(bit ? wirestate::high() : wirestate::low(), readstable);
 			}
+			setOpenState = false;
 		}
-		else if (cs.isLow() && we.isLow() && !oe.isUndefined())
+		else if (cs.isLow() && we.isLow())
 		{	// write
 			auto address = _getaddress(data, sys, comp);
 			uint64_t word = 0;
@@ -57,8 +67,7 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 			}
 			_setword(data, address, word);
 		}
-
-		if (cs.isHigh() || oe.isHigh())
+		if (setOpenState)
 		{
 			for (auto i = 0u; i < comp->outputs.size(); i++)
 			{

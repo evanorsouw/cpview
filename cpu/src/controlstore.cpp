@@ -7,7 +7,6 @@
 
 #include "digitalsim.h"
 #include "controlstore.h"
-#include "tokenizer.h"
 #include "instruction.h"
 
 using namespace sim;
@@ -16,15 +15,20 @@ using namespace cpview;
 bool controlstore::_staticinit;
 
 std::map<const char*, operand> controlstore::_operands = std::map<const char*, operand>{
-    {"X",operand::X},
-    {"A",operand::A},
-    {"#<8>",operand::Literal},
-	{"<16>+X",operand::Indexed},
+	{"Flags",operand::Flags},
+	{"A",operand::A},
+	{"X",operand::X},
+	{"Y",operand::Y},
+	{"#<8>",operand::Immediate},
 	{"<16>",operand::Absolute},
-	{"[<16>]+X",operand::IndirectIndexed},
-	{"[<16>]",operand::Indirect},
-    {"[<16>+X]",operand::IndexedIndirect},
-    {"PC+<8>",operand::PCRelative}
+	{"<16>+X",operand::IndexedX},
+	{"<16>+Y",operand::IndexedY},
+	{"(<16>)+X",operand::IndirectIndexedX},
+	{"(<16>)+Y",operand::IndirectIndexedY},
+	{"(<16>)",operand::Indirect},
+	{"(<16>+X)",operand::IndexedXIndirect},
+	{"(<16>+Y)",operand::IndexedYIndirect},
+	{"PC+<8>",operand::PCRelative}
 };
 
 controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)

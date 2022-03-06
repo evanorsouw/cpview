@@ -9,7 +9,7 @@ instruction opcode_jmp_abs(uint8_t opcode)
 	return instruction(opcode, "JMP", operand::Absolute, operand::None)
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
 		.nextStep()
-		.addr("pc").addroff(0).busrd().clock("tmp2h")
+		.addr("pc").addroff(0).busrd().clock("tmp2l")
 		.nextStep()
 		.addr("tmp2").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

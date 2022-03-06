@@ -6,7 +6,7 @@ using namespace cpview;
 
 instruction opcode_mov_a_idxind(uint8_t opcode)
 {
-	return instruction(opcode, "MOV", operand::A, operand::IndexedIndirect)
+	return instruction(opcode, "MOV", operand::A, operand::IndexedXIndirect)
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
 		.nextStep()
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")

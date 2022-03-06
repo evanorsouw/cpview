@@ -89,25 +89,14 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x10); // mov x, #$10
-	ram.setword(is++, 0xF9);
-	ram.setword(is++, 0x02);
-	ram.setword(is++, 0x20); // jnz
-	ram.setword(is++, 0xfE);
-	ram.setword(is++, 0x01); // NOP
-	ram.setword(is++, 0x01); // NOP
-	ram.setword(is++, 0x00); // RES
+	ram.setword(is++, 0x10);
+	ram.setword(is++, 55);
+	ram.setword(is++, 1);
 
-	ram.setword(0x123, 0x10);
-	ram.setword(0x124, 0x00);
-	ram.setword(0x125, 0x13);
-	ram.setword(0x126, 0x81);
-	ram.setword(0x127, 0x2f);
-	ram.setword(0x1000, 0x01);
-	ram.setword(0x1001, 0x52);
-	ram.setword(0x1002, 0x10);
-	ram.setword(0x1003, 0x01);
-	ram.setword(0xa0b7, 0x65);
+	ram.setword(0x1234, 0x23);
+	ram.setword(0x1235, 0x24);
+
+	ram.setword(0x2324, 0x65);
 
 	auto instructions = cpu.instructions();
 
@@ -123,12 +112,13 @@ int main()
 			<< " bus@" << ashex(cpu.address()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
 			<< " |"
 			<< " pc:" << ashex(cpu.pc())
-			<< " x:" << ashex(cpu.x())
+			<< " sp:" << ashex(cpu.sp())
 			<< " A:" << ashex(cpu.a())
 			<< " X:" << ashex(cpu.x())
+			<< " Y:" << ashex(cpu.y())
 			<< " flags:" << asbin(cpu.flags())
 			<< " |"
-			<< " alu:" << ashex(cpu.alu())
+			<< " alu:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
 			<< " tmp1:" << ashex(cpu.tmp1())
 			<< " tmp2:" << ashex(cpu.tmp2())
 			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
@@ -140,8 +130,8 @@ int main()
 			auto opcode = ram.getword(pc + 0);
 			auto b1 = ram.getword(pc + 1);
 			auto b2 = ram.getword(pc + 2);
-			auto &ins = instructions[opcode];
-			std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << ins.disassemble(b1, b2, pc) << "\n";
+			auto it = std::find_if(instructions.begin(), instructions.end(), [=](instruction ins) { return ins.opcode() == opcode; });
+			std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << it->disassemble(b1, b2, pc) << "\n";
 		}
 	}
 }

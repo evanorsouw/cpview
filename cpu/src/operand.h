@@ -7,13 +7,18 @@ namespace cpview
 	enum class operand
 	{
 		None,
-		X,
+		Flags,
 		A,
-		Literal,
-		Indexed,
+		X,
+		Y,
+		Immediate,
+		IndexedX,
+		IndexedY,
 		Absolute,
-		IndirectIndexed,
-		IndexedIndirect,
+		IndirectIndexedX,
+		IndirectIndexedY,
+		IndexedXIndirect,
+		IndexedYIndirect,
 		Indirect,
 		PCRelative,
 	};

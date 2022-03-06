@@ -32,6 +32,7 @@ namespace cpview
 		operand _operand1;
 		operand _operand2;
 		int _size;
+		int _cycles;
 		std::vector<uint64_t> _ucode;
 		conditionvalue* _condition;
 		size_t _ibranch;
@@ -41,6 +42,8 @@ namespace cpview
 		instruction(int opcode, std::string mnemonic, operand operand1, operand operand2);
 
 		int opcode() const { return _opcode; }
+		int cycles() const { return _cycles; }
+		int size() const { return _size; }
 		const std::string& mnemonic() const { return _mnemonic; }
 		uint64_t ucode(size_t idx) const { return _ucode[idx]; }
 		size_t ucodesize() const { return _ucode.size(); }
@@ -88,6 +91,7 @@ namespace cpview
 		static void createOperand(std::stringstream& ss, operand operand, uint8_t b1, uint8_t b2, uint16_t pc);
 		static bool assembleOperand(const std::string& txt, std::vector<uint8_t>& bytes, operand &op);
 		static bool addBytes(std::vector<uint8_t> &bytes, int n, const std::string& val);
+		static int sizeOfOperand(operand operand);
 	};
 }
 
