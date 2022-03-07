@@ -23,7 +23,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
 	cycles.setin(mux("cyclemux", reset, vector(sys, 16).setvalue(0), adder("cycleadd", cycles, vector(sys, 16).setvalue(1))));
 
-	mux flagsmux("FLAGSMUX", _controlstore->selflags(), _databus.outputs().sub(0, 3), vector(sys, 3));
+	mux flagsmux("FLAGSMUX", _controlstore->selregin(), _databus.outputs().sub(0, 3), vector(sys, 3));
 	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _controlstore->enclknz()));
 	clockedlatch flagsc("C", flagsmux.q().sub(2, 1), clockenable(clk, _controlstore->enclkc()));
 
@@ -32,14 +32,16 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	_memread = _controlstore->busrd();
 	_memwrite = _controlstore->buswr();
 
+	mux reginmux(_controlstore->selregin(), _databus, vector(sys, 8).setvalue(0));
+
 	clockedlatch pc("PC", vector(sys, 16), clockenable(clk, _controlstore->enclkpc()));
 	clockedlatch sp("SP", vector(sys, 16), clockenable(clk, _controlstore->enclksp()));
 	clockedlatch tmp1("TMP1", vector(sys,16), clockenable(clk, _controlstore->enclktmp1()));
-	clockedlatch tmp2h("TMP2H", _databus, clockenable(clk, _controlstore->enclktmp2h()));
-	clockedlatch tmp2l("TMP2l", _databus, clockenable(clk, _controlstore->enclktmp2l()));
-	clockedlatch acc("ACC", _databus, clockenable(clk, _controlstore->enclka()));
-	clockedlatch x("X", _databus, clockenable(clk, _controlstore->enclkx()));
-	clockedlatch y("Y", _databus, clockenable(clk, _controlstore->enclky()));
+	clockedlatch tmp2h("TMP2H", reginmux, clockenable(clk, _controlstore->enclktmp2h()));
+	clockedlatch tmp2l("TMP2l", reginmux, clockenable(clk, _controlstore->enclktmp2l()));
+	clockedlatch acc("ACC", reginmux, clockenable(clk, _controlstore->enclka()));
+	clockedlatch x("X", reginmux, clockenable(clk, _controlstore->enclkx()));
+	clockedlatch y("Y", reginmux, clockenable(clk, _controlstore->enclky()));
 	
 	vector flags = flagsnz.q().append(flagsc.q()).append(vector(sys, 5).setvalue(0));
 	mux muxalua("ALUMUXA", _controlstore->selalua(), {
@@ -47,7 +49,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 		pc.q().sub(8,8),
 		sp.q().sub(0,8),
 		sp.q().sub(8,8),
-		acc, x, y, flags/*, tmp2l */
+		acc, x, y, flags, tmp2l
 		});
 	mux muxalub("ALUMUXB", _controlstore->selalub(), {
 		vector(sys, 8).setvalue(0),
@@ -63,7 +65,8 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	aludriver.setoe(_controlstore->aluoe());
 	_databus.connect(aludriver);
 
-	flagsmux.setin(1, vector(alu.cout(), lnor(_databus), _databus.outputs()[7]));
+	reginmux.setin(1, alu.q());
+	flagsmux.setin(1, vector(alu.cout(), lnor(alu.q()), alu.q()[7]));
 
 	mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmp1, tmp2l.q().append(tmp2h.q()) });
 	mux muxnextadd("NEXTADD", _controlstore->seladdrinc(), {
@@ -74,7 +77,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 		});
 	adder nextaddress("NEXTADDR", baseaddress, muxnextadd);
 
-	mux muxaddroffset("OFFADD", _controlstore->seladdroff(), { vector(sys, 8).setvalue(0), vector(sys, 8).setvalue(1), x, y });
+	mux muxaddroffset("OFFADD", _controlstore->seladdroff(), { vector(sys, 8).setvalue(0), vector(sys, 8).setvalue(1), x, y, tmp2l });
 	adder sysaddress("ADDRESS", baseaddress, muxaddroffset.q().append(8));
 
 	pc.setin(nextaddress);
@@ -141,6 +144,7 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_clc(0x03));
 	addInstruction(opcode_mov_x_imm(0x04));
 	addInstruction(opcode_mov_y_imm(0x05));
+
 	addInstruction(opcode_mov_a_imm(0x10));
 	addInstruction(opcode_mov_a_abs(0x11));
 	addInstruction(opcode_mov_a_idx(0x12));
@@ -150,6 +154,60 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_mov_a_indidy(0x16));
 	addInstruction(opcode_mov_a_idxind(0x17));
 	addInstruction(opcode_mov_a_idyind(0x18));
+	addInstruction(opcode_mov_a_sprel(0x19));
+	addInstruction(opcode_mov_a_spidx(0x1A));
+	addInstruction(opcode_mov_a_spidy(0x1B));
+
+	addInstruction(opcode_mov_abs_a(0x21));
+	addInstruction(opcode_mov_idx_a(0x22));
+	addInstruction(opcode_mov_idy_a(0x23));
+	addInstruction(opcode_mov_ind_a(0x24));
+	addInstruction(opcode_mov_indidx_a(0x25));
+	addInstruction(opcode_mov_indidy_a(0x26));
+	addInstruction(opcode_mov_idxind_a(0x27));
+	addInstruction(opcode_mov_idyind_a(0x28));
+	addInstruction(opcode_mov_sprel_a(0x29));
+	addInstruction(opcode_mov_spidx_a(0x2A));
+	addInstruction(opcode_mov_spidy_a(0x2B));
+
+	addInstruction(opcode_adc_a_imm(0x30));
+	addInstruction(opcode_adc_a_abs(0x31));
+	addInstruction(opcode_adc_a_idx(0x32));
+	addInstruction(opcode_adc_a_idy(0x33));
+	addInstruction(opcode_adc_a_indidx(0x34));
+	addInstruction(opcode_adc_a_indidy(0x35));
+	addInstruction(opcode_adc_a_idxind(0x36));
+	addInstruction(opcode_adc_a_idyind(0x37));
+
+	addInstruction(opcode_and_a_imm(0x40));
+	addInstruction(opcode_and_a_abs(0x41));
+	addInstruction(opcode_and_a_idx(0x42));
+	addInstruction(opcode_and_a_idy(0x43));
+	addInstruction(opcode_and_a_indidx(0x44));
+	addInstruction(opcode_and_a_indidy(0x45));
+	addInstruction(opcode_and_a_idxind(0x46));
+	addInstruction(opcode_and_a_idyind(0x47));
+
+	addInstruction(opcode_or_a_imm(0x50));
+	addInstruction(opcode_or_a_abs(0x51));
+	addInstruction(opcode_or_a_idx(0x52));
+	addInstruction(opcode_or_a_idy(0x53));
+	addInstruction(opcode_or_a_indidx(0x54));
+	addInstruction(opcode_or_a_indidy(0x55));
+	addInstruction(opcode_or_a_idxind(0x56));
+	addInstruction(opcode_or_a_idyind(0x57));
+
+	addInstruction(opcode_xor_a_imm(0x60));
+	addInstruction(opcode_xor_a_abs(0x61));
+	addInstruction(opcode_xor_a_idx(0x62));
+	addInstruction(opcode_xor_a_idy(0x63));
+	addInstruction(opcode_xor_a_indidx(0x64));
+	addInstruction(opcode_xor_a_indidy(0x65));
+	addInstruction(opcode_xor_a_idxind(0x66));
+	addInstruction(opcode_xor_a_idyind(0x67));
+
+	addInstruction(opcode_rol_a(0x70));
+	addInstruction(opcode_rol_abs(0x71));
 
 	addInstruction(opcode_jnc(0x80));
 	addInstruction(opcode_jns(0x81));

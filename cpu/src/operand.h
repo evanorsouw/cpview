@@ -21,6 +21,9 @@ namespace cpview
 		IndexedYIndirect,
 		Indirect,
 		PCRelative,
+		SPRelative,
+		SPIndexedX,
+		SPIndexedY
 	};
 }
 

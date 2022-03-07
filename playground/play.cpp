@@ -89,8 +89,19 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x10);
-	ram.setword(is++, 55);
+	ram.setword(is++, 0x10);  // mov a, #56
+	ram.setword(is++, 56);
+	ram.setword(is++, 0x90);  // psh a
+	ram.setword(is++, 0x10);  // mov a, #56
+	ram.setword(is++, 57);
+	ram.setword(is++, 0x90);  // psh a
+	ram.setword(is++, 0x10);  // mov a, #58
+	ram.setword(is++, 58);
+	ram.setword(is++, 0x90);  // psh a
+	ram.setword(is++, 0x19);  // mov a, sp+1
+	ram.setword(is++, 1);
+	ram.setword(is++, 1);
+	ram.setword(is++, 1);
 	ram.setword(is++, 1);
 
 	ram.setword(0x1234, 0x23);

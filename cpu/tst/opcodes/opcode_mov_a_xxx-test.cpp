@@ -197,3 +197,73 @@ TEST(cpu_tests, opcode_mov_a_idyind)
     verifyRegisters(cpu, 5, 0xFFFF, 56, 0, 200, FLAGS_NONE);
 }
 
+TEST(cpu_tests, opcode_mov_a_spimm)
+{
+    // arrange
+    auto cpu = createCPU();
+    sim::memory ram(cpu.getsystem(), 16, 8);
+
+    // act
+    auto cycles = executeTillEnd(cpu, ram,
+        "mov a,#156\n"
+        "psh a\n"
+        "mov a,#157\n"
+        "psh a\n"
+        "mov a,#158\n"
+        "psh a\n"
+        "mov a,#0\n"
+        "-\n"
+        "mov a, sp+2");
+
+    // assert
+    EXPECT_EQ(cycles, 3);
+    verifyRegisters(cpu, 13, 0xFFFC, 157, 0, 0, FLAGS_N);
+}
+
+TEST(cpu_tests, opcode_mov_a_spidx)
+{
+    // arrange
+    auto cpu = createCPU();
+    sim::memory ram(cpu.getsystem(), 16, 8);
+
+    // act
+    auto cycles = executeTillEnd(cpu, ram,
+        "mov a,#156\n"
+        "psh a\n"
+        "mov a,#157\n"
+        "psh a\n"
+        "mov a,#158\n"
+        "psh a\n"
+        "mov a,#0\n"
+        "mov x,#3\n"
+        "-\n"
+        "mov a, sp+x");
+
+    // assert
+    EXPECT_EQ(cycles, 2);
+    verifyRegisters(cpu, 14, 0xFFFC, 156, 3, 0, FLAGS_N);
+}
+
+TEST(cpu_tests, opcode_mov_a_spidy)
+{
+    // arrange
+    auto cpu = createCPU();
+    sim::memory ram(cpu.getsystem(), 16, 8);
+
+    // act
+    auto cycles = executeTillEnd(cpu, ram,
+        "mov a,#156\n"
+        "psh a\n"
+        "mov a,#157\n"
+        "psh a\n"
+        "mov a,#158\n"
+        "psh a\n"
+        "mov a,#0\n"
+        "mov y,#3\n"
+        "-\n"
+        "mov a, sp+y");
+
+    // assert
+    EXPECT_EQ(cycles, 2);
+    verifyRegisters(cpu, 14, 0xFFFC, 156, 0, 3, FLAGS_N);
+}

@@ -16,24 +16,24 @@ std::vector<instruction::microstepfield> instruction::_microcodefields = std::ve
 	/* 01 */ {"buswr",{"0","1"}},
 	/* 02 */ {"seladdr",{"pc","sp","tmp1", "tmp2"}},
 	/* 04 */ {"seladdrinc",{"0","1","-1", "bus"}},
-	/* 06 */ {"seladdroff",{"0","1","x","y"}},
-	/* 08 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags"}},
-	/* 11 */ {"selalub",{"0","1","-1","bus"}},
-	/* 13 */ {"selflags",{"asis","calc"}},
-	/* 14 */ {"selcarry",{"0","1","flags"}},
-	/* 16 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
-	/* 20 */ {"aluoe",{"0","1"}},
-	/* 21 */ {"clkpc",{"0","1"}},
-	/* 22 */ {"clksp",{"0","1"}},
-	/* 23 */ {"clktmp1",{"0","1"}},
-	/* 24 */ {"clktmp2h",{"0","1"}},
-	/* 25 */ {"clktmp2l",{"0","1"}},
-	/* 26 */ {"clka",{"0","1"}},
-	/* 27 */ {"clkx",{"0","1"}},
-	/* 28 */ {"clky",{"0","1"}},
-	/* 29 */ {"clknz",{"0","1"}},
-	/* 30 */ {"clkc",{"0","1"}},
-	/* 31 */ {"clkload",{"0","1"}}
+	/* 06 */ {"seladdroff",{"0","1","x","y","tmp2l"}},
+	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","tmp2l"}},
+	/* 13 */ {"selalub",{"0","1","-1","bus"}},
+	/* 15 */ {"selcarry",{"0","1","flags"}},
+	/* 17 */ {"selregin",{"bus","alu"}},
+	/* 18 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	/* 22 */ {"aluoe",{"0","1"}},
+	/* 23 */ {"clkpc",{"0","1"}},
+	/* 24 */ {"clksp",{"0","1"}},
+	/* 25 */ {"clktmp1",{"0","1"}},
+	/* 26 */ {"clktmp2h",{"0","1"}},
+	/* 27 */ {"clktmp2l",{"0","1"}},
+	/* 28 */ {"clka",{"0","1"}},
+	/* 29 */ {"clkx",{"0","1"}},
+	/* 30 */ {"clky",{"0","1"}},
+	/* 31 */ {"clknz",{"0","1"}},
+	/* 32 */ {"clkc",{"0","1"}},
+	/* 33 */ {"clkload",{"0","1"}}
 };
 
 std::vector<conditionvalue> instruction::_conditions = std::vector<conditionvalue>{
@@ -175,6 +175,11 @@ instruction& instruction::flags(int value)
 instruction& instruction::func(const char* sel)
 {
 	return addMaskToStep(getmask("func", sel));
+}
+
+instruction& instruction::regin(const char* sel)
+{
+	return addMaskToStep(getmask("selregin", sel));
 }
 
 instruction& instruction::aluoe()
@@ -424,6 +429,19 @@ bool instruction::assembleOperand(const std::string &txt, std::vector<uint8_t> &
 		op = operand::IndexedYIndirect;
 		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
 	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*[sS][pP]\s*\+\s*((\$[a-fA-F0-9]+)|(\d+))\s*$)")))
+	{
+		op = operand::SPRelative;
+		addBytes(bytes, sizeOfOperand(op), m[1].matched ? m[1] : m[2]);
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*[sS][pP]\s*\+\s*[xX]\s*$)")))
+	{
+		op = operand::SPIndexedX;
+	}
+	else if (std::regex_match(txt, m, std::regex(R"(^\s*[sS][pP]\s*\+\s*[yY]\s*$)")))
+	{
+		op = operand::SPIndexedY;
+	}
 	else
 		return false;
 
@@ -463,8 +481,11 @@ int instruction::sizeOfOperand(operand operand)
 	case operand::A:
 	case operand::X:
 	case operand::Y:
+	case operand::SPIndexedX:
+	case operand::SPIndexedY:
 		return 0;
 	case operand::PCRelative:
+	case operand::SPRelative:
 	case operand::Immediate:
 		return 1;
 	case operand::Absolute:

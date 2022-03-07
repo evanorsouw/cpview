@@ -23,7 +23,8 @@ void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, i
     if (pc != -1) EXPECT_EQ(cpu.pc().getvalue(), pc) << tst;
     if (sp != -1) EXPECT_EQ(cpu.sp().getvalue(), sp) << tst;
     if (a != -1) EXPECT_EQ(cpu.a().getvalue(), a) << tst;
-    if (x!= -1) EXPECT_EQ(cpu.x().getvalue(), x) << tst;
+    if (x != -1) EXPECT_EQ(cpu.x().getvalue(), x) << tst;
+    if (y != -1) EXPECT_EQ(cpu.y().getvalue(), y) << tst;
     if (y != -1) EXPECT_EQ(cpu.flags().getvalue(), flags) << tst;
 }
 

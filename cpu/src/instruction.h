@@ -60,19 +60,20 @@ namespace cpview
 		// builder methods
 		instruction& busrd();
 		instruction& buswr();
-		instruction& addr(const char *sel);
-		instruction& addrinc(const char *  sel);
+		instruction& addr(const char* sel);
+		instruction& addrinc(const char* sel);
 		instruction& addrinc(int value);
-		instruction& addroff(const char *  sel);
+		instruction& addroff(const char* sel);
 		instruction& addroff(int value);
-		instruction& alua(const char *  sel);
-		instruction& alub(const char *  sel);
+		instruction& alua(const char* sel);
+		instruction& alub(const char* sel);
 		instruction& alub(int sel);
 		instruction& carry(const char* sel);
 		instruction& carry(int sel);
-		instruction& flags(const char *  sel);
+		instruction& flags(const char* sel);
 		instruction& flags(int value);
-		instruction& func(const char *  sel);
+		instruction& func(const char* sel);
+		instruction& regin(const char* sel);
 		instruction& aluoe();
 		instruction& clock(const char* c1) { return clock(c1, nullptr); }
 		instruction& clock(const char* c1, const char* c2) { return clock(c1, c2, nullptr); }
