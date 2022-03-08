@@ -1,0 +1,20 @@
+INP  -> increment pointer  
+	e.g. inc $1234
+	
+		memory before:
+		1230: 00 00 00 00 56 FE 00 00
+		memory after:
+		1230: 00 00 00 00 56 FF 00 00
+
+		memory before:
+		1230: 00 00 00 00 56 FF 00 00
+		memory after:
+		1230: 00 00 00 00 57 00 00 00
+	
+mov sp,$1234  -> store stack pointer
+mov $1234,sp
+
+
+
+		
+	

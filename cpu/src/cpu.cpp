@@ -21,7 +21,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	addInstructions();
 
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
-	cycles.setin(mux("cyclemux", reset, vector(sys, 16).setvalue(0), adder("cycleadd", cycles, vector(sys, 16).setvalue(1))));
+	cycles.setin(mux("CYCLEMUX", reset, vector(sys, 16).setvalue(0), adder("CYCLEADD", cycles, vector(sys, 16).setvalue(1))));
 
 	mux flagsmux("FLAGSMUX", _controlstore->selregin(), _databus.outputs().sub(0, 3), vector(sys, 3));
 	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _controlstore->enclknz()));
@@ -32,14 +32,16 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	_memread = _controlstore->busrd();
 	_memwrite = _controlstore->buswr();
 
-	mux reginmux(_controlstore->selregin(), _databus, vector(sys, 8).setvalue(0));
+	mux reginmux("REGINMUX", _controlstore->selregin(), _databus, vector::fromLiteral(sys, 8, 0));
+	mux t2hmux("T2HMUX", _controlstore->selt2(), reginmux, vector::fromLiteral(sys, 8, 0x77));
+	mux t2lmux("T2LMUX", _controlstore->selt2(), reginmux, vector::fromLiteral(sys, 8, 0x66));
 
 	clockedlatch pc("PC", vector(sys, 16), clockenable(clk, _controlstore->enclkpc()));
 	clockedlatch sp("SP", vector(sys, 16), clockenable(clk, _controlstore->enclksp()));
 	clockedlatch tmp1("TMP1", vector(sys,16), clockenable(clk, _controlstore->enclktmp1()));
-	clockedlatch tmp2h("TMP2H", reginmux, clockenable(clk, _controlstore->enclktmp2h()));
-	clockedlatch tmp2l("TMP2l", reginmux, clockenable(clk, _controlstore->enclktmp2l()));
-	clockedlatch acc("ACC", reginmux, clockenable(clk, _controlstore->enclka()));
+	clockedlatch tmp2h("TMP2H", t2hmux, clockenable(clk, _controlstore->enclktmp2h()));
+	clockedlatch tmp2l("TMP2l", t2lmux, clockenable(clk, _controlstore->enclktmp2l()));
+	clockedlatch acc("A", reginmux, clockenable(clk, _controlstore->enclka()));
 	clockedlatch x("X", reginmux, clockenable(clk, _controlstore->enclkx()));
 	clockedlatch y("Y", reginmux, clockenable(clk, _controlstore->enclky()));
 	
@@ -49,7 +51,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 		pc.q().sub(8,8),
 		sp.q().sub(0,8),
 		sp.q().sub(8,8),
-		acc, x, y, flags, tmp2l
+		acc, x, y, flags, tmp2h, tmp2l
 		});
 	mux muxalub("ALUMUXB", _controlstore->selalub(), {
 		vector(sys, 8).setvalue(0),
@@ -58,7 +60,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 		_databus
 		});
 
-	mux alucin("alucin", _controlstore->selcarry(), {sys.low(), sys.high(), flags[2]});
+	mux alucin("ALUCIN", _controlstore->selcarry(), {sys.low(), sys.high(), flags[2]});
 
 	cpview::alu alu("ALU", muxalua, muxalub, alucin.q()[0], _controlstore->func());
 	driver aludriver("ALUDRV", alu.q());
@@ -76,6 +78,9 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 		_databus.outputs().signextend(16)
 		});
 	adder nextaddress("NEXTADDR", baseaddress, muxnextadd);
+
+	t2hmux.setin(1, nextaddress.q().sub(8, 8));
+	t2lmux.setin(1, nextaddress.q().sub(0, 8));
 
 	mux muxaddroffset("OFFADD", _controlstore->seladdroff(), { vector(sys, 8).setvalue(0), vector(sys, 8).setvalue(1), x, y, tmp2l });
 	adder sysaddress("ADDRESS", baseaddress, muxaddroffset.q().append(8));
@@ -145,6 +150,13 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_mov_x_imm(0x04));
 	addInstruction(opcode_mov_y_imm(0x05));
 
+	addInstruction(opcode_inp_abs(0x06));
+	addInstruction(opcode_inp_idx(0x07));
+	addInstruction(opcode_inp_idy(0x08));
+	addInstruction(opcode_dep_abs(0x09));
+	addInstruction(opcode_dep_idx(0x0a));
+	addInstruction(opcode_dep_idy(0x0b));
+
 	addInstruction(opcode_mov_a_imm(0x10));
 	addInstruction(opcode_mov_a_abs(0x11));
 	addInstruction(opcode_mov_a_idx(0x12));
@@ -206,30 +218,54 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_xor_a_idxind(0x66));
 	addInstruction(opcode_xor_a_idyind(0x67));
 
-	addInstruction(opcode_rol_a(0x70));
-	addInstruction(opcode_rol_abs(0x71));
+	addInstruction(opcode_not_a(0x70));
+	addInstruction(opcode_not_abs(0x71));
+	addInstruction(opcode_not_idx(0x72));
+	addInstruction(opcode_not_idy(0x73));
+	addInstruction(opcode_not_indidx(0x74));
+	addInstruction(opcode_not_indidy(0x75));
+	addInstruction(opcode_not_idxind(0x76));
+	addInstruction(opcode_not_idyind(0x77));
 
-	addInstruction(opcode_jnc(0x80));
-	addInstruction(opcode_jns(0x81));
-	addInstruction(opcode_jzc(0x82));
-	addInstruction(opcode_jzs(0x83));
-	addInstruction(opcode_jcc(0x84));
-	addInstruction(opcode_jcs(0x85));
-	addInstruction(opcode_jmp_abs(0x87));
-	addInstruction(opcode_jmp_ind(0x88));
-	addInstruction(opcode_jsr_abs(0x89));
-	addInstruction(opcode_jsr_ind(0x8A));
-	addInstruction(opcode_jir_abs(0x8B));
-	addInstruction(opcode_ret(0x8C));
-	addInstruction(opcode_rti(0x8D));
-	addInstruction(opcode_psh_a(0x90));
-	addInstruction(opcode_psh_x(0x91));
-	addInstruction(opcode_psh_y(0x92));
-	addInstruction(opcode_psh_flags(0x93));
-	addInstruction(opcode_pop_a(0x94));
-	addInstruction(opcode_pop_x(0x95));
-	addInstruction(opcode_pop_y(0x96));
-	addInstruction(opcode_pop_flags(0x97));
+	addInstruction(opcode_rol_a(0x80));
+	addInstruction(opcode_rol_abs(0x81));
+	addInstruction(opcode_rol_idx(0x82));
+	addInstruction(opcode_rol_idy(0x83));
+	addInstruction(opcode_rol_indidx(0x84));
+	addInstruction(opcode_rol_indidy(0x85));
+	addInstruction(opcode_rol_idxind(0x86));
+	addInstruction(opcode_rol_idyind(0x87));
+
+	addInstruction(opcode_ror_a(0x90));
+	addInstruction(opcode_ror_abs(0x91));
+	addInstruction(opcode_ror_idx(0x92));
+	addInstruction(opcode_ror_idy(0x93));
+	addInstruction(opcode_ror_indidx(0x94));
+	addInstruction(opcode_ror_indidy(0x95));
+	addInstruction(opcode_ror_idxind(0x96));
+	addInstruction(opcode_ror_idyind(0x97));
+
+	addInstruction(opcode_jnc(0xE0));
+	addInstruction(opcode_jns(0xE1));
+	addInstruction(opcode_jzc(0xE2));
+	addInstruction(opcode_jzs(0xE3));
+	addInstruction(opcode_jcc(0xE4));
+	addInstruction(opcode_jcs(0xE5));
+	addInstruction(opcode_jmp_abs(0xE7));
+	addInstruction(opcode_jmp_ind(0xE8));
+	addInstruction(opcode_jsr_abs(0xE9));
+	addInstruction(opcode_jsr_ind(0xEA));
+	addInstruction(opcode_jir_abs(0xEB));
+	addInstruction(opcode_ret(0xEC));
+	addInstruction(opcode_rti(0xED));
+	addInstruction(opcode_psh_a(0xF0));
+	addInstruction(opcode_psh_x(0xF1));
+	addInstruction(opcode_psh_y(0xF2));
+	addInstruction(opcode_psh_flags(0xF3));
+	addInstruction(opcode_pop_a(0xF4));
+	addInstruction(opcode_pop_x(0xF5));
+	addInstruction(opcode_pop_y(0xF6));
+	addInstruction(opcode_pop_flags(0xF7));
 }
 
 void cpview::cpu::addInstruction(const instruction& instruction)

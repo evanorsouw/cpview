@@ -40,7 +40,7 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 	, _opcodeaddrmux(reset.getsystem(), 9, 1)
 	, _adder(reset.getsystem(),10)
 	, _addrstore(getsystem(), "ADDRSTORE", 9, 6+10)
-	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 34)
+	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 35)
 {
 	_ctrlstore.setcs(this->getsystem().low());
 	_ctrlstore.setoe(this->getsystem().low());

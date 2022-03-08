@@ -62,6 +62,7 @@ namespace cpview
 		sim::vector selcarry() const { return getDecodedVector("selcarry"); }
 		sim::vector func() const { return getDecodedVector("func"); }
 		sim::wire selregin() const { return getDecodedWire("selregin"); }
+		sim::wire selt2() const { return getDecodedWire("selt2"); }
 		sim::wire aluoe() const { return getDecodedWire("aluoe"); }
 		sim::wire enclkpc() const { return getDecodedWire("clkpc"); }
 		sim::wire enclksp() const { return getDecodedWire("clksp"); }

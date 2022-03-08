@@ -23,7 +23,7 @@ namespace sim
 
     public:
         vector(const vector& rhs) = default;
-        vector(const system &sys, uint32_t n=0);
+        vector(const system& sys, uint32_t n = 0);
         vector(const wire &i0) : vector({ i0 }) {}
         vector(const wire &i1, const wire &i0) : vector({ i1, i0 }) {}
         vector(const wire &i2, const wire &i1, const wire &i0) : vector({ i2,i1,i0 }) {}
@@ -34,7 +34,7 @@ namespace sim
           */
         vector(const std::initializer_list<wire> &inputs);
 
-        /** @return a vetor instance from the provided value and size */
+        /** @return a vector instance from the provided value and size */
         static vector fromLiteral(system &sys, uint32_t n, uint64_t value) {
             return vector(sys, n).setvalue(value);
         }

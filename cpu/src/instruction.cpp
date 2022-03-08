@@ -17,23 +17,24 @@ std::vector<instruction::microstepfield> instruction::_microcodefields = std::ve
 	/* 02 */ {"seladdr",{"pc","sp","tmp1", "tmp2"}},
 	/* 04 */ {"seladdrinc",{"0","1","-1", "bus"}},
 	/* 06 */ {"seladdroff",{"0","1","x","y","tmp2l"}},
-	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","tmp2l"}},
+	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","tmp2h","tmp2l"}},
 	/* 13 */ {"selalub",{"0","1","-1","bus"}},
 	/* 15 */ {"selcarry",{"0","1","flags"}},
 	/* 17 */ {"selregin",{"bus","alu"}},
-	/* 18 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
-	/* 22 */ {"aluoe",{"0","1"}},
-	/* 23 */ {"clkpc",{"0","1"}},
-	/* 24 */ {"clksp",{"0","1"}},
-	/* 25 */ {"clktmp1",{"0","1"}},
-	/* 26 */ {"clktmp2h",{"0","1"}},
-	/* 27 */ {"clktmp2l",{"0","1"}},
-	/* 28 */ {"clka",{"0","1"}},
-	/* 29 */ {"clkx",{"0","1"}},
-	/* 30 */ {"clky",{"0","1"}},
-	/* 31 */ {"clknz",{"0","1"}},
-	/* 32 */ {"clkc",{"0","1"}},
-	/* 33 */ {"clkload",{"0","1"}}
+	/* 18 */ {"selt2",{"data","addr"}},
+	/* 19 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	/* 23 */ {"aluoe",{"0","1"}},
+	/* 24 */ {"clkpc",{"0","1"}},
+	/* 25 */ {"clksp",{"0","1"}},
+	/* 26 */ {"clktmp1",{"0","1"}},
+	/* 27 */ {"clktmp2h",{"0","1"}},
+	/* 28 */ {"clktmp2l",{"0","1"}},
+	/* 29 */ {"clka",{"0","1"}},
+	/* 30 */ {"clkx",{"0","1"}},
+	/* 31 */ {"clky",{"0","1"}},
+	/* 32 */ {"clknz",{"0","1"}},
+	/* 33 */ {"clkc",{"0","1"}},
+	/* 34 */ {"clkload",{"0","1"}}
 };
 
 std::vector<conditionvalue> instruction::_conditions = std::vector<conditionvalue>{
@@ -181,6 +182,12 @@ instruction& instruction::regin(const char* sel)
 {
 	return addMaskToStep(getmask("selregin", sel));
 }
+
+instruction& instruction::t2(const char* sel)
+{
+	return addMaskToStep(getmask("selt2", sel));
+}
+
 
 instruction& instruction::aluoe()
 {

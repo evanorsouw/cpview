@@ -78,7 +78,7 @@ int main()
 	sim::clock clk(sys, "CLK", 50);
 	cpview::cpu cpu(clk, reset);
 
-	cpu.controlstore().dump(std::cout);
+	//cpu.controlstore().dump(std::cout);
 
 	memory ram(sys, "RAM", 16, 8);
 	cpu.databus().connect(ram);
@@ -89,25 +89,17 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x10);  // mov a, #56
-	ram.setword(is++, 56);
-	ram.setword(is++, 0x90);  // psh a
-	ram.setword(is++, 0x10);  // mov a, #56
-	ram.setword(is++, 57);
-	ram.setword(is++, 0x90);  // psh a
-	ram.setword(is++, 0x10);  // mov a, #58
-	ram.setword(is++, 58);
-	ram.setword(is++, 0x90);  // psh a
-	ram.setword(is++, 0x19);  // mov a, sp+1
+	ram.setword(is++, 0x04);
+	ram.setword(is++, 0x33);
+	ram.setword(is++, 0x09);
+	ram.setword(is++, 0x10);
+	ram.setword(is++, 0x00);
 	ram.setword(is++, 1);
 	ram.setword(is++, 1);
 	ram.setword(is++, 1);
 	ram.setword(is++, 1);
 
-	ram.setword(0x1234, 0x23);
-	ram.setword(0x1235, 0x24);
-
-	ram.setword(0x2324, 0x65);
+	ram.setword(0x1000, 0x55, 0xFF);
 
 	auto instructions = cpu.instructions();
 
@@ -133,6 +125,7 @@ int main()
 			<< " tmp1:" << ashex(cpu.tmp1())
 			<< " tmp2:" << ashex(cpu.tmp2())
 			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
+			<< " ram@1000: " << ram.getword(0x1000) << " " << ram.getword(0x1001)
 			<< std::endl;
 
 		if (cpu.instructionstart())

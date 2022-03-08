@@ -15,8 +15,8 @@ instruction opcode_and_a_indidx(uint8_t opcode)
 		.nextStep()
 		.addr("tmp1").addroff(0).busrd().clock("tmp2l")
 		.nextStep()
+		.func("and").alua("a").alub("bus").regin("alu").clock("a", "nz")
 		.addr("tmp2").addroff("x").busrd()
-		.func("and").alua("a").alub("bus").regin("alu").clock("a", "nz")//.flags("calc")
 		.nextStep()
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }
