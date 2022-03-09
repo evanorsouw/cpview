@@ -47,10 +47,10 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	
 	vector flags = flagsnz.q().append(flagsc.q()).append(vector(sys, 5).setvalue(0));
 	mux muxalua("ALUMUXA", _controlstore->selalua(), {
-		pc.q().sub(0,8),
 		pc.q().sub(8,8),
-		sp.q().sub(0,8),
+		pc.q().sub(0,8),
 		sp.q().sub(8,8),
+		sp.q().sub(0,8),
 		acc, x, y, flags, tmp2h, tmp2l
 		});
 	mux muxalub("ALUMUXB", _controlstore->selalub(), {

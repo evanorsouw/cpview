@@ -26,8 +26,8 @@ TEST(cpu_tests, opcode_jir_abs)
     // assert
     EXPECT_EQ(cycles, 9 + cpu.getInstruction("nop").cycles());
     verifyRegisters(cpu, 12, 0xFFF9, 200, 1, 50, FLAGS_N);
-    EXPECT_EQ(ram.getword(0xFFFF), 0x00);
-    EXPECT_EQ(ram.getword(0xFFFE), 0x09);
+    EXPECT_EQ(ram.getword(0xFFFF), 0x09);
+    EXPECT_EQ(ram.getword(0xFFFE), 0x00);
     EXPECT_EQ(ram.getword(0xFFFD), 200);
     EXPECT_EQ(ram.getword(0xFFFC), 1);
     EXPECT_EQ(ram.getword(0xFFFB), 50);

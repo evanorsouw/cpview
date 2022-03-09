@@ -19,5 +19,5 @@ sim::part::part(const system &sys, const std::string &parttype, const std::strin
 
 sim::system sim::part::getsystem() const
 {
-	return system(_system);
+	return {_system};
 }

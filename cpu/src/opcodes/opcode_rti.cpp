@@ -7,7 +7,7 @@ using namespace cpview;
 instruction opcode_rti(uint8_t opcode)
 {
 	return instruction(opcode, "RTI", operand::None, operand::None)
-		.addr("sp").addroff(1).addrinc(1).busrd().clock("nz", "c", "sp")//.flags("asis")
+		.addr("sp").addroff(1).addrinc(1).busrd().clock("nz", "c", "sp")
 		.nextStep()
 		.addr("sp").addroff(1).addrinc(1).busrd().clock("y", "sp")
 		.nextStep()

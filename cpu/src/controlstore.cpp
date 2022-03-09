@@ -1,6 +1,4 @@
 
-#include <algorithm>
-#include <fstream>
 #include <sstream>
 #include <regex>
 #include <string>
@@ -31,7 +29,7 @@ std::map<const char*, operand> controlstore::_operands = std::map<const char*, o
 	{"PC+<8>",operand::PCRelative}
 };
 
-controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
+controlstore::controlstore(const wire& reset, const wire& clk)
 	: part(reset.getsystem(), "controlstore", "ctrl")
 	, _uaddr(reset.getsystem(), 10)
 	, _condition(reset.getsystem())
@@ -51,14 +49,14 @@ controlstore::controlstore(const sim::wire& reset, const sim::wire& clk)
 	_addrstore.setwe(this->getsystem().high());
 
 	_opcodeaddrmux.setsel(reset);
-	_opcodeaddrmux.setin(0, sim::vector(getsystem(), 9).setvalue(0));
+	_opcodeaddrmux.setin(0, vector::fromLiteral(getsystem(), 9, 0));
 	_addrstore.setaddress(_opcodeaddrmux);
 
 	_uaddr.setclock(clk);
 	_incaddrmux.setsel(lnot(clkload()) & reset);
 	_incaddrmux.setin(0, _addrstore.q().sub(6, 10));
 	_adder.seta(_uaddr);
-	_adder.setb(vector(getsystem(), 10).setvalue(1));
+	_adder.setb(vector::fromLiteral(getsystem(), 10, 1));
 	_incaddrmux.setin(1, _adder);
 	_uaddr.setin(_incaddrmux);
 
