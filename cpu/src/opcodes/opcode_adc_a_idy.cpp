@@ -12,7 +12,7 @@ instruction opcode_adc_a_idy(uint8_t opcode)
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")
 		.nextStep()
 		.addr("tmp2").addroff("y").busrd()
-		.func("adc").alua("a").alub("bus").carry("flags").regin("alu").clock("a", "nz", "c")//.flags("calc")
+		.func("adc").alua("a").alub("bus").carry("flags").regin("alu").clock("a", "nz", "c")
         .nextStep()
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

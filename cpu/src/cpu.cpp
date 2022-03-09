@@ -147,15 +147,17 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_nop(0x01));
 	addInstruction(opcode_sec(0x02));
 	addInstruction(opcode_clc(0x03));
-	addInstruction(opcode_mov_x_imm(0x04));
-	addInstruction(opcode_mov_y_imm(0x05));
 
-	addInstruction(opcode_inp_abs(0x06));
-	addInstruction(opcode_inp_idx(0x07));
-	addInstruction(opcode_inp_idy(0x08));
-	addInstruction(opcode_dep_abs(0x09));
-	addInstruction(opcode_dep_idx(0x0a));
-	addInstruction(opcode_dep_idy(0x0b));
+	addInstruction(opcode_mov_x_imm(0x04));
+	addInstruction(opcode_mov_x_abs(0x05));
+	addInstruction(opcode_mov_x_ind(0x06));
+	addInstruction(opcode_mov_abs_x(0x07));
+	addInstruction(opcode_mov_ind_x(0x08));
+	addInstruction(opcode_mov_y_imm(0x09));
+	addInstruction(opcode_mov_y_abs(0x0a));
+	addInstruction(opcode_mov_y_ind(0x0b));
+	addInstruction(opcode_mov_abs_y(0x0c));
+	addInstruction(opcode_mov_ind_y(0x0d));
 
 	addInstruction(opcode_mov_a_imm(0x10));
 	addInstruction(opcode_mov_a_abs(0x11));
@@ -244,6 +246,19 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_ror_indidy(0x95));
 	addInstruction(opcode_ror_idxind(0x96));
 	addInstruction(opcode_ror_idyind(0x97));
+
+	addInstruction(opcode_inp_abs(0xD0));
+	addInstruction(opcode_inp_idx(0xD1));
+	addInstruction(opcode_inp_idy(0xD2));
+	addInstruction(opcode_dep_abs(0xD3));
+	addInstruction(opcode_dep_idx(0xD4));
+	addInstruction(opcode_dep_idy(0xD5));
+	addInstruction(opcode_inc_x(0xD6));
+	addInstruction(opcode_inc_y(0xD7));
+	addInstruction(opcode_inc_abs(0xD8));
+	addInstruction(opcode_dec_x(0xD9));
+	addInstruction(opcode_dec_y(0xDA));
+	addInstruction(opcode_dec_abs(0xDB));
 
 	addInstruction(opcode_jnc(0xE0));
 	addInstruction(opcode_jns(0xE1));

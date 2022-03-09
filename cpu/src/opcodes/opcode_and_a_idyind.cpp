@@ -16,7 +16,7 @@ instruction opcode_and_a_idyind(uint8_t opcode)
 		.addr("tmp1").addroff("y").busrd().clock("tmp2l")
 		.nextStep()
 		.addr("tmp2").addroff(0).busrd()
-		.func("and").alua("a").alub("bus").regin("alu").clock("a", "nz")//.flags("calc")
+		.func("and").alua("a").alub("bus").regin("alu").clock("a", "nz")
 		.nextStep()
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

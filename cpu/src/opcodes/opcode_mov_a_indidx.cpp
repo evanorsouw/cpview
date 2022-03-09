@@ -15,7 +15,7 @@ instruction opcode_mov_a_indidx(uint8_t opcode)
 		.nextStep()
 		.addr("tmp1").addroff(0).busrd().clock("tmp2l")
 		.nextStep()
-		.addr("tmp2").addroff("x").busrd().func("b").alub("bus").clock("a", "nz")//.flags("calc")
+		.addr("tmp2").addroff("x").busrd().func("b").alub("bus").clock("a", "nz")
 		.nextStep()
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }
