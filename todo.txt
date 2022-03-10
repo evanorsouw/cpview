@@ -11,8 +11,21 @@ INP  -> increment pointer
 		memory after:
 		1230: 00 00 00 00 57 00 00 00
 	
-mov sp,$1234  -> store stack pointer
-mov $1234,sp
+mov sp,<addr>  -> store stack pointer
+mov <addr>,sp
+
+mov a,x
+mov a,y
+mov x,a
+mov y,a
+mov x,y
+mov y,x
+swp a,x
+swp a,y
+swp a,x
+
+cmp 	
+	
 
 
 

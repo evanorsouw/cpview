@@ -5,13 +5,20 @@
 #include <vector>
 #include <QMainWindow>
 #include <QCloseEvent>
+#include <QGraphicsView>
+
+#include "uielement.h"
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
+private:
+    std::shared_ptr<QGraphicsView> _graphicsview;
+    QGraphicsScene _scene;
+
 public:
-    MainWindow();
+    MainWindow(int width, int height);
 
 signals:
     /** @brief signal sent when window is about to terminate */
