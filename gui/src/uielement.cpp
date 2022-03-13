@@ -1,47 +1,331 @@
-
 #include <algorithm>
 
 #include "uielement.h"
+
+#include <set>
 
 using namespace gui;
 
 UIElement::UIElement(QGraphicsItem* parent)
 	: Widget(parent)
+	  , _modified(true)
 {
-	setBoundingRect(10, 10, 80, 30);
 }
 
-UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction, ConnectionSide side, double offset)
+UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<double> sections)
 {
-	offset = std::max(std::min(1.0, offset), 0.0);
+	_sections[side] = sections;
+	_modified = true;
+	return *this;
+}
 
+UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction,
+                                    ConnectionSide side, int iSection)
+{
 	connectionpos p;
 	p.connection = connection;
 	p.direction = direction;
 	p.side = side;
-	p.offset = offset;
+	p.iSection = iSection;
 	_connections.push_back(p);
+
+	_modified = true;
 
 	return *this;
 }
 
-int UIElement::connectionWidth() const
+UIElement& UIElement::setPosition(double x, double y)
 {
-	auto top = std::count_if(_connections.begin(), _connections.end(), [&](const connectionpos& p) {return p.side == ConnectionSide::Top; });
-	auto bottom = std::count_if(_connections.begin(), _connections.end(), [&](const connectionpos& p) {return p.side == ConnectionSide::Bottom; });
-	return static_cast<int>(std::max(top, bottom));
+	_x = x;
+	_y = y;
+	_modified = true;
+	return *this;
 }
 
-int UIElement::connectionHeight() const
+UIElement& UIElement::setAspectRatio(double ar)
 {
-	auto left = std::count_if(_connections.begin(), _connections.end(), [&](const connectionpos& p) {return p.side == ConnectionSide::Left; });
-	auto right = std::count_if(_connections.begin(), _connections.end(), [&](const connectionpos& p) {return p.side == ConnectionSide::Right; });
-	return static_cast<int>(std::max(left, right));
+	_aspectRatio = ar;
+	_aspectRatioSet = true;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setFixedHeight(double h)
+{
+	_fixedHeight = h;
+	_fixedHeightSet = true;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setMinimumWidth(double w)
+{
+	_minimumWidth = w;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setScale(double scale)
+{
+	_scale = scale;
+	_modified = true;
+	return *this;
+}
+
+double UIElement::relativeWidth() const
+{
+	const_cast<UIElement*>(this)->calculateDerivedValues();
+	return _relativeWidth;
+}
+
+double UIElement::relativeHeight() const
+{
+	const_cast<UIElement*>(this)->calculateDerivedValues();
+	return _relativeHeight;
+}
+
+QRectF UIElement::innerBoundingBox() const
+{
+	const_cast<UIElement*>(this)->calculateDerivedValues();
+	return _innerBoundingBox;
+}
+
+QRectF UIElement::outerBoundingBox() const
+{
+	const_cast<UIElement*>(this)->calculateDerivedValues();
+	return _outerBoundingBox;
+}
+
+QPen UIElement::outlinePen()
+{
+	auto pen = QPen(QColor::fromRgb(0, 0, 0), _scale / 10);
+	pen.setCapStyle(Qt::RoundCap);
+	pen.setJoinStyle(Qt::RoundJoin);
+	return pen;
+	//return QPen(QColor::fromRgb(0, 0, 0), 1);
+}
+
+QBrush UIElement::innerBrush()
+{
+	return QBrush(QColor::fromRgb(255, 255, 0));
+}
+
+QFont UIElement::labelFont()
+{
+	return QFont("Arial", _scale / 2);
+}
+
+void UIElement::calculateDerivedValues()
+{
+	if (!_modified)
+		return;
+
+	_modified = false;
+
+	auto topWidth = relativeSize(ConnectionSide::Top);
+	auto bottomWidth = relativeSize(ConnectionSide::Bottom);
+	auto leftHeight = relativeSize(ConnectionSide::Left);
+	auto rightHeight = relativeSize(ConnectionSide::Right);
+
+	auto width = topWidth > bottomWidth ? topWidth : bottomWidth;
+	auto height = leftHeight > rightHeight ? leftHeight : rightHeight;
+	auto scaleWidth = 1.0;
+	auto scaleHeight = 1.0;
+
+	width = std::max(width, _minimumWidth);
+	if (_fixedHeightSet)
+	{
+		height = std::max(height, _fixedHeight);
+	}
+	if (_aspectRatioSet)
+	{
+		auto ar = width / height;
+		if (_fixedHeightSet)
+		{
+			scaleWidth = (ar < _aspectRatio) ? _aspectRatio / ar : ar / _aspectRatio;
+		}
+		else
+		{
+			scaleWidth = (ar < _aspectRatio) ? _aspectRatio / ar : 1;
+			scaleHeight = (ar < _aspectRatio) ? 1 : ar / _aspectRatio;
+		}
+	}
+	_relativeWidth = width * scaleWidth;
+	_relativeHeight = height * scaleHeight;
+
+	_innerBoundingBox = QRectF(_x, _y, _relativeWidth * _scale, _relativeHeight * _scale);
+	_outerBoundingBox = QRectF(_x - 1 * _scale, _y - 1 * _scale, (_relativeWidth + 2) * _scale, (_relativeHeight + 2) * _scale);
+	setBoundingRect(_outerBoundingBox);
+
+	double scaleSide;
+	scaleSide = topWidth > width ? 1 : width / topWidth;
+	updateConnectionOffsets(ConnectionSide::Top, scaleSide * scaleWidth);
+	scaleSide = bottomWidth > width ? 1 : width / bottomWidth;
+	updateConnectionOffsets(ConnectionSide::Bottom, scaleSide * scaleWidth);
+	scaleSide = leftHeight > height ? 1 : height / leftHeight;
+	updateConnectionOffsets(ConnectionSide::Left, scaleSide * scaleHeight);
+	scaleSide = rightHeight > height ? 1 : height / rightHeight;
+	updateConnectionOffsets(ConnectionSide::Right, scaleSide * scaleHeight);
+
+}
+
+double UIElement::prepRelativeSize(ConnectionSide side, std::vector<double>& relativeSectionWidths,
+                                   std::vector<int>& sectionConnections)
+{
+	auto it = _sections.find(side);
+	if (it == _sections.end())
+		return 0;
+
+	relativeSectionWidths = it->second;
+	sectionConnections = std::vector<int>(relativeSectionWidths.size());
+	for (auto& c : _connections)
+	{
+		if (c.side != side)
+			continue;
+		sectionConnections[c.iSection]++;
+	}
+
+	auto largestScale = 0.0;
+	for (auto i = 0u; i < relativeSectionWidths.size(); ++i)
+	{
+		auto n = sectionConnections[i];
+		if (n == 0)
+			continue;
+		auto relWidth = relativeSectionWidths[i];
+		if (relWidth > 0.0)
+		{
+			auto scale = n / relWidth;
+			largestScale = std::max(largestScale, scale);
+		}
+	}
+	return largestScale;
+}
+
+double UIElement::relativeSize(ConnectionSide side)
+{
+	std::vector<double> relativeSectionWidths;
+	std::vector<int> sectionConnections;
+
+	auto relativeControlWidth = 0.0;
+	auto largestScale = prepRelativeSize(side, relativeSectionWidths, sectionConnections);
+	for (auto i = 0u; i < relativeSectionWidths.size(); ++i)
+	{
+		relativeControlWidth +=
+			(relativeSectionWidths[i] == 0.0)
+				? std::max(1, sectionConnections[i])
+				: relativeSectionWidths[i] * largestScale;
+	}
+	return relativeControlWidth;
+}
+
+void UIElement::updateConnectionOffsets(ConnectionSide side, double scale)
+{
+	std::vector<double> relativeSectionWidths;
+	std::vector<int> sectionConnections;
+
+	auto largestScale = prepRelativeSize(side, relativeSectionWidths, sectionConnections);
+
+	auto relativeControlWidth = 0.0;
+	for (auto i = 0u; i < relativeSectionWidths.size(); ++i)
+	{
+		auto relativeSectionWidth = (relativeSectionWidths[i] == 0.0)
+			                            ? std::max(1, sectionConnections[i])
+			                            : relativeSectionWidths[i] * largestScale;
+		relativeSectionWidth *= scale;
+
+		auto offsetStart = relativeControlWidth + (relativeSectionWidth - std::max(0, sectionConnections[i] - 1)) / 2;
+
+		auto iConnection = 0u;
+		for (auto& c : _connections)
+		{
+			if (c.side != side || c.iSection != i)
+				continue;
+
+			c.edgeOffset = offsetStart + iConnection++;
+			c.innerOffset = calculateInnerOffset(side, c.edgeOffset);
+		}
+		relativeControlWidth += relativeSectionWidth;
+	}
+}
+
+void UIElement::scaleCalculatedOffsets(double scale, ConnectionSide side)
+{
+	for (auto& c : _connections)
+	{
+		if (c.side == side)
+		{
+			c.edgeOffset *= scale;
+		}
+	}
+}
+
+void UIElement::paintComponent(QPainter* painter)
+{
+	painter->setPen(outlinePen());
+	painter->fillRect(innerBoundingBox(), innerBrush());
 }
 
 void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget)
 {
-	painter->setRenderHint(QPainter::Antialiasing);
-	painter->drawRoundedRect(boundingRect(), 3, 3);;
-}
+	calculateDerivedValues();
 
+	painter->setRenderHint(QPainter::Antialiasing);
+	auto savedTransform = painter->transform();
+
+	paintComponent(painter);
+
+	auto font = labelFont();
+	painter->setFont(font);
+	QFontMetrics metrics(font);
+	painter->setPen(outlinePen());
+
+	for (auto& c : _connections)
+	{
+		double x1, y1, x2, y2, tx, ty;
+		auto txt = (!c.connection) ? QString() : c.connection->label();
+		auto ts = metrics.size(Qt::TextSingleLine, txt);
+		auto rotate = 0.0;
+		switch (c.side)
+		{
+		case ConnectionSide::Top:
+			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
+			x2 = _innerBoundingBox.left() + c.edgeOffset * _scale;
+			y1 = _innerBoundingBox.top() - c.innerOffset * _scale;
+			y2 = y1 - 1 * _scale;
+			tx = x1 + metrics.descent() + _scale / 8;
+			ty = y1 - ts.width() - _scale / 4;
+			rotate = 90;
+			break;
+		case ConnectionSide::Bottom:
+			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
+			x2 = _innerBoundingBox.left() + c.edgeOffset * _scale;
+			y1 = _innerBoundingBox.bottom() + c.innerOffset * _scale;
+			y2 = y1 + 1 * _scale;
+			tx = x1 + metrics.descent() + _scale / 8;
+			ty = y1 + _scale / 4;
+			rotate = 90;
+			break;
+		case ConnectionSide::Left:
+			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			y2 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			x1 = _innerBoundingBox.left() - c.innerOffset * _scale;
+			x2 = x1 - 1 * _scale;
+			tx = x1 - _scale / 4 - ts.width();
+			ty = y1 - metrics.descent() - _scale / 8;
+			break;
+		case ConnectionSide::Right:
+			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			y2 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			x1 = _innerBoundingBox.right() + c.innerOffset * _scale;
+			x2 = x1 + 1 * _scale;
+			tx = x1 + _scale / 4;
+			ty = y1 - metrics.descent() - _scale / 8;
+			break;
+		}
+		painter->drawLine(x1, y1, x2, y2);
+		painter->translate(tx, ty);
+		painter->rotate(rotate);
+		painter->drawText(0, 0, txt);
+		painter->setTransform(savedTransform);
+	}
+}

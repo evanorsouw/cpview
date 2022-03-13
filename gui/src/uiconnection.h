@@ -3,7 +3,7 @@
 #define _UICONNECTION_H
 
 #include <memory>
-#include <string>
+#include <qstring.h>
 #include <vector>
 
 #include "connectiontype.h"
@@ -11,16 +11,16 @@
 class UIConnection
 {
 private:
-	std::string _label;
+	QString _label;
 	ConnectionType _type;
 
 public:
-	UIConnection(ConnectionType type, const std::string &label="")
+	UIConnection(ConnectionType type, const QString &label="")
 		: _label(label)
 		, _type(type)
 	{ }
 
-	const std::string& label() const { return _label; }
+	const QString& label() const { return _label; }
 	const ConnectionType type() const { return _type; }
 };
 
