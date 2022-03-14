@@ -7,13 +7,10 @@ And::And(QGraphicsItem* parent)
 	: UIElement(parent)
 {
 	setFixedHeight(2);
+	setMinimumWidth(2);
 
 	configureSide(ConnectionSide::Top, { 0 });
 	configureSide(ConnectionSide::Bottom, { 0 });
-
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::Out, ConnectionSide::Top);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Bottom);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Bottom);
 }
 
 void And::paintComponent(QPainter* painter)

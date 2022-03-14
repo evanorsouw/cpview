@@ -4,6 +4,7 @@
 #include "adder.h"
 #include "and.h"
 #include "or.h"
+#include "buffer.h"
 #include "clockedlatch.h"
 #include "mux.h"
 #include "uielement.h"
@@ -18,7 +19,7 @@ MainWindow::MainWindow(int width, int height)
     _graphicsview->rotate(0);
     _graphicsview->setSceneRect(0, 0, width, height);
 
-    auto scale = 12;
+    auto scale = 40;
 
     auto w1 = std::make_shared<UIConnection>(ConnectionType::Wire, "label");
     //auto item1 = new gui::Adder(nullptr);
@@ -50,6 +51,11 @@ MainWindow::MainWindow(int width, int height)
     item6->setPosition(350, 60);
     item6->setScale(scale);
     _scene.addItem(item6);
+
+	auto item7 = new gui::Buffer(nullptr);
+    item7->setPosition(450, 60);
+    item7->setScale(scale);
+    _scene.addItem(item7);
 }
 
 void MainWindow::mousePressEvent(QMouseEvent* event)

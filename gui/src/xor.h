@@ -8,10 +8,15 @@ namespace gui {
 
 class Xor : public UIElement
 {
+private:
 	const double _curveDistanceFactor = 1.2;
+	bool _isXor;
+
+protected:
+	Xor(QGraphicsItem* parent, bool isXor);
 
 public:
-	Xor(QGraphicsItem* parent);
+	Xor(QGraphicsItem* parent) : Xor(parent, true) {}
 
 protected:
 	void paintComponent(QPainter* painter) override;

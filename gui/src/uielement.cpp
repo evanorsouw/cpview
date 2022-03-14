@@ -19,18 +19,30 @@ UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<d
 	return *this;
 }
 
-UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction,
-                                    ConnectionSide side, int iSection)
+UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction, ConnectionSide side, int iSection)
 {
 	connectionpos p;
 	p.connection = connection;
 	p.direction = direction;
 	p.side = side;
 	p.iSection = iSection;
+	p.inverted = false;
 	_connections.push_back(p);
 
 	_modified = true;
 
+	return *this;
+}
+
+UIElement& UIElement::invertConnection(std::shared_ptr<UIConnection> connection, bool invert)
+{
+	for(auto &c : _connections)
+	{
+		if (c.connection == connection)
+		{
+			c.inverted = invert;
+		}
+	}
 	return *this;
 }
 
@@ -108,6 +120,11 @@ QPen UIElement::outlinePen()
 QBrush UIElement::innerBrush()
 {
 	return QBrush(QColor::fromRgb(255, 255, 0));
+}
+
+QBrush UIElement::inverterBrush()
+{
+	return QBrush(QColor::fromRgb(255, 255, 255));
 }
 
 QFont UIElement::labelFont()
@@ -279,9 +296,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 	QFontMetrics metrics(font);
 	painter->setPen(outlinePen());
 
+	auto invertRadius = _scale / 4;
 	for (auto& c : _connections)
 	{
-		double x1, y1, x2, y2, tx, ty;
+		double x1, y1, dx, dy, tx, ty, cx = 0, cy = 0;
 		auto txt = (!c.connection) ? QString() : c.connection->label();
 		auto ts = metrics.size(Qt::TextSingleLine, txt);
 		auto rotate = 0.0;
@@ -289,40 +307,65 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 		{
 		case ConnectionSide::Top:
 			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
-			x2 = _innerBoundingBox.left() + c.edgeOffset * _scale;
 			y1 = _innerBoundingBox.top() - c.innerOffset * _scale;
-			y2 = y1 - 1 * _scale;
+			dx = 0;
+			dy = -1 * _scale;
 			tx = x1 + metrics.descent() + _scale / 8;
 			ty = y1 - ts.width() - _scale / 4;
 			rotate = 90;
+			if (c.inverted)
+			{
+				cx = x1;
+				cy = y1 - invertRadius;
+			}
 			break;
 		case ConnectionSide::Bottom:
 			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
-			x2 = _innerBoundingBox.left() + c.edgeOffset * _scale;
 			y1 = _innerBoundingBox.bottom() + c.innerOffset * _scale;
-			y2 = y1 + 1 * _scale;
+			dx = 0;
+			dy = 1 * _scale;
 			tx = x1 + metrics.descent() + _scale / 8;
 			ty = y1 + _scale / 4;
 			rotate = 90;
+			if (c.inverted)
+			{
+				cx = x1;
+				cy = y1 + invertRadius;
+			}
 			break;
 		case ConnectionSide::Left:
-			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
-			y2 = _innerBoundingBox.top() + c.edgeOffset * _scale;
 			x1 = _innerBoundingBox.left() - c.innerOffset * _scale;
-			x2 = x1 - 1 * _scale;
+			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			dx = -1 * _scale;
+			dy = 0;
 			tx = x1 - _scale / 4 - ts.width();
 			ty = y1 - metrics.descent() - _scale / 8;
+			if (c.inverted)
+			{
+				cx = x1 - invertRadius;
+				cy = y1;
+			}
 			break;
 		case ConnectionSide::Right:
-			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
-			y2 = _innerBoundingBox.top() + c.edgeOffset * _scale;
 			x1 = _innerBoundingBox.right() + c.innerOffset * _scale;
-			x2 = x1 + 1 * _scale;
+			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
+			dx = 1 * _scale;
+			dy = 0;
 			tx = x1 + _scale / 4;
 			ty = y1 - metrics.descent() - _scale / 8;
+			if (c.inverted)
+			{
+				cx = x1 + invertRadius;
+				cy = y1;
+			}
 			break;
 		}
-		painter->drawLine(x1, y1, x2, y2);
+		painter->drawLine(x1, y1, x1+dx, y1+dy);
+		if (c.inverted)
+		{
+			painter->setBrush(inverterBrush());
+			painter->drawEllipse(QPointF(cx, cy), invertRadius, invertRadius);
+		}
 		painter->translate(tx, ty);
 		painter->rotate(rotate);
 		painter->drawText(0, 0, txt);

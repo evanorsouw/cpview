@@ -10,9 +10,6 @@ class Or : public Xor
 {
 public:
 	Or(QGraphicsItem* parent);
-
-protected:
-	void paintComponent(QPainter* painter) override;
 };
 
 }

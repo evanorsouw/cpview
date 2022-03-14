@@ -24,6 +24,7 @@ private:
 		ConnectionDirection direction;
 		ConnectionSide side;
 		uint iSection;
+		bool inverted;
 		double edgeOffset;
 		double innerOffset;
 	};
@@ -63,6 +64,7 @@ protected:
 
 	UIElement& configureSide(ConnectionSide side, std::initializer_list<double> sections);
 	UIElement& addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction, ConnectionSide side, int iSection = 0);
+	UIElement& invertConnection(std::shared_ptr<UIConnection> connection, bool invert = true);
 
 	double relativeWidth() const;
 	double relativeHeight() const;
@@ -71,6 +73,7 @@ protected:
 
 	QPen outlinePen();
 	QBrush innerBrush();
+	QBrush inverterBrush();
 	QFont labelFont();
 
 	// QGraphicsItems overrides

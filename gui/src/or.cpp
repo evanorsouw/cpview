@@ -5,12 +5,8 @@
 using namespace gui;
 
 Or::Or(QGraphicsItem* parent)
-	: Xor(parent)
+	: Xor(parent, false)
 {
 	setFixedHeight(2);
-}
-
-void Or::paintComponent(QPainter* painter)
-{
-	doPaint(painter, false);
+	setMinimumWidth(2);
 }
