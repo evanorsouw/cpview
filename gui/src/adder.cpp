@@ -14,9 +14,9 @@ Adder::Adder(QGraphicsItem* parent)
 	configureSide(ConnectionSide::Left, { 0 });
 	configureSide(ConnectionSide::Right, { 0 });
 
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Left);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Right);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::Out, ConnectionSide::Bottom);
+	addConnection(std::shared_ptr<UIConnection>(), "", ConnectionDirection::In, ConnectionSide::Left);
+	addConnection(std::shared_ptr<UIConnection>(), "", ConnectionDirection::In, ConnectionSide::Right);
+	addConnection(std::shared_ptr<UIConnection>(), "", ConnectionDirection::Out, ConnectionSide::Bottom);
 }
 
 void Adder::paintComponent(QPainter* painter)

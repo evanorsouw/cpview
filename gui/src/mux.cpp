@@ -6,18 +6,18 @@ using namespace gui;
 Mux::Mux(QGraphicsItem *parent)
 	: UIElement(parent)
 {
-	setFixedHeight(2);
-	setMinimumWidth(4);
-	_sideCoef = 0.2;
+	setFixedHeight(4);
+	setMinimumWidth(9);
+	_sideCoef = 0.3;
 
 	configureSide(ConnectionSide::Left, { 0 });
 	configureSide(ConnectionSide::Top, { 0 });
 	configureSide(ConnectionSide::Bottom, { 0,0 });
 
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Left);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Bottom, 0);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Bottom, 1);
-	addConnection(std::shared_ptr<UIConnection>(), ConnectionDirection::In, ConnectionSide::Top);
+	addConnection(std::shared_ptr<UIConnection>(), "sel", ConnectionDirection::In, ConnectionSide::Left);
+	addConnection(std::shared_ptr<UIConnection>(), "i0", ConnectionDirection::In, ConnectionSide::Bottom, 0);
+	addConnection(std::shared_ptr<UIConnection>(), "i1", ConnectionDirection::In, ConnectionSide::Bottom, 1);
+	addConnection(std::shared_ptr<UIConnection>(), "Out", ConnectionDirection::In, ConnectionSide::Top);
 }
 
 void Mux::paintComponent(QPainter *painter)

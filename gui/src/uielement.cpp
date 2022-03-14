@@ -19,10 +19,11 @@ UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<d
 	return *this;
 }
 
-UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction, ConnectionSide side, int iSection)
+UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, QString name, ConnectionDirection direction, ConnectionSide side, int iSection)
 {
 	connectionpos p;
 	p.connection = connection;
+	p.name = name;
 	p.direction = direction;
 	p.side = side;
 	p.iSection = iSection;
@@ -129,7 +130,7 @@ QBrush UIElement::inverterBrush()
 
 QFont UIElement::labelFont()
 {
-	return QFont("Arial", _scale / 2);
+	return QFont("Sans Serif", _scale / 2);
 }
 
 void UIElement::calculateDerivedValues()
@@ -299,9 +300,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 	auto invertRadius = _scale / 4;
 	for (auto& c : _connections)
 	{
-		double x1, y1, dx, dy, tx, ty, cx = 0, cy = 0;
-		auto txt = (!c.connection) ? QString() : c.connection->label();
-		auto ts = metrics.size(Qt::TextSingleLine, txt);
+		double x1, y1, dx, dy, lx, ly, nx = 0, ny = 0, cx, cy;
+		auto txt = (!c.connection) ? QString("label") : c.connection->label();
+		auto ls = metrics.tightBoundingRect(txt);
+		auto ns = metrics.tightBoundingRect(c.name);
 		auto rotate = 0.0;
 		switch (c.side)
 		{
@@ -310,8 +312,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 			y1 = _innerBoundingBox.top() - c.innerOffset * _scale;
 			dx = 0;
 			dy = -1 * _scale;
-			tx = x1 + metrics.descent() + _scale / 8;
-			ty = y1 - ts.width() - _scale / 4;
+			lx = x1 + metrics.descent() + _scale / 8;
+			ly = y1 - ls.width() - _scale / 4;
+			nx = x1 - ns.width() / 2;
+			ny = y1 + ns.height() + _scale / 4;
 			rotate = 90;
 			if (c.inverted)
 			{
@@ -324,8 +328,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 			y1 = _innerBoundingBox.bottom() + c.innerOffset * _scale;
 			dx = 0;
 			dy = 1 * _scale;
-			tx = x1 + metrics.descent() + _scale / 8;
-			ty = y1 + _scale / 4;
+			lx = x1 + metrics.descent() + _scale / 8;
+			ly = y1 + _scale / 4;
+			nx = x1 - ns.width() / 2;
+			ny = y1 - _scale / 4;
 			rotate = 90;
 			if (c.inverted)
 			{
@@ -338,8 +344,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
 			dx = -1 * _scale;
 			dy = 0;
-			tx = x1 - _scale / 4 - ts.width();
-			ty = y1 - metrics.descent() - _scale / 8;
+			lx = x1 - _scale / 4 - ls.width();
+			ly = y1 - metrics.descent() - _scale / 8;
+			nx = x1 + _scale / 4;
+			ny = y1 + ns.height() / 2;
 			if (c.inverted)
 			{
 				cx = x1 - invertRadius;
@@ -351,8 +359,10 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
 			dx = 1 * _scale;
 			dy = 0;
-			tx = x1 + _scale / 4;
-			ty = y1 - metrics.descent() - _scale / 8;
+			lx = x1 + _scale / 4;
+			ly = y1 - metrics.descent() - _scale / 8;
+			nx = x1 - ns.width() - _scale / 4;
+			ny = y1 + ns.height() / 2;
 			if (c.inverted)
 			{
 				cx = x1 + invertRadius;
@@ -360,13 +370,15 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 			}
 			break;
 		}
-		painter->drawLine(x1, y1, x1+dx, y1+dy);
+		painter->drawLine(x1, y1, x1 + dx, y1 + dy);
 		if (c.inverted)
 		{
 			painter->setBrush(inverterBrush());
 			painter->drawEllipse(QPointF(cx, cy), invertRadius, invertRadius);
 		}
-		painter->translate(tx, ty);
+		painter->drawText(nx, ny, c.name);
+
+		painter->translate(lx, ly);
 		painter->rotate(rotate);
 		painter->drawText(0, 0, txt);
 		painter->setTransform(savedTransform);

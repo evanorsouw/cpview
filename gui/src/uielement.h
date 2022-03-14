@@ -21,6 +21,7 @@ private:
 	struct connectionpos
 	{
 		std::shared_ptr<UIConnection> connection;
+		QString name;
 		ConnectionDirection direction;
 		ConnectionSide side;
 		uint iSection;
@@ -63,7 +64,7 @@ protected:
 	UIElement& setMinimumWidth(double w);
 
 	UIElement& configureSide(ConnectionSide side, std::initializer_list<double> sections);
-	UIElement& addConnection(std::shared_ptr<UIConnection> connection, ConnectionDirection direction, ConnectionSide side, int iSection = 0);
+	UIElement& addConnection(std::shared_ptr<UIConnection> connection, QString name, ConnectionDirection direction, ConnectionSide side, int iSection = 0);
 	UIElement& invertConnection(std::shared_ptr<UIConnection> connection, bool invert = true);
 
 	double relativeWidth() const;
