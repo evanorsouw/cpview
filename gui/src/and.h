@@ -9,7 +9,7 @@ namespace gui {
 class And : public UIElement
 {
 public:
-	And(QGraphicsItem* parent);
+	And(QGraphicsItem* parent = nullptr);
 
 protected:
 	void paintComponent(QPainter* painter) override;

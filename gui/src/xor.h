@@ -16,7 +16,7 @@ protected:
 	Xor(QGraphicsItem* parent, bool isXor);
 
 public:
-	Xor(QGraphicsItem* parent) : Xor(parent, true) {}
+	Xor(QGraphicsItem* parent = nullptr) : Xor(parent, true) {}
 
 protected:
 	void paintComponent(QPainter* painter) override;

@@ -12,7 +12,8 @@ private:
 	double _sideCoef;
 
 public:
-	Mux(QGraphicsItem* parent);
+	Mux(QGraphicsItem* parent = nullptr);
+	Mux(double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
 	void paintComponent(QPainter* painter) override;

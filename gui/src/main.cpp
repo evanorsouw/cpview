@@ -6,7 +6,7 @@ int main(int argc, char* argv[])
 {
     QApplication a(argc, argv);
 
-    MainWindow mainwindow(1200,600);
+    MainWindow mainwindow(2000,800);
 
     mainwindow.show();
 

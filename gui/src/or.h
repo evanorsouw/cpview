@@ -9,7 +9,7 @@ namespace gui {
 class Or : public Xor
 {
 public:
-	Or(QGraphicsItem* parent);
+	Or(QGraphicsItem* parent = nullptr);
 };
 
 }

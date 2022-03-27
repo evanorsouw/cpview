@@ -1,5 +1,4 @@
 
-#include <QtMath>
 #include "or.h"
 
 using namespace gui;

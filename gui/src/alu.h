@@ -12,7 +12,8 @@ private:
 	double _sideRc;
 
 public:
-	Alu(QGraphicsItem* parent);
+	Alu(QGraphicsItem* parent = nullptr) : Alu(10,5,parent) {}
+	Alu(double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
 	void paintComponent(QPainter* painter) override;

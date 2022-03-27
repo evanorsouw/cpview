@@ -15,12 +15,11 @@ And::And(QGraphicsItem* parent)
 
 void And::paintComponent(QPainter* painter)
 {
-	auto ib = innerBoundingBox();
-	auto dx = ib.width();
-	auto dy = ib.height();
+	auto dx = getWidth() * getScale();
+	auto dy = getHeight() * getScale();
 	auto dc = std::min(dx, dy);
-	auto x = ib.left();
-	auto y = ib.top();
+	auto x = getLeft() * getScale();
+	auto y = getTop() * getScale();
 
 	painter->setBrush(innerBrush());
 	painter->setPen(outlinePen());

@@ -16,17 +16,16 @@ Xor::Xor(QGraphicsItem* parent, bool isXor)
 
 void Xor::paintComponent(QPainter* painter)
 {
-	auto ib = innerBoundingBox();
-	auto dx = ib.width();
-	auto dy2 = ib.height() / (_isXor ? _curveDistanceFactor : 1);
+	auto dx = getWidth() * getScale();
+	auto dy2 = getHeight() * getScale() / (_isXor ? _curveDistanceFactor : 1);
 	auto dy = dy2 * 0.7;
-	auto x = ib.left();
-	auto y = ib.top();
+	auto x = getLeft() * getScale();
+	auto y = getTop() * getScale();
 
 	painter->setBrush(innerBrush());
 	painter->setPen(outlinePen());
 
-	// the sides the the or-gate consist of 45 degrees arcs.
+	// the sides of the or-gate consist of 45 degrees arcs.
 	auto cs = cos(M_PI / 4);
 	auto diameterx = dx / (1 - cs);
 	auto diametery = 2 * dy / cs;
@@ -61,7 +60,7 @@ double Xor::calculateInnerOffset(ConnectionSide side, double edgeOffset)
 	if (side != ConnectionSide::Bottom)
 		return 0.0;
 
-	auto dx = relativeWidth();
+	auto dx = getWidth();
 	edgeOffset -= dx / 2;
 
 	// calculate diameter same way as it is done in paintComponent()
@@ -75,5 +74,5 @@ double Xor::calculateInnerOffset(ConnectionSide side, double edgeOffset)
 	auto abVar = std::acos(edgeOffset / radius);
 	auto dyVar = (1 - std::sin(abVar)) * radius;
 
-	return -dyFixed + dyVar;
+	return -dyFixed + dyVar + 0.1;
 }

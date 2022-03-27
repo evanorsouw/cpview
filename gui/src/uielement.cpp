@@ -8,8 +8,12 @@ using namespace gui;
 
 UIElement::UIElement(QGraphicsItem* parent)
 	: Widget(parent)
-	  , _modified(true)
+	, _modified(true)
 {
+	configureSide(ConnectionSide::Top, { 0 });
+	configureSide(ConnectionSide::Bottom, { 0 });
+	configureSide(ConnectionSide::Left, { 0 });
+	configureSide(ConnectionSide::Right, { 0 });
 }
 
 UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<double> sections)
@@ -19,7 +23,7 @@ UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<d
 	return *this;
 }
 
-UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, QString name, ConnectionDirection direction, ConnectionSide side, int iSection)
+UIElement& UIElement::addConnection(const UIConnection &connection, QString name, ConnectionDirection direction, ConnectionFlags flags, ConnectionSide side, int iSection)
 {
 	connectionpos p;
 	p.connection = connection;
@@ -27,7 +31,7 @@ UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, QS
 	p.direction = direction;
 	p.side = side;
 	p.iSection = iSection;
-	p.inverted = false;
+	p.flags = flags;
 	_connections.push_back(p);
 
 	_modified = true;
@@ -35,22 +39,36 @@ UIElement& UIElement::addConnection(std::shared_ptr<UIConnection> connection, QS
 	return *this;
 }
 
-UIElement& UIElement::invertConnection(std::shared_ptr<UIConnection> connection, bool invert)
-{
-	for(auto &c : _connections)
-	{
-		if (c.connection == connection)
-		{
-			c.inverted = invert;
-		}
-	}
-	return *this;
-}
-
-UIElement& UIElement::setPosition(double x, double y)
+UIElement& UIElement::setCenterPosition(double x, double y)
 {
 	_x = x;
 	_y = y;
+	_xyPos = xypos::center;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setTopLeftPosition(double x, double y)
+{
+	_x = x;
+	_y = y;
+	_xyPos = xypos::topleft;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setBottomLeftPosition(double x, double y)
+{
+	_x = x;
+	_y = y;
+	_xyPos = xypos::bottomleft;
+	_modified = true;
+	return *this;
+}
+
+UIElement& UIElement::setOrientation(Orientation o)
+{
+	_orientation = o;
 	_modified = true;
 	return *this;
 }
@@ -76,25 +94,6 @@ UIElement& UIElement::setMinimumWidth(double w)
 	_minimumWidth = w;
 	_modified = true;
 	return *this;
-}
-
-UIElement& UIElement::setScale(double scale)
-{
-	_scale = scale;
-	_modified = true;
-	return *this;
-}
-
-double UIElement::relativeWidth() const
-{
-	const_cast<UIElement*>(this)->calculateDerivedValues();
-	return _relativeWidth;
-}
-
-double UIElement::relativeHeight() const
-{
-	const_cast<UIElement*>(this)->calculateDerivedValues();
-	return _relativeHeight;
 }
 
 QRectF UIElement::innerBoundingBox() const
@@ -130,7 +129,7 @@ QBrush UIElement::inverterBrush()
 
 QFont UIElement::labelFont()
 {
-	return QFont("Sans Serif", _scale / 2);
+	return QFont("Sans Serif", 4);
 }
 
 void UIElement::calculateDerivedValues()
@@ -168,11 +167,22 @@ void UIElement::calculateDerivedValues()
 			scaleHeight = (ar < _aspectRatio) ? 1 : ar / _aspectRatio;
 		}
 	}
-	_relativeWidth = width * scaleWidth;
-	_relativeHeight = height * scaleHeight;
+	_width = width * scaleWidth;
+	_height = height * scaleHeight;
 
-	_innerBoundingBox = QRectF(_x, _y, _relativeWidth * _scale, _relativeHeight * _scale);
-	_outerBoundingBox = QRectF(_x - 1 * _scale, _y - 1 * _scale, (_relativeWidth + 2) * _scale, (_relativeHeight + 2) * _scale);
+	switch (_xyPos)
+	{
+	case xypos::center:
+		_innerBoundingBox = QRectF(_x - _width / 2, _y - _height / 2, _width, _height);
+		break;
+	case xypos::topleft:
+		_innerBoundingBox = QRectF(_x, _y, _width, _height);
+		break;
+	case xypos::bottomleft:
+		_innerBoundingBox = QRectF(_x, _y - _height, _width, _height);
+		break;
+	}
+	_outerBoundingBox = _innerBoundingBox.adjusted(-1, -1, 1, 1);
 	setBoundingRect(_outerBoundingBox);
 
 	double scaleSide;
@@ -184,11 +194,9 @@ void UIElement::calculateDerivedValues()
 	updateConnectionOffsets(ConnectionSide::Left, scaleSide * scaleHeight);
 	scaleSide = rightHeight > height ? 1 : height / rightHeight;
 	updateConnectionOffsets(ConnectionSide::Right, scaleSide * scaleHeight);
-
 }
 
-double UIElement::prepRelativeSize(ConnectionSide side, std::vector<double>& relativeSectionWidths,
-                                   std::vector<int>& sectionConnections)
+double UIElement::prepRelativeSize(ConnectionSide side, std::vector<double>& relativeSectionWidths, std::vector<int>& sectionConnections)
 {
 	auto it = _sections.find(side);
 	if (it == _sections.end())
@@ -287,6 +295,27 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 {
 	calculateDerivedValues();
 
+	switch (_orientation)
+	{
+	case Orientation::Left:
+		painter->translate(getCenterPosition() * _scale);
+		painter->rotate(-90);
+		painter->translate(getCenterPosition() * -_scale);
+		break;
+	case Orientation::Right:
+		painter->translate(getCenterPosition() * _scale);
+		painter->rotate(90);
+		painter->translate(getCenterPosition() * -_scale);
+		break;
+	case Orientation::Up:
+		break;
+	case Orientation::Down:
+		painter->translate(getCenterPosition() * _scale);
+		painter->rotate(180);
+		painter->translate(getCenterPosition() * -_scale);
+		break;
+	}
+
 	painter->setRenderHint(QPainter::Antialiasing);
 	auto savedTransform = painter->transform();
 
@@ -295,92 +324,100 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 	auto font = labelFont();
 	painter->setFont(font);
 	QFontMetrics metrics(font);
+	auto descent = metrics.descent() / _scale;
 	painter->setPen(outlinePen());
 
-	auto invertRadius = _scale / 4;
+	auto invertRadius = 0.25;
 	for (auto& c : _connections)
 	{
 		double x1, y1, dx, dy, lx, ly, nx = 0, ny = 0, cx, cy;
-		auto txt = (!c.connection) ? QString("label") : c.connection->label();
-		auto ls = metrics.tightBoundingRect(txt);
-		auto ns = metrics.tightBoundingRect(c.name);
+		auto txt = (!c) ? QString() : c.connection.label();
+		auto m = metrics.tightBoundingRect(txt);
+		auto lwidth = m.width() / _scale;
+		m = metrics.tightBoundingRect(c.name);
+		auto nwidth = m.width() / _scale;
+		auto nheight = m.height() / _scale;
 		auto rotate = 0.0;
 		switch (c.side)
 		{
 		case ConnectionSide::Top:
-			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
-			y1 = _innerBoundingBox.top() - c.innerOffset * _scale;
+			x1 = getLeft() + c.edgeOffset;
+			y1 = getTop() - c.innerOffset;
 			dx = 0;
-			dy = -1 * _scale;
-			lx = x1 + metrics.descent() + _scale / 8;
-			ly = y1 - ls.width() - _scale / 4;
-			nx = x1 - ns.width() / 2;
-			ny = y1 + ns.height() + _scale / 4;
+			dy = -1;
+			lx = x1 + descent + 0.125;
+			ly = y1 - lwidth - 0.25;
+			nx = x1 - nwidth / 2;
+			ny = y1 + nheight + 0.25;
 			rotate = 90;
-			if (c.inverted)
+			if (c.flags & ConnectionFlags::Inverted)
 			{
 				cx = x1;
 				cy = y1 - invertRadius;
+				ly -= invertRadius * 2;
 			}
 			break;
 		case ConnectionSide::Bottom:
-			x1 = _innerBoundingBox.left() + c.edgeOffset * _scale;
-			y1 = _innerBoundingBox.bottom() + c.innerOffset * _scale;
+			x1 = getLeft() + c.edgeOffset;
+			y1 = getTop() + getHeight() + c.innerOffset;
 			dx = 0;
-			dy = 1 * _scale;
-			lx = x1 + metrics.descent() + _scale / 8;
-			ly = y1 + _scale / 4;
-			nx = x1 - ns.width() / 2;
-			ny = y1 - _scale / 4;
+			dy = 1;
+			lx = x1 + descent + 0.125;
+			ly = y1 + 0.25;
+			nx = x1 - nwidth / 2;
+			ny = y1 - 0.25;
 			rotate = 90;
-			if (c.inverted)
+			if (c.flags & ConnectionFlags::Inverted)
 			{
 				cx = x1;
 				cy = y1 + invertRadius;
+				ly += invertRadius * 2;
 			}
 			break;
 		case ConnectionSide::Left:
-			x1 = _innerBoundingBox.left() - c.innerOffset * _scale;
-			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
-			dx = -1 * _scale;
+			x1 = getLeft() - c.innerOffset;
+			y1 = getTop() + c.edgeOffset;
+			dx = -1;
 			dy = 0;
-			lx = x1 - _scale / 4 - ls.width();
-			ly = y1 - metrics.descent() - _scale / 8;
-			nx = x1 + _scale / 4;
-			ny = y1 + ns.height() / 2;
-			if (c.inverted)
+			lx = x1 - 0.25 - lwidth;
+			ly = y1 - descent - 0.125;
+			nx = x1 + 0.25;
+			ny = y1 + nheight / 2;
+			if (c.flags & ConnectionFlags::Inverted)
 			{
 				cx = x1 - invertRadius;
 				cy = y1;
+				lx += invertRadius * 2;
 			}
 			break;
 		case ConnectionSide::Right:
-			x1 = _innerBoundingBox.right() + c.innerOffset * _scale;
-			y1 = _innerBoundingBox.top() + c.edgeOffset * _scale;
-			dx = 1 * _scale;
+			x1 = getLeft() + getWidth() + c.innerOffset;
+			y1 = getTop() + c.edgeOffset;
+			dx = 1;
 			dy = 0;
-			lx = x1 + _scale / 4;
-			ly = y1 - metrics.descent() - _scale / 8;
-			nx = x1 - ns.width() - _scale / 4;
-			ny = y1 + ns.height() / 2;
-			if (c.inverted)
+			lx = x1 + 0.25;
+			ly = y1 - descent - 0.125;
+			nx = x1 - nwidth - 0.25;
+			ny = y1 + nheight / 2;
+			if (c.flags & ConnectionFlags::Inverted)
 			{
 				cx = x1 + invertRadius;
 				cy = y1;
+				lx -= invertRadius * 2;
 			}
 			break;
 		}
-		painter->drawLine(x1, y1, x1 + dx, y1 + dy);
-		if (c.inverted)
+		painter->drawLine(x1 * _scale, y1 * _scale, (x1 + dx) * _scale, (y1 + dy) * _scale);
+		if (c.flags & ConnectionFlags::Inverted)
 		{
 			painter->setBrush(inverterBrush());
-			painter->drawEllipse(QPointF(cx, cy), invertRadius, invertRadius);
+			painter->drawEllipse(QPointF(cx * _scale, cy * _scale), invertRadius * _scale, invertRadius * _scale);
 		}
-		painter->drawText(nx, ny, c.name);
-
-		painter->translate(lx, ly);
+		painter->drawText(QPointF(nx * _scale, ny * _scale), c.name);
+		painter->translate(lx * _scale, ly * _scale);
 		painter->rotate(rotate);
 		painter->drawText(0, 0, txt);
 		painter->setTransform(savedTransform);
 	}
 }
+
