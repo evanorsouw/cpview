@@ -25,6 +25,8 @@ signals:
     void terminating();
 
 private:
+    void addTestElements();
+    void addElements();
     void mousePressEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;

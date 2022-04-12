@@ -3,9 +3,10 @@
 
 using namespace gui;
 
-Alu::Alu(double width, double height, QGraphicsItem *parent)
+Alu::Alu(const std::string name, double width, double height, QGraphicsItem *parent)
 	: UIElement(parent)
 {
+	setName(name);
 	setFixedHeight(height);
 	setMinimumWidth(width);
 	_sideRc = 2;
@@ -26,13 +27,14 @@ void Alu::paintComponent(QPainter* painter)
 	painter->setPen(outlinePen());
 
 	QPainterPath path;
+	int n = 4;
 	path.moveTo(x, y + dy);
 	path.lineTo(x + dy / _sideRc, y);
 	path.lineTo(x + dx - dy / _sideRc, y);
 	path.lineTo(x + dx, y + dy);
-	path.lineTo(x + dx / 5 * 3, y + dy);
-	path.lineTo(x + dx / 2, y + dy - _sideRc * (dx / 10));
-	path.lineTo(x + dx / 5 * 2, y + dy);
+	path.lineTo(x + dx / (n * 2 + 1) * (n + 1), y + dy);
+	path.lineTo(x + dx / 2, y + dy - _sideRc * (dx / ((n * 2 + 1) * 2)));
+	path.lineTo(x + dx / (n * 2 + 1) * n, y + dy);
 	path.closeSubpath();
 	painter->drawPath(path);
 }

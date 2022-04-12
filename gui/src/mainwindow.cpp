@@ -17,11 +17,11 @@ MainWindow::MainWindow(int width, int height)
     _graphicsview = std::make_shared<QGraphicsView>(this);
     setCentralWidget(_graphicsview.get());
     _graphicsview->setScene(&_scene);
-    _graphicsview->scale(scale, scale);
+    //_graphicsview->scale(scale, scale);
     _graphicsview->rotate(0);
-    _graphicsview->setSceneRect(0, 0, width / scale, height / scale);
+    _graphicsview->setSceneRect(0, 0, width, height);
 
-    QImage backgroundImg(10, 10, QImage::Format_RGB32);
+    QImage backgroundImg(20, 20, QImage::Format_RGB32);
     backgroundImg.fill(QColor::fromRgb(255, 255, 255));
     QPainter painter(&backgroundImg);
     painter.setRenderHint(QPainter::Antialiasing);
@@ -33,6 +33,12 @@ MainWindow::MainWindow(int width, int height)
     QBrush brush(backgroundImg);
     _graphicsview->setBackgroundBrush(brush);
 
+    //addTestElements();
+    addElements();
+}
+
+void MainWindow::addElements()
+{
     auto cpch = gui::UIConnection::create(gui::ConnectionType::Vector, "PCH");
     auto cpcl = gui::UIConnection::create(gui::ConnectionType::Vector, "PCL");
     auto csph = gui::UIConnection::create(gui::ConnectionType::Vector, "SPH");
@@ -48,7 +54,7 @@ MainWindow::MainWindow(int width, int height)
 
     auto cgnd = gui::UIConnection::create(gui::ConnectionType::Wire, "GND");
 
-    auto latchpc = new gui::Block(5, 2);
+    auto latchpc = new gui::Block("PC", 5, 2);
     latchpc->configureSide(gui::ConnectionSide::Top, { 1,1 })
         .setCenterPosition(12, 20)
         .addConnection(cgnd, "0:15", gui::ConnectionDirection::In, gui::ConnectionFlags::Inverted | gui::ConnectionFlags::Clocked, gui::ConnectionSide::Bottom)
@@ -90,7 +96,7 @@ MainWindow::MainWindow(int width, int height)
         .addConnection(cgnd, "0:7", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
         .addConnection(cgnd, "0:7", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 0);
 
-    auto muxnextadd = new gui::Mux(5, 2);
+    auto muxnextadd = new gui::Mux("nextadd", 5, 2);
     muxnextadd->setCenterPosition(6, 8)
         .setOrientation(gui::Orientation::Right)
         .addConnection(cgnd, "select", gui::ConnectionDirection::In, gui::ConnectionSide::Left)
@@ -125,7 +131,7 @@ MainWindow::MainWindow(int width, int height)
         .addConnection(cx, "i2", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
         .addConnection(cy, "i3", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom);
 
-    auto muxalua = new gui::Mux(9, 2);
+    auto muxalua = new gui::Mux("alu-a", 9, 2);
     muxalua->setCenterPosition(46, muxseladdr->getCenterY())
         .addConnection(cgnd, "select", gui::ConnectionDirection::In, gui::ConnectionSide::Right)
         .addConnection(cpch, "i0", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
@@ -149,19 +155,19 @@ MainWindow::MainWindow(int width, int height)
         .addConnection(cgnd, "0", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
         .addConnection(cgnd, "1", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom);
 
-    auto addaddr = new gui::Adder();
+    auto addaddr = new gui::Adder(1.5);
     addaddr->setCenterPosition(12, 8)
         .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Left)
         .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Right)
         .addConnection(cgnd, "", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom);
 
-    auto addaddroff = new gui::Adder();
+    auto addaddroff = new gui::Adder(1.5);
     addaddroff->setCenterPosition(22, 4)
         .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Left)
         .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Right)
         .addConnection(cgnd, "", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom);
 
-    auto alu = new gui::Alu(8, 3);
+    auto alu = new gui::Alu("ALU", 8, 3);
     alu->setCenterPosition(49, 4)
         .addConnection(cmuxcin, "cin", gui::ConnectionDirection::In, gui::ConnectionSide::Left, 1)
         .addConnection(cgnd, "cout", gui::ConnectionDirection::Out, gui::ConnectionSide::Right, 1)
@@ -228,21 +234,93 @@ MainWindow::MainWindow(int width, int height)
         .addConnection(cgnd, "A6:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 1);
 
     std::vector<gui::UIElement*> elements{
-        latchpc, latchsp, latcht1, latcht2h, latcht2l, latchx, latchy, latcha,
+        latchpc,
+        latchsp, latcht1, latcht2h, latcht2l, latchx, latchy, latcha,
         addaddr, addaddroff, muxnextadd, muxalua,muxcin,muxt2h,muxt2l,muxseladdr,muxseladdroff,alu,
         and1, and2,and3,xor1,xor2,xor3,or1,muxaddrstore,memaddrstore
     };
+    for (auto item : elements)
+    {
+        _scene.addItem(item);
+    }
+}
 
+void MainWindow::addTestElements()
+{
+    auto cgnd = gui::UIConnection::create(gui::ConnectionType::Wire, "GND");
 
+    auto x1 = new gui::Mux("AAAA", 8, 5);
+    x1->configureSide(gui::ConnectionSide::Top, { 1,1 })
+        .configureSide(gui::ConnectionSide::Bottom, { 1,1 })
+        .configureSide(gui::ConnectionSide::Left, { 1,1 })
+        .configureSide(gui::ConnectionSide::Right, { 1,1 })
+        .setOrientation(gui::Orientation::Up)
+        .setCenterPosition(8, 8)
+        .addConnection(cgnd, "a0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Top, 0)
+        .addConnection(cgnd, "a8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 1)
+        .addConnection(cgnd, "b0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Right, 0)
+        .addConnection(cgnd, "b8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Right, 1)
+        .addConnection(cgnd, "c0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Bottom, 0)
+        .addConnection(cgnd, "c8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom, 1)
+        .addConnection(cgnd, "d0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Left, 0)
+        .addConnection(cgnd, "d8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Left, 1);
+
+    auto x2 = new gui::Mux("Bbbb", 8, 5);
+    x2->configureSide(gui::ConnectionSide::Top, { 1,1 })
+        .configureSide(gui::ConnectionSide::Bottom, { 1,1 })
+        .configureSide(gui::ConnectionSide::Left, { 1,1 })
+        .configureSide(gui::ConnectionSide::Right, { 1,1 })
+        .setOrientation(gui::Orientation::Right)
+        .setCenterPosition(20, 8)
+        .addConnection(cgnd, "a0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Top, 0)
+        .addConnection(cgnd, "a8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 1)
+        .addConnection(cgnd, "b0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Right, 0)
+        .addConnection(cgnd, "b8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Right, 1)
+        .addConnection(cgnd, "c0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Bottom, 0)
+        .addConnection(cgnd, "c8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom, 1)
+        .addConnection(cgnd, "d0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Left, 0)
+        .addConnection(cgnd, "d8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Left, 1);
+
+    auto x3 = new gui::Mux("CCccc", 8, 5);
+    x3->configureSide(gui::ConnectionSide::Top, { 1,1 })
+        .configureSide(gui::ConnectionSide::Bottom, { 1,1 })
+        .configureSide(gui::ConnectionSide::Left, { 1,1 })
+        .configureSide(gui::ConnectionSide::Right, { 1,1 })
+        .setOrientation(gui::Orientation::Down)
+        .setCenterPosition(8, 20)
+        .addConnection(cgnd, "a0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Top, 0)
+        .addConnection(cgnd, "a8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 1)
+        .addConnection(cgnd, "b0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Right, 0)
+        .addConnection(cgnd, "b8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Right, 1)
+        .addConnection(cgnd, "c0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Bottom, 0)
+        .addConnection(cgnd, "c8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom, 1)
+        .addConnection(cgnd, "d0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Left, 0)
+        .addConnection(cgnd, "d8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Left, 1);
+
+    auto x4 = new gui::Mux("DDDDDD", 8, 5);
+    x4->configureSide(gui::ConnectionSide::Top, { 1,1 })
+        .configureSide(gui::ConnectionSide::Bottom, { 1,1 })
+        .configureSide(gui::ConnectionSide::Left, { 1,1 })
+        .configureSide(gui::ConnectionSide::Right, { 1,1 })
+        .setOrientation(gui::Orientation::Left)
+        .setCenterPosition(20, 20)
+        .addConnection(cgnd, "a0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Top, 0)
+        .addConnection(cgnd, "a8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Top, 1)
+        .addConnection(cgnd, "b0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Right, 0)
+        .addConnection(cgnd, "b8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Right, 1)
+        .addConnection(cgnd, "c0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Bottom, 0)
+        .addConnection(cgnd, "c8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Bottom, 1)
+        .addConnection(cgnd, "d0:7", gui::ConnectionDirection::Out, gui::ConnectionFlags::Inverted, gui::ConnectionSide::Left, 0)
+        .addConnection(cgnd, "d8:15", gui::ConnectionDirection::Out, gui::ConnectionSide::Left, 1);
+
+    std::vector<gui::UIElement*> elements{
+        x1,x2,x3,x4
+    };
 
     for (auto item : elements)
     {
         _scene.addItem(item);
     }
-
-
-
-
 }
 
 void MainWindow::mousePressEvent(QMouseEvent* event)

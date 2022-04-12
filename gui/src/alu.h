@@ -13,7 +13,8 @@ private:
 
 public:
 	Alu(QGraphicsItem* parent = nullptr) : Alu(10,5,parent) {}
-	Alu(double width, double height, QGraphicsItem* parent = nullptr);
+	Alu(double width, double height, QGraphicsItem* parent = nullptr) : Alu("", width, height, parent) {}
+	Alu(const std::string name, double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
 	void paintComponent(QPainter* painter) override;

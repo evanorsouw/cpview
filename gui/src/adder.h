@@ -9,7 +9,7 @@ namespace gui {
 class Adder : public UIElement
 {
 public:
-	Adder(QGraphicsItem* parent = nullptr);
+	Adder(double diamter = 2.0, QGraphicsItem* parent = nullptr);
 
 protected:
 	void paintComponent(QPainter* painter) override;

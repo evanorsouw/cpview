@@ -41,30 +41,36 @@ private:
 		double edgeOffset;
 		double innerOffset;
 
-		bool operator!() const { return connection.isValid(); }
+		QPointF wireBegin;
+		QPointF wireEnd;
+		QPointF deviceLabelPos;
+		QPointF wireLabelPos;
+		double wireLabelAngle;
+		double deviceLabelAngle;
+		QRectF invertRect;
 	};
 	enum class xypos { center, topleft, bottomleft } _xyPos;
 	double _x = 0;
 	double _y = 0;
+	QString _name;
 	double _aspectRatio = 0;
 	bool _aspectRatioSet = false;
 	double _fixedHeight = 0.0;
 	bool _fixedHeightSet = false;
 	double _minimumWidth = 1;
 	Orientation _orientation = Orientation::Up;
-	inline static const double _scale = 10.0;
+	inline static const double _scale = 20.0;
 	std::map<ConnectionSide, std::vector<double>> _sections;
 	std::vector<connectionpos> _connections;
 	bool _modified;
 	double _width;
 	double _height;
-	QRectF _innerBoundingBox;
+	QRectF _innerBoundingBox;  // unscaled unrotated boundingbox 
 	QRectF _outerBoundingBox;
-
-	static QPen _defaultPen;
-	static QBrush _innerBrush;
-	static QFont _labelFont;
-
+	QTransform _matrix;
+	QPointF _namePosition;
+	double _nameAngle;
+	
 public:
 	UIElement(QGraphicsItem* parent);
 	virtual ~UIElement() {}
@@ -76,6 +82,8 @@ public:
 	UIElement& setBottomLeftPosition(double x, double y);
 	UIElement& setBottomLeftPosition(QPointF p) { return setBottomLeftPosition(p.x(), p.y()); }
 	UIElement& setOrientation(Orientation o);
+
+	QTransform matrix() const { return _matrix; }
 
 	static double getScale() { return _scale; }
 	QRectF innerBoundingBox() const;
@@ -109,6 +117,7 @@ public:
 	UIElement& addConnection(const UIConnection& connection, QString name, ConnectionDirection direction, ConnectionFlags flags, ConnectionSide side, int iSection=0);
 
 protected:
+	UIElement& setName(const std::string& name);
 	UIElement& setAspectRatio(double ar);
 	UIElement& setFixedHeight(double h);
 	UIElement& setMinimumWidth(double w);
@@ -117,6 +126,7 @@ protected:
 	QBrush innerBrush();
 	QBrush inverterBrush();
 	QFont labelFont();
+	QFont nameFont();
 
 	// QGraphicsItems overrides
 	void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget);
@@ -124,6 +134,7 @@ protected:
 protected:
 	virtual double calculateInnerOffset(ConnectionSide side, double edgeOffset) { return 0.0; }
 	virtual void paintComponent(QPainter* painter);
+	virtual std::vector<QPointF> elementPolygon();
 
 private:
 	void calculateDerivedValues();

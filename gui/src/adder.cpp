@@ -3,11 +3,11 @@
 
 using namespace gui;
 
-Adder::Adder(QGraphicsItem* parent)
+Adder::Adder(double diameter, QGraphicsItem* parent)
 	: UIElement(parent)
 {
 	setAspectRatio(1);
-	setFixedHeight(2);
+	setFixedHeight(diameter);
 }
 
 void Adder::paintComponent(QPainter* painter)

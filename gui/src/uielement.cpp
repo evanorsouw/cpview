@@ -73,6 +73,12 @@ UIElement& UIElement::setOrientation(Orientation o)
 	return *this;
 }
 
+UIElement& UIElement::setName(const std::string& name)
+{
+	_name = QString::fromStdString(name);
+	return *this;
+}
+
 UIElement& UIElement::setAspectRatio(double ar)
 {
 	_aspectRatio = ar;
@@ -114,7 +120,6 @@ QPen UIElement::outlinePen()
 	pen.setCapStyle(Qt::RoundCap);
 	pen.setJoinStyle(Qt::RoundJoin);
 	return pen;
-	//return QPen(QColor::fromRgb(0, 0, 0), 1);
 }
 
 QBrush UIElement::innerBrush()
@@ -129,7 +134,12 @@ QBrush UIElement::inverterBrush()
 
 QFont UIElement::labelFont()
 {
-	return QFont("Sans Serif", 4);
+	return QFont("Sans Serif", 7.0);
+}
+
+QFont UIElement::nameFont()
+{
+	return QFont("Sans Serif", 9.0, QFont::Bold);
 }
 
 void UIElement::calculateDerivedValues()
@@ -194,6 +204,273 @@ void UIElement::calculateDerivedValues()
 	updateConnectionOffsets(ConnectionSide::Left, scaleSide * scaleHeight);
 	scaleSide = rightHeight > height ? 1 : height / rightHeight;
 	updateConnectionOffsets(ConnectionSide::Right, scaleSide * scaleHeight);
+
+	auto cx = _innerBoundingBox.center().x();
+	auto cy = _innerBoundingBox.center().y();
+
+	QFontMetrics metrics(nameFont());
+	auto m = metrics.tightBoundingRect(_name);
+	auto nlwidth = m.width() / _scale;
+	auto nlheight = m.height() / _scale;
+	_matrix.translate(cx, cy);
+	switch (_orientation)
+	{
+	case Orientation::Left:
+		_nameAngle = -90;
+		_namePosition = QPointF(cx - nlwidth / 2, cy + nlheight / 2);
+		_matrix.rotate(-90);
+		break;
+	case Orientation::Right:
+		_nameAngle = 90;
+		_namePosition = QPointF(cx - nlwidth / 2, cy + nlheight / 2);
+		_matrix.rotate(90);
+		break;
+	case Orientation::Up:
+		_nameAngle = 0;
+		_namePosition = QPointF(cx - nlwidth / 2, cy + nlheight / 2);
+		break;
+	case Orientation::Down:
+		_nameAngle = 0;
+		_namePosition = QPointF(cx + nlwidth / 2, cy - nlheight / 2);
+		_matrix.rotate(180);
+		break;
+	}
+	_matrix.translate(-cx, -cy);
+	_namePosition = _matrix.map(_namePosition);
+	_namePosition *= _scale;
+
+	metrics = QFontMetrics(labelFont());
+	for (auto& c : _connections)
+	{
+		const double rInvert = 0.25;
+		auto txt = (c.connection.isValid()) ? c.connection.label() : QString();
+		auto m = metrics.tightBoundingRect(txt);
+		auto wlwidth = m.width() / _scale;
+		auto wlheight = m.height() / _scale;
+		m = metrics.tightBoundingRect(c.name);
+		auto dlwidth = m.width() / _scale;
+		auto dlheight = m.height() / _scale;
+
+		switch (c.side)
+		{
+		case ConnectionSide::Top:
+			c.wireBegin = QPointF(getLeft() + c.edgeOffset, getTop() - c.innerOffset);
+			c.wireEnd = c.wireBegin + QPointF(0, -1);
+			switch (_orientation)
+			{
+			case Orientation::Left:
+				c.deviceLabelAngle = 90;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlwidth / 2, dlheight - 0.125);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, -wlwidth - 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, -rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, -rInvert * 2);
+				}
+				break;
+			case Orientation::Right:
+				c.deviceLabelAngle = -90;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlwidth / 2, 0.25);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.25, -0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, -rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, -rInvert * 2);
+				}
+				break;
+			case Orientation::Up:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(-dlwidth / 2, dlheight + 0.25);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, -wlwidth - 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, -rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, -rInvert * 2);
+				}
+				break;
+			case Orientation::Down:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlwidth / 2, 0.25);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.25, -0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, -rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, -rInvert * 2);
+				}
+				break;
+			}
+			break;
+		case ConnectionSide::Bottom:
+			c.wireBegin = QPointF(getLeft() + c.edgeOffset, getTop() + getHeight() + c.innerOffset);
+			c.wireEnd = c.wireBegin + QPointF(0, 1);
+			switch (_orientation)
+			{
+			case Orientation::Left:
+				c.deviceLabelAngle = -90;
+				c.deviceLabelPos = c.wireBegin + QPointF(-dlwidth / 2, -0.25);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, rInvert * 2);
+				}
+				break;
+			case Orientation::Right:
+				c.deviceLabelAngle = 90;
+				c.deviceLabelPos = c.wireBegin + QPointF(-dlwidth / 2, -0.25);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.25, wlwidth + 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, rInvert * 2);
+				}
+				break;
+			case Orientation::Up:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(-dlwidth / 2, -dlheight + 0.125);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, rInvert * 2);
+				}
+				break;
+			case Orientation::Down:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlwidth / 2, -dlheight - 0.25);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.25, wlwidth + 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert, 0, rInvert, rInvert * 2);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(0, rInvert * 2);
+				}
+				break;
+			}
+			break;
+		case ConnectionSide::Left:
+			c.wireBegin = QPointF(getLeft() - c.innerOffset, getTop() + c.edgeOffset);
+			c.wireEnd = c.wireBegin + QPointF(-1, 0);
+			switch (_orientation)
+			{
+			case Orientation::Left:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(0.25, -dlwidth / 2);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.25, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert * 2, -rInvert, 0, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(-rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Right:
+				c.deviceLabelAngle = -0;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlheight + 0.25, dlwidth / 2);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(-wlwidth - 0.25, -0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert * 2, -rInvert, 0, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(-rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Up:
+				c.deviceLabelAngle = 90;
+				c.deviceLabelPos = c.wireBegin + QPointF(0.25, -dlwidth / 2);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(-wlwidth - 0.125, -wlheight);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert * 2, -rInvert, 0, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(-rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Down:
+				c.deviceLabelAngle = 90;
+				c.deviceLabelPos = c.wireBegin + QPointF(dlheight + 0.25, dlwidth / 2);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(-0.125, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(-rInvert * 2, -rInvert, 0, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(-rInvert * 2, 0);
+				}
+				break;
+			}
+			break;
+		case ConnectionSide::Right:
+			c.wireBegin = QPointF(getLeft() + getWidth() + c.innerOffset, getTop() + c.edgeOffset);
+			c.wireEnd = c.wireBegin + QPointF(1, 0);
+			switch (_orientation)
+			{
+			case Orientation::Left:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(-dlheight - 0.25, -dlwidth / 2);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(wlwidth + 0.25, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(0, -rInvert, rInvert * 2, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Right:
+				c.deviceLabelAngle = 0;
+				c.deviceLabelPos = c.wireBegin + QPointF(-0.25, dlwidth / 2);
+				c.wireLabelAngle = 90;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, -0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(0, -rInvert, rInvert * 2, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Up:
+				c.deviceLabelAngle = -90;
+				c.deviceLabelPos = c.wireBegin + QPointF(-0.25, dlwidth / 2);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(0.25, -wlheight / 2);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(0, -rInvert, rInvert * 2, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(rInvert * 2, 0);
+				}
+				break;
+			case Orientation::Down:
+				c.deviceLabelAngle = 90;
+				c.deviceLabelPos = c.wireBegin + QPointF(-0.25, dlwidth / 2);
+				c.wireLabelAngle = 0;
+				c.wireLabelPos = c.wireBegin + QPointF(wlwidth + 0.25, 0.25);
+				c.invertRect = QRectF(c.wireBegin, c.wireBegin).adjusted(0, -rInvert, rInvert * 2, rInvert);
+				if (c.flags & ConnectionFlags::Inverted)
+				{
+					c.wireLabelPos += QPointF(rInvert * 2, 0);
+				}
+				break;
+			}
+			break;
+		}
+
+		c.wireBegin = _matrix.map(c.wireBegin);
+		c.wireEnd = _matrix.map(c.wireEnd);
+		c.deviceLabelPos = _matrix.map(c.deviceLabelPos);
+		c.wireLabelPos = _matrix.map(c.wireLabelPos);
+		c.invertRect = _matrix.mapRect(c.invertRect);
+
+		c.wireBegin *= _scale;
+		c.wireEnd *= _scale;
+		c.deviceLabelPos *= _scale;
+		c.wireLabelPos *= _scale;
+		c.invertRect = QRectF(c.invertRect.topLeft() * _scale, c.invertRect.bottomRight() * _scale);
+	}
 }
 
 double UIElement::prepRelativeSize(ConnectionSide side, std::vector<double>& relativeSectionWidths, std::vector<int>& sectionConnections)
@@ -291,133 +568,66 @@ void UIElement::paintComponent(QPainter* painter)
 	painter->fillRect(innerBoundingBox(), innerBrush());
 }
 
+std::vector<QPointF> UIElement::elementPolygon()
+{
+	return {};
+}
+
 void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget)
 {
 	calculateDerivedValues();
 
-	switch (_orientation)
-	{
-	case Orientation::Left:
-		painter->translate(getCenterPosition() * _scale);
-		painter->rotate(-90);
-		painter->translate(getCenterPosition() * -_scale);
-		break;
-	case Orientation::Right:
-		painter->translate(getCenterPosition() * _scale);
-		painter->rotate(90);
-		painter->translate(getCenterPosition() * -_scale);
-		break;
-	case Orientation::Up:
-		break;
-	case Orientation::Down:
-		painter->translate(getCenterPosition() * _scale);
-		painter->rotate(180);
-		painter->translate(getCenterPosition() * -_scale);
-		break;
-	}
-
 	painter->setRenderHint(QPainter::Antialiasing);
-	auto savedTransform = painter->transform();
+	painter->save();
+	auto poly = elementPolygon();
+	for (auto i = 0u; i < poly.size(); ++i)
+	{
+		poly[i] = _matrix.map(poly[i]) * getScale();
+	}
+	if (poly.size() == 0)
+	{
+		paintComponent(painter);
+	}
+	else
+	{
+		painter->setPen(outlinePen());
+		painter->setBrush(innerBrush());
+		painter->drawPolygon(poly.data(), poly.size());
+	}
+	painter->restore();
 
-	paintComponent(painter);
+	painter->save();
+	painter->setFont(nameFont());
+	painter->translate(_namePosition);
+	painter->rotate(_nameAngle);
+	painter->drawText(0, 0, _name);
+	painter->restore();
 
-	auto font = labelFont();
-	painter->setFont(font);
-	QFontMetrics metrics(font);
-	auto descent = metrics.descent() / _scale;
+	painter->setFont(labelFont());
 	painter->setPen(outlinePen());
+	painter->setBrush(inverterBrush());
 
-	auto invertRadius = 0.25;
 	for (auto& c : _connections)
 	{
-		double x1, y1, dx, dy, lx, ly, nx = 0, ny = 0, cx, cy;
-		auto txt = (!c) ? QString() : c.connection.label();
-		auto m = metrics.tightBoundingRect(txt);
-		auto lwidth = m.width() / _scale;
-		m = metrics.tightBoundingRect(c.name);
-		auto nwidth = m.width() / _scale;
-		auto nheight = m.height() / _scale;
-		auto rotate = 0.0;
-		switch (c.side)
-		{
-		case ConnectionSide::Top:
-			x1 = getLeft() + c.edgeOffset;
-			y1 = getTop() - c.innerOffset;
-			dx = 0;
-			dy = -1;
-			lx = x1 + descent + 0.125;
-			ly = y1 - lwidth - 0.25;
-			nx = x1 - nwidth / 2;
-			ny = y1 + nheight + 0.25;
-			rotate = 90;
-			if (c.flags & ConnectionFlags::Inverted)
-			{
-				cx = x1;
-				cy = y1 - invertRadius;
-				ly -= invertRadius * 2;
-			}
-			break;
-		case ConnectionSide::Bottom:
-			x1 = getLeft() + c.edgeOffset;
-			y1 = getTop() + getHeight() + c.innerOffset;
-			dx = 0;
-			dy = 1;
-			lx = x1 + descent + 0.125;
-			ly = y1 + 0.25;
-			nx = x1 - nwidth / 2;
-			ny = y1 - 0.25;
-			rotate = 90;
-			if (c.flags & ConnectionFlags::Inverted)
-			{
-				cx = x1;
-				cy = y1 + invertRadius;
-				ly += invertRadius * 2;
-			}
-			break;
-		case ConnectionSide::Left:
-			x1 = getLeft() - c.innerOffset;
-			y1 = getTop() + c.edgeOffset;
-			dx = -1;
-			dy = 0;
-			lx = x1 - 0.25 - lwidth;
-			ly = y1 - descent - 0.125;
-			nx = x1 + 0.25;
-			ny = y1 + nheight / 2;
-			if (c.flags & ConnectionFlags::Inverted)
-			{
-				cx = x1 - invertRadius;
-				cy = y1;
-				lx += invertRadius * 2;
-			}
-			break;
-		case ConnectionSide::Right:
-			x1 = getLeft() + getWidth() + c.innerOffset;
-			y1 = getTop() + c.edgeOffset;
-			dx = 1;
-			dy = 0;
-			lx = x1 + 0.25;
-			ly = y1 - descent - 0.125;
-			nx = x1 - nwidth - 0.25;
-			ny = y1 + nheight / 2;
-			if (c.flags & ConnectionFlags::Inverted)
-			{
-				cx = x1 + invertRadius;
-				cy = y1;
-				lx -= invertRadius * 2;
-			}
-			break;
-		}
-		painter->drawLine(x1 * _scale, y1 * _scale, (x1 + dx) * _scale, (y1 + dy) * _scale);
+		painter->drawLine(c.wireBegin, c.wireEnd);
 		if (c.flags & ConnectionFlags::Inverted)
 		{
-			painter->setBrush(inverterBrush());
-			painter->drawEllipse(QPointF(cx * _scale, cy * _scale), invertRadius * _scale, invertRadius * _scale);
+			painter->drawEllipse(c.invertRect);
 		}
-		painter->drawText(QPointF(nx * _scale, ny * _scale), c.name);
-		painter->translate(lx * _scale, ly * _scale);
-		painter->rotate(rotate);
-		painter->drawText(0, 0, txt);
-		painter->setTransform(savedTransform);
+		painter->save();
+		painter->translate(c.deviceLabelPos);
+		painter->rotate(c.deviceLabelAngle);
+		painter->drawText(0, 0, c.name);
+		painter->restore();
+
+		if (c.connection.isValid() && c.connection.label() != "")
+		{
+			painter->save();
+			painter->translate(c.wireLabelPos);
+			painter->rotate(c.wireLabelAngle);
+			painter->drawText(0, 0, c.connection.label());
+			painter->restore();
+		}
 	}
 }
 

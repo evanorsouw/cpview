@@ -13,10 +13,12 @@ private:
 
 public:
 	Mux(QGraphicsItem* parent = nullptr);
-	Mux(double width, double height, QGraphicsItem* parent = nullptr);
+	Mux(double width, double height, QGraphicsItem* parent = nullptr)
+	    : Mux("", width, height, parent) {}
+	Mux(const std::string name, double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
-	void paintComponent(QPainter* painter) override;
+	std::vector<QPointF> elementPolygon() override;
 	double calculateInnerOffset(ConnectionSide side, double edgeOffset) override;
 };
 

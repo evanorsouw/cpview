@@ -4,13 +4,14 @@
 using namespace gui;
 
 Block::Block(QGraphicsItem* parent)
-	: Block(8, 3, parent)
+	: Block("", 8, 3, parent)
 {
 }
 
-Block::Block(double width, double height, QGraphicsItem* parent)
+Block::Block(const std::string name, double width, double height, QGraphicsItem* parent)
 	: UIElement(parent)
 {
+	setName(name);
 	setFixedHeight(height);
 	setMinimumWidth(width);
 }
