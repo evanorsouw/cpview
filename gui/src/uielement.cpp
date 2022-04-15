@@ -562,15 +562,9 @@ void UIElement::scaleCalculatedOffsets(double scale, ConnectionSide side)
 	}
 }
 
-void UIElement::paintComponent(QPainter* painter)
+UIElement::UIPathElement UIElement::elementPath(double scale)
 {
-	painter->setPen(outlinePen());
-	painter->fillRect(innerBoundingBox(), innerBrush());
-}
-
-std::vector<QPointF> UIElement::elementPolygon()
-{
-	return {};
+	return UIPathElement(false);
 }
 
 void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget)
@@ -579,21 +573,26 @@ void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
 
 	painter->setRenderHint(QPainter::Antialiasing);
 	painter->save();
-	auto poly = elementPolygon();
-	for (auto i = 0u; i < poly.size(); ++i)
+	painter->translate(getCenterPosition() * getScale());
+	switch (_orientation)
 	{
-		poly[i] = _matrix.map(poly[i]) * getScale();
+	case Orientation::Down:
+		painter->rotate(180);
+		break;
+	case Orientation::Up:
+		break;
+	case Orientation::Right:
+		painter->rotate(90);
+		break;
+	case Orientation::Left:
+		painter->rotate(-90);
+		break;
 	}
-	if (poly.size() == 0)
-	{
-		paintComponent(painter);
-	}
-	else
-	{
-		painter->setPen(outlinePen());
-		painter->setBrush(innerBrush());
-		painter->drawPolygon(poly.data(), poly.size());
-	}
+	auto path = elementPath(getScale());
+	painter->setPen(outlinePen());
+	painter->translate(-getCenterPosition() * getScale());
+	painter->setBrush(path.filled() ? innerBrush() : QBrush(QColor(0, 0, 0, 0)));
+	painter->drawPath(path);
 	painter->restore();
 
 	painter->save();

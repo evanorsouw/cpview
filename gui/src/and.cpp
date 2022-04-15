@@ -13,22 +13,20 @@ And::And(QGraphicsItem* parent)
 	configureSide(ConnectionSide::Bottom, { 0 });
 }
 
-void And::paintComponent(QPainter* painter)
+UIElement::UIPathElement And::elementPath(double scale)
 {
-	auto dx = getWidth() * getScale();
-	auto dy = getHeight() * getScale();
+	auto dx = getWidth() * scale;
+	auto dy = getHeight() * scale;
 	auto dc = std::min(dx, dy);
-	auto x = getLeft() * getScale();
-	auto y = getTop() * getScale();
+	auto x = getLeft() * scale;
+	auto y = getTop() * scale;
 
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
-
-	QPainterPath path;
+	UIPathElement path(true);
 	path.arcMoveTo(x, y, dx, dc, 0);
 	path.arcTo(x, y, dx, dc, 0, 180);
 	path.lineTo(x, y + dy);
 	path.lineTo(x + dx, y + dy);
 	path.lineTo(x + dx, y + dc/2);
-	painter->drawPath(path);
+
+	return path;
 }

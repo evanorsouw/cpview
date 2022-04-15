@@ -18,19 +18,21 @@ Mux::Mux(const std::string name, double width, double height, QGraphicsItem* par
 }
 
 
-std::vector<QPointF> Mux::elementPolygon()
+UIElement::UIPathElement Mux::elementPath(double scale) 
 {
-	auto x = getLeft();
-	auto y = getTop();
-	auto dx = getWidth();
-	auto dy = getHeight();
+	auto x = getLeft() * scale;
+	auto y = getTop() * scale;
+	auto dx = getWidth() * scale;
+	auto dy = getHeight() * scale;
 
-	return {
-		QPointF(x, y + dy),
-		QPointF(x + dy * _sideCoef,y),
-		QPointF(x + dx - dy * _sideCoef,y),
-		QPointF(x + dx, y + dy)
-	};
+	UIPathElement path(true);
+	path.moveTo(QPointF(x, y + dy));
+	path.lineTo(x + dy * _sideCoef, y);
+	path.lineTo(x + dx - dy * _sideCoef, y);
+	path.lineTo(x + dx, y + dy);
+	path.closeSubpath();
+
+	return { path };
 }
 
 double Mux::calculateInnerOffset(ConnectionSide side, double edgeOffset)

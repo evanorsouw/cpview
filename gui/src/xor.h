@@ -19,7 +19,7 @@ public:
 	Xor(QGraphicsItem* parent = nullptr) : Xor(parent, true) {}
 
 protected:
-	void paintComponent(QPainter* painter) override;
+	UIPathElement elementPath(double scale) override;
 	double calculateInnerOffset(ConnectionSide side, double edgeOffset) override;
 	void doPaint(QPainter* painter, bool asXor);
 };

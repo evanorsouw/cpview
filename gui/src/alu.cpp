@@ -16,17 +16,14 @@ Alu::Alu(const std::string name, double width, double height, QGraphicsItem *par
 	configureSide(ConnectionSide::Bottom, { 2,1,2 });
 }
 
-void Alu::paintComponent(QPainter* painter)
+UIElement::UIPathElement Alu::elementPath(double scale)
 {
-	auto x = getLeft() * getScale();
-	auto y = getTop() * getScale();
-	auto dx = getWidth() * getScale();
-	auto dy = getHeight() * getScale();
+	auto x = getLeft() * scale;
+	auto y = getTop() * scale;
+	auto dx = getWidth() * scale;
+	auto dy = getHeight() * scale;
 
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
-
-	QPainterPath path;
+	UIPathElement path(true);
 	int n = 4;
 	path.moveTo(x, y + dy);
 	path.lineTo(x + dy / _sideRc, y);
@@ -36,7 +33,8 @@ void Alu::paintComponent(QPainter* painter)
 	path.lineTo(x + dx / 2, y + dy - _sideRc * (dx / ((n * 2 + 1) * 2)));
 	path.lineTo(x + dx / (n * 2 + 1) * n, y + dy);
 	path.closeSubpath();
-	painter->drawPath(path);
+
+	return { path };
 }
 
 double Alu::calculateInnerOffset(ConnectionSide side, double edgeOffset)

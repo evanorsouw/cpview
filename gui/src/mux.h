@@ -18,7 +18,7 @@ public:
 	Mux(const std::string name, double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
-	std::vector<QPointF> elementPolygon() override;
+	UIPathElement elementPath(double scale) override;
 	double calculateInnerOffset(ConnectionSide side, double edgeOffset) override;
 };
 

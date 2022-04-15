@@ -15,7 +15,7 @@ Buffer::Buffer(QGraphicsItem* parent)
 	configureSide(ConnectionSide::Bottom, { 0 });
 }
 
-void Buffer::paintComponent(QPainter* painter)
+UIElement::UIPathElement Buffer::elementPath(double scale)
 {
 	auto ib = innerBoundingBox();
 	auto dx = ib.width();
@@ -23,13 +23,11 @@ void Buffer::paintComponent(QPainter* painter)
 	auto x = ib.left();
 	auto y = ib.top();
 
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
-
-	QPainterPath path;
+	UIPathElement path(true);
 	path.moveTo(x, y+dy);
 	path.lineTo(x+dx/2, y);
 	path.lineTo(x + dx, y + dy);
 	path.closeSubpath();
-	painter->drawPath(path);
+
+	return path;
 }

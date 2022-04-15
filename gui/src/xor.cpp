@@ -14,16 +14,13 @@ Xor::Xor(QGraphicsItem* parent, bool isXor)
 	configureSide(ConnectionSide::Bottom, { 0 });
 }
 
-void Xor::paintComponent(QPainter* painter)
+UIElement::UIPathElement Xor::elementPath(double scale)
 {
-	auto dx = getWidth() * getScale();
-	auto dy2 = getHeight() * getScale() / (_isXor ? _curveDistanceFactor : 1);
+	auto dx = getWidth() * scale;
+	auto dy2 = getHeight() * scale / (_isXor ? _curveDistanceFactor : 1);
 	auto dy = dy2 * 0.7;
-	auto x = getLeft() * getScale();
-	auto y = getTop() * getScale();
-
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
+	auto x = getLeft() * scale;
+	auto y = getTop() * scale;
 
 	// the sides of the or-gate consist of 45 degrees arcs.
 	auto cs = cos(M_PI / 4);
@@ -31,28 +28,27 @@ void Xor::paintComponent(QPainter* painter)
 	auto diametery = 2 * dy / cs;
 	auto rdy = diametery * (1.0 - cs) / 2;
 
-	QPainterPath path;
-	path.arcMoveTo(x, y - rdy, diameterx, diametery, 180);
-	path.arcTo(x, y - rdy, diameterx, diametery, 180, -45);
-	path.arcTo(x + dx - diameterx, y - rdy, diameterx, diametery, 45, -45);
+	UIPathElement path1(true);
+	path1.arcMoveTo(x, y - rdy, diameterx, diametery, 180);
+	path1.arcTo(x, y - rdy, diameterx, diametery, 180, -45);
+	path1.arcTo(x + dx - diameterx, y - rdy, diameterx, diametery, 45, -45);
 
 	// for bottom line, we use an arc from a circle with diameter of x.
 	auto ab = std::acos(dx / diameterx);
 	auto rdy2 = (1 - std::sin(ab)) * diameterx / 2;
 	auto startAngle = qRadiansToDegrees(ab);
 	auto arcLength = (90 - startAngle) * 2;
-	path.arcTo(x + dx / 2 - diameterx / 2, y + dy2 - rdy2, diameterx, diameterx, startAngle, arcLength);
-	path.closeSubpath();
-	painter->drawPath(path);
+	path1.arcTo(x + dx / 2 - diameterx / 2, y + dy2 - rdy2, diameterx, diameterx, startAngle, arcLength);
+	path1.lineTo(x, y + dy);
 
-	if (_isXor)
-	{
-		QPainterPath path2;
-		path2.arcMoveTo(x + dx / 2 - diameterx / 2, y + dy2 * _curveDistanceFactor - rdy2, diameterx, diameterx, startAngle);
-		path2.arcTo(x + dx / 2 - diameterx / 2, y + dy2 * _curveDistanceFactor - rdy2, diameterx, diameterx, startAngle, arcLength);
-		painter->setBrush(QBrush(QColor(Qt::GlobalColor::transparent)));
-		painter->drawPath(path2);
-	}
+	if (!_isXor)
+		return { path1 };
+
+	//UIPathElement path1(false);
+	path1.arcMoveTo(x + dx / 2 - diameterx / 2, y + dy2 * _curveDistanceFactor - rdy2, diameterx, diameterx, startAngle);
+    path1.arcTo(x + dx / 2 - diameterx / 2, y + dy2 * _curveDistanceFactor - rdy2, diameterx, diameterx, startAngle, arcLength);
+
+	return { path1 };
 }
 
 double Xor::calculateInnerOffset(ConnectionSide side, double edgeOffset)

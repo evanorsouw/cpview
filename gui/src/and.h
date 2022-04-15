@@ -12,7 +12,7 @@ public:
 	And(QGraphicsItem* parent = nullptr);
 
 protected:
-	void paintComponent(QPainter* painter) override;
+	UIPathElement elementPath(double scale) override;
 };
 
 }

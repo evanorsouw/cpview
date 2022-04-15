@@ -10,24 +10,23 @@ Adder::Adder(double diameter, QGraphicsItem* parent)
 	setFixedHeight(diameter);
 }
 
-void Adder::paintComponent(QPainter* painter)
+UIElement::UIPathElement Adder::elementPath(double scale)
 {
-	auto x = getLeft() * getScale();
-	auto y = getTop() * getScale();
-	auto dx = getWidth() * getScale();
-	auto dy = getHeight() * getScale();
+	auto x = getLeft() * scale;
+	auto y = getTop() * scale;
+	auto dx = getWidth() * scale;
+	auto dy = getHeight() * scale;
 
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
+	UIPathElement path(true);
+	path.addEllipse(x, y, dx, dy);
 
-	painter->drawEllipse(x, y, dx, dy);
-	QPen pen(outlinePen());
-	pen.setWidthF(getWidth() / 4.0);
-	pen.setCapStyle(Qt::PenCapStyle::FlatCap);
-	painter->setPen(pen);
-	double scale = 0.2;
-	painter->drawLine(QPointF(x + dx / 2, y + dy * scale), QPointF(x + dx / 2, y + dy * (1 - scale)));
-	painter->drawLine(QPointF(x + dx * scale, y + dy / 2), QPointF(x + dx * (1 - scale), y + dy / 2));
+	double offset = 0.2;
+	path.moveTo(QPointF(x + dx / 2, y + dy * offset));
+	path.lineTo(QPointF(x + dx / 2, y + dy * (1 - offset)));
+	path.moveTo(QPointF(x + dx * offset, y + dy / 2));
+	path.lineTo(QPointF(x + dx * (1 - offset), y + dy / 2));
+
+	return { path };
 }
 
 double Adder::calculateInnerOffset(ConnectionSide side, double edgeOffset)

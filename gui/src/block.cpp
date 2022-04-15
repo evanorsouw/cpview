@@ -16,15 +16,14 @@ Block::Block(const std::string name, double width, double height, QGraphicsItem*
 	setMinimumWidth(width);
 }
 
-void Block::paintComponent(QPainter *painter)
+UIElement::UIPathElement Block::elementPath(double scale)
 {
-	painter->setBrush(innerBrush());
-	painter->setPen(outlinePen());
-	auto rect = QRectF(
-		getLeft() * getScale(),
-		getTop() * getScale(),
-		getWidth() * getScale(),
-		getHeight() * getScale());
-	painter->drawRect(rect);
+	UIPathElement path(true);
+	path.moveTo(getTopLeft() * scale);
+	path.lineTo(getTopRight() * scale);
+	path.lineTo(getBottomRight() * scale);
+	path.lineTo(getBottomLeft() * scale);
+	path.closeSubpath();
+	return { path };
 }
 

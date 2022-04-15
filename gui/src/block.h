@@ -15,7 +15,7 @@ public:
 	Block(const std::string name, double width, double height, QGraphicsItem* parent = nullptr);
 
 protected:
-	void paintComponent(QPainter* painter) override;
+	UIPathElement elementPath(double scale) override;
 };
 
 }

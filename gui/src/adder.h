@@ -12,7 +12,7 @@ public:
 	Adder(double diamter = 2.0, QGraphicsItem* parent = nullptr);
 
 protected:
-	void paintComponent(QPainter* painter) override;
+	UIPathElement elementPath(double scale) override;
 	double calculateInnerOffset(ConnectionSide side, double edgeOffset) override;
 };
 

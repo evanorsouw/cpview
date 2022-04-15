@@ -70,7 +70,18 @@ private:
 	QTransform _matrix;
 	QPointF _namePosition;
 	double _nameAngle;
-	
+
+protected:
+	class UIPathElement : public QPainterPath
+	{
+	private:
+		bool _filled;
+	public:
+		UIPathElement(const UIPathElement& rhs) = default;
+		UIPathElement(bool filled) : _filled(filled) {}
+		bool filled() const { return _filled; }
+	};
+
 public:
 	UIElement(QGraphicsItem* parent);
 	virtual ~UIElement() {}
@@ -133,8 +144,7 @@ protected:
 
 protected:
 	virtual double calculateInnerOffset(ConnectionSide side, double edgeOffset) { return 0.0; }
-	virtual void paintComponent(QPainter* painter);
-	virtual std::vector<QPointF> elementPolygon();
+	virtual UIPathElement elementPath(double scale);
 
 private:
 	void calculateDerivedValues();
