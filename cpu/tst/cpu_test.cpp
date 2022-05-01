@@ -1,4 +1,6 @@
 
+#include <algorithm>
+
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -31,7 +33,7 @@ cpview::cpu createCPU()
     return cpu;
 }
 
-void assemble(cpview::cpu& cpu, sim::memory& ram, uint32_t address, std::string code)
+uint32_t assemble(cpview::cpu& cpu, sim::memory& ram, uint32_t address, std::string code)
 {
     auto sys = cpu.getsystem();
     ram.setaddress(cpu.address());
@@ -46,6 +48,7 @@ void assemble(cpview::cpu& cpu, sim::memory& ram, uint32_t address, std::string 
     {
         ram.setword(address + i, bytes[i]);
     }
+    return address + bytes.size();
 }
 
 void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags)
@@ -63,22 +66,19 @@ void verifyRegisters(cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int 
     verifyRegisters("", cpu, pc, sp, a, x, y, flags);
 }
 
-int executeTill(cpview::cpu& cpu, sim::memory& ram, uint32_t address, int maxCycles)
+int executeTill(cpview::cpu& cpu, uint32_t address, int maxCycles)
 {
     auto sys = cpu.getsystem();
-    auto cycles = cpu.cycles().getvalue();
+    auto cycles = std::max(0ll, cpu.cycles().getvalue());
 
     sys.stepTillClockedCondition(cpu.clk(), [&]
         {
             auto cycles = cpu.cycles().getvalue();
             auto pc = cpu.factualpc();
-            auto rsp = cpu.sp().getvalue();
-            auto rpc = cpu.pc().getvalue();
-            auto rflgs = cpu.flags().getvalue();
             return (pc == address && cpu.instructionstart()) || cycles > maxCycles;
         });
     cycles = cpu.cycles().getvalue() - cycles;
-    return cycles;
+    return (int)cycles;
 }
 
 int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string code, int maxCycles)
@@ -93,50 +93,16 @@ int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string code, int max
         code = code.substr(idx + 3);
     }
 
-    ram.setaddress(cpu.address());
-    ram.setdata(cpu.databus());
-    cpu.databus().connect(ram.q());
-    ram.setcs(sys.low());
-    ram.setoe(!cpu.rd());
-    ram.setwe(!cpu.wr());
+    auto initAddress = assemble(cpu, ram, 0, initcode);
+    auto address = assemble(cpu, ram, initAddress, code);
 
-    auto initbytes = cpu.assemble(0, initcode);
-    for (auto i = 0u; i < initbytes.size(); ++i)
-    {
-        ram.setword(i, initbytes[i]);
-    }
-    auto initAddress = initbytes.size();
-    auto bytes = cpu.assemble(initAddress, code);
-    for (auto i = 0u; i < bytes.size(); ++i)
-    {
-        ram.setword(initAddress + i, bytes[i]);
-    }
-    auto address = initAddress + bytes.size();
-
-    auto cycles = 0;
+    auto cycles = RESET_CYCLES;
     if (initAddress > 4)
     {
-        sys.stepTillClockedCondition(cpu.clk(), [&]
-            {
-                auto cycles = cpu.cycles().getvalue();
-                auto pc = cpu.factualpc();
-                return (pc == initAddress && cpu.instructionstart()) || cycles > maxCycles;
-            });
-        cycles = cpu.cycles().getvalue();
-    }
-    else
-    {
-        cycles = RESET_CYCLES;
+        cycles = executeTill(cpu, initAddress);
     }
 
-    sys.stepTillClockedCondition(cpu.clk(), [&]
-        {
-            auto cycles = cpu.cycles().getvalue();
-            auto pc = cpu.factualpc();
-            auto rsp = cpu.sp().getvalue();
-            auto rpc = cpu.pc().getvalue();
-            return (pc == address && cpu.instructionstart()) || cycles > maxCycles;
-        });
+    executeTill(cpu, address);
     cycles = cpu.cycles().getvalue() - cycles;
     return cycles;
 }

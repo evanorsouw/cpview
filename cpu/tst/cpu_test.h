@@ -19,8 +19,8 @@
 
 cpview::cpu createCPU();
 cpview::cpu createCPU(const sim::input &irq);
-void assemble(cpview::cpu& cpu, sim::memory& ram, uint32_t address, std::string code);
-int executeTill(cpview::cpu& cpu, sim::memory& ram, uint32_t address, int maxCycles=1000);
+uint32_t assemble(cpview::cpu& cpu, sim::memory& ram, uint32_t address, std::string code);
+int executeTill(cpview::cpu& cpu, uint32_t address, int maxCycles=1000);
 void verifyRegisters(cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags);
 void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags);
 

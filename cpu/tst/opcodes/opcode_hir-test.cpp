@@ -29,13 +29,13 @@ TEST(cpu_tests, opcode_hir)
         "psh flags\n"
         "pop x\n"
         "rti\n");
-    executeTill(cpu, ram, 11);
+    executeTill(cpu, 11);
 
     // act
     irq = sim::wirestate::low();
-    auto cycles1 = executeTill(cpu, ram, 13);
+    auto cycles1 = executeTill(cpu, 13);
     irq = sim::wirestate::high();
-    auto cycles2 = executeTill(cpu, ram, 14);
+    auto cycles2 = executeTill(cpu, 14);
 
     // assert
     EXPECT_EQ(cycles1, 2);
