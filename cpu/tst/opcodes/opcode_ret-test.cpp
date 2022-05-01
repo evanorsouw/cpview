@@ -14,7 +14,8 @@ TEST(cpu_tests, opcode_ret)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        "mov a,#9\n"
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
+        "mov a,#13\n"
         "psh a\n"
         "mov a,#0\n"
         "psh a\n"
@@ -25,6 +26,6 @@ TEST(cpu_tests, opcode_ret)
 
     // assert
     EXPECT_EQ(cycles, 3 + cpu.getInstruction("mov x,#2").cycles());
-    verifyRegisters(cpu, 11, 0xFFFF, 0, 2, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 15, 0xFFFF, 0, 2, 0, FLAGS_NONE);
 }
 

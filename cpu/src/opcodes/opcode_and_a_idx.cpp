@@ -7,11 +7,11 @@ using namespace cpview;
 instruction opcode_and_a_idx(uint8_t opcode)
 {
     return instruction(opcode, "AND", operand::A, operand::IndexedX)
-		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
+		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2h")
 		.nextStep()
-		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")
+		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2l")
 		.nextStep()
-		.addr("tmp2").addroff("x").busrd()
+		.addr("t2").addroff("x").busrd()
 		.func("and").alua("a").alub("bus").regin("alu").clock("a", "nz")
         .nextStep()
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");

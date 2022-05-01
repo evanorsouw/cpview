@@ -7,13 +7,13 @@ using namespace cpview;
 instruction opcode_jmp_idxind(uint8_t opcode)
 {
 	return instruction(opcode, "JMP", operand::IndexedXIndirect, operand::None)
-		.addr("pc").busrd().addrinc(1).clock("pc", "tmp2h")
+		.addr("pc").busrd().addrinc(1).clock("pc", "t2h")
 		.nextStep()
-		.addr("pc").busrd().clock("tmp2l")
+		.addr("pc").busrd().clock("t2l")
 		.nextStep()
-		.addr("tmp2").busrd().addrinc(1).addroff("x").clock("tmp1", "tmp2h")
+		.addr("t2").busrd().addrinc(1).addroff("x").clock("t1", "t2h")
 		.nextStep()
-		.addr("tmp1").busrd().addroff("x").clock("tmp2l")
+		.addr("t1").busrd().addroff("x").clock("t2l")
 		.nextStep()
-		.addr("tmp2").busrd().addrinc(1).clock("pc", "load");
+		.addr("t2").busrd().addrinc(1).clock("pc", "load");
 }

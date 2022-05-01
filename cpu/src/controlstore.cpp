@@ -29,16 +29,21 @@ std::map<const char*, operand> controlstore::_operands = std::map<const char*, o
 	{"PC+<8>",operand::PCRelative}
 };
 
-controlstore::controlstore(const wire& reset, const wire& clk)
+controlstore::controlstore(const wire& reset, const wire& clk, const wire &irq, uint8_t irqinstructioncode)
 	: part(reset.getsystem(), "controlstore", "ctrl")
 	, _uaddr(reset.getsystem(), 10)
 	, _condition(reset.getsystem())
 	, _conditionflags(reset.getsystem())
 	, _incaddrmux(reset.getsystem(),"QMUX",10, 1)
-	, _opcodeaddrmux(reset.getsystem(), 9, 1)
+	, _opcodeaddrmux(reset.getsystem(), 9, 2)
 	, _adder(reset.getsystem(),10)
 	, _addrstore(getsystem(), "ADDRSTORE", 9, 6+10)
-	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 35)
+	, _ctrlstore(getsystem(), "CTRLSTORE", 10, 37)
+	, _reset(reset)
+	, _clk(clk)
+	, _irq(irq)
+	, _cachedirq(irq)
+	, _nextirq(irq)
 {
 	_ctrlstore.setcs(this->getsystem().low());
 	_ctrlstore.setoe(this->getsystem().low());
@@ -48,8 +53,8 @@ controlstore::controlstore(const wire& reset, const wire& clk)
 	_addrstore.setoe(this->getsystem().low());
 	_addrstore.setwe(this->getsystem().high());
 
-	_opcodeaddrmux.setsel(reset);
 	_opcodeaddrmux.setin(0, vector::fromLiteral(getsystem(), 9, 0));
+	_opcodeaddrmux.setin(1, vector::fromLiteral(getsystem(), 9, irqinstructioncode));
 	_addrstore.setaddress(_opcodeaddrmux);
 
 	_uaddr.setclock(clk);
@@ -102,12 +107,19 @@ controlstore &controlstore::setopcode(const sim::vector& opcode, const sim::vect
 {
 	auto mask = _addrstore.q().sub(0, 3);
 	auto value = _addrstore.q().sub(3, 3);
-	auto condition = lor(
-		lxor(mask[0] & conditionflags[0], value[0]),
-		lxor(mask[1] & conditionflags[1], value[1]),
-		lxor(mask[2] & conditionflags[2], value[2])
-	);
-	_opcodeaddrmux.setin(1, opcode.append(condition));
+	auto condition =
+		((mask[0] & conditionflags[0]) ^ value[0]) |
+		((mask[1] & conditionflags[1]) ^ value[1]) |
+		((mask[2] & conditionflags[2]) ^ value[2]);
+	_opcodeaddrmux.setin(2, opcode.append(condition));
+
+	sim::dff latchedirq(_clk);
+	auto controlledirq = (!_irq | latchedirq.q()) & !clrirq();
+	latchedirq.setd(controlledirq);
+	_cachedirq = latchedirq.q();
+	_nextirq = latchedirq.q() & !conditionflags[3]; 
+	_opcodeaddrmux.setsel(vector(_reset & !_nextirq, _reset & _nextirq));
+
 	return *this;
 }
 

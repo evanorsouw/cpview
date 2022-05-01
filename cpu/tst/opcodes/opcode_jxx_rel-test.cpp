@@ -14,14 +14,15 @@ TEST(cpu_tests, opcode_jns_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #200\n"
         "-\n"
-        "jns 6\n"
+        "jns 10\n"
         "mov a, #0\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 6, 0xFFFF, 200, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 10, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jns_not_taken)
@@ -32,14 +33,15 @@ TEST(cpu_tests, opcode_jns_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        "mov a, #1\n"
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
+        "mov a, #200\n"
         "-\n"
-        "jns 6\n"
+        "jns 10\n"
         "mov a, #200\n");
 
     // assert
-    EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 6, 0xFFFF, 200, 0, 0, FLAGS_N);
+    EXPECT_EQ(cycles, 2);
+    verifyRegisters(cpu, 10, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jnc_taken)
@@ -50,14 +52,15 @@ TEST(cpu_tests, opcode_jnc_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #1\n"
         "-\n"
-        "jnc 6\n"
+        "jnc 10\n"
         "mov a, #0\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 6, 0xFFFF, 1, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 10, 0xFFFF, 1, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_jnc_not_taken)
@@ -68,6 +71,7 @@ TEST(cpu_tests, opcode_jnc_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #200\n"
         "-\n"
         "jnc 6\n"
@@ -75,7 +79,7 @@ TEST(cpu_tests, opcode_jnc_not_taken)
 
     // assert
     EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 6, 0xFFFF, 200, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 10, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jzs_taken)
@@ -86,14 +90,15 @@ TEST(cpu_tests, opcode_jzs_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #0\n"
         "-\n"
-        "jzs 6\n"
+        "jzs 10\n"
         "mov a, #250\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 6, 0xFFFF, 0, 0, 0, FLAGS_Z);
+    verifyRegisters(cpu, 10, 0xFFFF, 0, 0, 0, FLAGS_Z);
 }
 
 TEST(cpu_tests, opcode_jzs_not_taken)
@@ -104,6 +109,7 @@ TEST(cpu_tests, opcode_jzs_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #1\n"
         "-\n"
         "jzs 6\n"
@@ -111,7 +117,7 @@ TEST(cpu_tests, opcode_jzs_not_taken)
 
     // assert
     EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 6, 0xFFFF, 200, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 10, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jzc_taken)
@@ -122,14 +128,15 @@ TEST(cpu_tests, opcode_jzc_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #1\n"
         "-\n"
-        "jzc 6\n"
+        "jzc 10\n"
         "mov a, #250\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 6, 0xFFFF, 1, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 10, 0xFFFF, 1, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_jzc_not_taken)
@@ -140,6 +147,7 @@ TEST(cpu_tests, opcode_jzc_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #0\n"
         "-\n"
         "jzc 6\n"
@@ -147,7 +155,7 @@ TEST(cpu_tests, opcode_jzc_not_taken)
 
     // assert
     EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 6, 0xFFFF, 200, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 10, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jcs_taken)
@@ -158,14 +166,15 @@ TEST(cpu_tests, opcode_jcs_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "sec\n"
         "-\n"
-        "jcs 5\n"
+        "jcs 9\n"
         "mov a, #1\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 0, FLAGS_C);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 0, FLAGS_C);
 }
 
 TEST(cpu_tests, opcode_jcs_not_taken)
@@ -176,14 +185,15 @@ TEST(cpu_tests, opcode_jcs_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "clc\n"
         "-\n"
-        "jcs 5\n"
+        "jcs 9\n"
         "mov a, #200\n");
 
     // assert
     EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 5, 0xFFFF, 200, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 9, 0xFFFF, 200, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_jcc_taken)
@@ -194,14 +204,15 @@ TEST(cpu_tests, opcode_jcc_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "clc\n"
         "-\n"
-        "jcc 5\n"
+        "jcc 9\n"
         "mov a, #200\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_jcc_not_taken)
@@ -212,6 +223,7 @@ TEST(cpu_tests, opcode_jcc_not_taken)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "sec\n"
         "-\n"
         "jcc 5\n"
@@ -219,6 +231,6 @@ TEST(cpu_tests, opcode_jcc_not_taken)
 
     // assert
     EXPECT_EQ(cycles, 2 + cpu.getInstruction("mov a,#200").size());
-    verifyRegisters(cpu, 5, 0xFFFF, 200, 0, 0, FLAGS_CN);
+    verifyRegisters(cpu, 9, 0xFFFF, 200, 0, 0, FLAGS_CN);
 }
 

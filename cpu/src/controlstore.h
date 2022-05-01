@@ -34,13 +34,18 @@ namespace cpview
 		sim::mux _incaddrmux;
 		sim::mux _opcodeaddrmux;
 		sim::adder _adder;
+		sim::wire _reset;
+		sim::wire _clk;
+		sim::wire _irq;
+		sim::wire _cachedirq;
+		sim::wire _nextirq;
 		int _uaddress = 0;
 		static bool _staticinit;
 		static std::map<const char*, operand> controlstore::_operands;
 
 	public:
 		controlstore(const controlstore& rhs) = default;
-		controlstore(const sim::wire &reset, const sim::wire &clk);
+		controlstore(const sim::wire &reset, const sim::wire &clk, const sim::wire &irq, uint8_t irqinstructioncode);
 
 		controlstore& setopcode(const sim::vector& opcode, const sim::vector& conditionflags);
 		void addInstruction(const instruction &instruction);
@@ -51,6 +56,8 @@ namespace cpview
 
 		sim::vector uaddr() const { return _uaddr; }
 		sim::vector ucode() const { return _ctrlstore.q(); }
+		sim::wire cachedirq() const { return _cachedirq; }
+		sim::wire nextirq() const { return _nextirq; }
 
 		sim::wire busrd() const { return getDecodedWire("busrd"); }
 		sim::wire buswr() const { return getDecodedWire("buswr"); }
@@ -66,15 +73,17 @@ namespace cpview
 		sim::wire aluoe() const { return getDecodedWire("aluoe"); }
 		sim::wire enclkpc() const { return getDecodedWire("clkpc"); }
 		sim::wire enclksp() const { return getDecodedWire("clksp"); }
-		sim::wire enclktmp1() const { return getDecodedWire("clktmp1"); }
-		sim::wire enclktmp2h() const { return getDecodedWire("clktmp2h"); }
-		sim::wire enclktmp2l() const { return getDecodedWire("clktmp2l"); }
+		sim::wire enclktmp1() const { return getDecodedWire("clkt1"); }
+		sim::wire enclktmp2h() const { return getDecodedWire("clkt2h"); }
+		sim::wire enclktmp2l() const { return getDecodedWire("clkt2l"); }
 		sim::wire enclka() const { return getDecodedWire("clka"); }
 		sim::wire enclkx() const { return getDecodedWire("clkx"); }
 		sim::wire enclky() const { return getDecodedWire("clky"); }
 		sim::wire enclknz() const { return getDecodedWire("clknz"); }
 		sim::wire enclkc() const { return getDecodedWire("clkc"); }
+		sim::wire enclki() const { return getDecodedWire("clki"); }
 		sim::wire clkload() const { return getDecodedWire("clkload"); }
+		sim::wire clrirq() const { return getDecodedWire("clrirq"); }
 
 	private:
 		void addInstructionSteps(const instruction& instruction, size_t start, size_t end);

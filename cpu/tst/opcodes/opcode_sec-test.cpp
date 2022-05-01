@@ -14,11 +14,12 @@ TEST(cpu_tests, opcode_sec)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "clc\n"
         "-\n"
         "sec\n");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 2, 0xFFFF, 0x00, 0x00, 0, FLAGS_C);
+    verifyRegisters(cpu, 6, 0xFFFF, 0x00, 0x00, 0, FLAGS_C);
 }

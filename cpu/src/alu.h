@@ -24,7 +24,7 @@ namespace cpview
 	  * func=0100 (XOR) => out = A ^ B, carry=-
 	  * func=0101 (NOT) => out = !A, carry=-
 	  * func=0110 (ADC) => out = A+B+Cin, carry=<overflow>
-	  * func=0111       => undefined
+	  * func=0111 (SBC) => out = A-B-Cin, carry=<overflow>
 	  * func=1000 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
 	  * func=1001 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
 	  */

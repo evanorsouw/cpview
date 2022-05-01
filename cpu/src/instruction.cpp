@@ -14,27 +14,29 @@ using namespace cpview;
 std::vector<instruction::microstepfield> instruction::_microcodefields = std::vector<instruction::microstepfield>{
 	/* 00 */ {"busrd",{"0","1"}},
 	/* 01 */ {"buswr",{"0","1"}},
-	/* 02 */ {"seladdr",{"pc","sp","tmp1", "tmp2"}},
+	/* 02 */ {"seladdr",{"pc","sp","t1", "t2"}},
 	/* 04 */ {"seladdrinc",{"0","1","-1", "bus"}},
-	/* 06 */ {"seladdroff",{"0","1","x","y","tmp2l"}},
-	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","tmp2h","tmp2l"}},
+	/* 06 */ {"seladdroff",{"0","1","x","y","t2l"}},
+	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","t2h","t2l"}},
 	/* 13 */ {"selalub",{"0","1","-1","bus"}},
 	/* 15 */ {"selcarry",{"0","1","flags"}},
 	/* 17 */ {"selregin",{"bus","alu"}},
 	/* 18 */ {"selt2",{"data","addr"}},
-	/* 19 */ {"func",{"a","b","and","or","xor","not","adc","shl","shr"}},
+	/* 19 */ {"func",{"a","b","and","or","xor","not","adc","sbc","shl","shr"}},
 	/* 23 */ {"aluoe",{"0","1"}},
 	/* 24 */ {"clkpc",{"0","1"}},
 	/* 25 */ {"clksp",{"0","1"}},
-	/* 26 */ {"clktmp1",{"0","1"}},
-	/* 27 */ {"clktmp2h",{"0","1"}},
-	/* 28 */ {"clktmp2l",{"0","1"}},
+	/* 26 */ {"clkt1",{"0","1"}},
+	/* 27 */ {"clkt2h",{"0","1"}},
+	/* 28 */ {"clkt2l",{"0","1"}},
 	/* 29 */ {"clka",{"0","1"}},
 	/* 30 */ {"clkx",{"0","1"}},
 	/* 31 */ {"clky",{"0","1"}},
 	/* 32 */ {"clknz",{"0","1"}},
 	/* 33 */ {"clkc",{"0","1"}},
-	/* 34 */ {"clkload",{"0","1"}}
+	/* 34 */ {"clki",{"0","1"}},
+	/* 35 */ {"clkload",{"0","1"}},
+	/* 36 */ {"clrirq",{"0","1"}}
 };
 
 std::vector<conditionvalue> instruction::_conditions = std::vector<conditionvalue>{
@@ -188,10 +190,14 @@ instruction& instruction::t2(const char* sel)
 	return addMaskToStep(getmask("selt2", sel));
 }
 
-
 instruction& instruction::aluoe()
 {
 	return addMaskToStep(getmask("aluoe", "1"));
+}
+
+instruction& instruction::clrirq()
+{
+	return addMaskToStep(getmask("clrirq", "1"));
 }
 
 instruction& instruction::clock(const char* c1, const char* c2, const char* c3, const char* c4, const char* c5, const char* c6)
@@ -320,8 +326,27 @@ std::vector<uint8_t> instruction::assemble(uint16_t pc, const std::string& code,
 
 	while (std::getline(ss, line, '\n'))
 	{
-		std::regex pattern(R"(^\s*(\w+)\s*(([^,]+)(,(.+))?)?$)");
+		auto pattern = std::regex(R"(^\s*.byte\s+([0-9]+|$[0-9A-Fa-f]+)\s*$)");
 		std::smatch m;
+		if (std::regex_match(line, m, pattern))
+		{
+			auto stringvalue = m[1].str();
+			size_t value;
+			if (stringvalue[0] == '$')
+			{
+				value = std::stoul(stringvalue.substr(1), nullptr, 16);
+			}
+			else
+			{
+				value = std::stoul(stringvalue, nullptr, 10);
+			}
+			if (value < 0 || value > 255)
+				return {};
+			bytes.push_back(value);
+			continue;
+		}
+
+		pattern = std::regex(R"(^\s*(\w+)\s*(([^,]+)(,(.+))?)?$)");
 		if (!std::regex_match(line, m, pattern))
 			return {};
 

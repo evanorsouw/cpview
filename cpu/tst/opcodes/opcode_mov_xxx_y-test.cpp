@@ -14,13 +14,14 @@ TEST(cpu_tests, opcode_mov_abs_y)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov y, #23\n"
         "-\n"
         "mov 1234,y");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 23, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 23, FLAGS_NONE);
     EXPECT_EQ(ram.getword(1234), 23);
 }
 
@@ -33,12 +34,13 @@ TEST(cpu_tests, opcode_mov_ind_y)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov y,#23\n"
         "-\n"
         "mov (1234), y");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 23, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 23, FLAGS_NONE);
     EXPECT_EQ(ram.getword(0x2324), 23);
 }

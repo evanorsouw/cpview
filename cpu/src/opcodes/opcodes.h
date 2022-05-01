@@ -132,5 +132,6 @@ extern cpview::instruction opcode_ror_indidx(uint8_t opcode);
 extern cpview::instruction opcode_ror_indidy(uint8_t opcode);
 extern cpview::instruction opcode_ror_idxind(uint8_t opcode);
 extern cpview::instruction opcode_ror_idyind(uint8_t opcode);
+extern cpview::instruction opcode_hir(uint8_t opcode);
 
 #endif

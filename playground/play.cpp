@@ -77,7 +77,8 @@ int main()
 
 	auto reset = sim::reset(sys, "RESET", 70);
 	sim::clock clk(sys, "CLK", 50);
-	cpview::cpu cpu(clk, reset);
+	auto irq = sim::input(sys, wirestate::high());
+	cpview::cpu cpu(clk, reset, irq);
 
 	//cpu.controlstore().dump(std::cout);
 
@@ -90,15 +91,25 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	auto is = 0;
-	ram.setword(is++, 0x04);
-	ram.setword(is++, 0x33);
-	ram.setword(is++, 0x09);
-	ram.setword(is++, 0x10);
+	ram.setword(is++, 0x01);
 	ram.setword(is++, 0x00);
-	ram.setword(is++, 1);
-	ram.setword(is++, 1);
-	ram.setword(is++, 1);
-	ram.setword(is++, 1);
+	ram.setword(is++, 0x00);
+	ram.setword(is++, 0x04);
+	ram.setword(is++, 0x04);  // mov X,#
+	ram.setword(is++, 115);
+	ram.setword(is++, 0x09);  // mov Y,#
+	ram.setword(is++, 4);
+	ram.setword(is++, 0xD6); // inc x
+	ram.setword(is++, 0xD8); // inc $1000
+	ram.setword(is++, 0x10); 
+	ram.setword(is++, 0x00); 
+	ram.setword(is++, 0xE2);
+	ram.setword(is++, 0xFB);
+	ram.setword(is++, 0x01); // nop
+
+	is = 0x100;
+	ram.setword(is++, 0xDA); // dec y
+	ram.setword(is++, 0xED); 
 
 	ram.setword(0x1000, 0x55, 0xFF);
 
@@ -111,8 +122,17 @@ int main()
 		//sys.stepTillStable();
 		//sys.stepTillClockedCondition(clk, [&]() { return cpu.instructionstart(); });
 
+		auto cycles = cpu.cycles().getvalue() % 100;
+		if (cycles > 50)
+			irq = wirestate::low();
+		else
+			irq = wirestate::high();
+
 		std::cout
 			<< std::setw(8) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset << ashex(cpu.clk())
+			<< irq
+			<< cpu.controlstore().cachedirq()
+			<< cpu.controlstore().nextirq()
 			<< " bus@" << ashex(cpu.address()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
 			<< " |"
 			<< " pc:" << ashex(cpu.pc())
@@ -120,7 +140,11 @@ int main()
 			<< " A:" << ashex(cpu.a())
 			<< " X:" << ashex(cpu.x())
 			<< " Y:" << ashex(cpu.y())
-			<< " flags:" << asbin(cpu.flags())
+			<< " flags:"
+			<< (cpu.flags()[3].state().isHigh() ? "I" : "-")
+			<< (cpu.flags()[2].state().isHigh() ? "C" : "-")
+			<< (cpu.flags()[1].state().isHigh() ? "Z" : "-")
+			<< (cpu.flags()[0].state().isHigh() ? "N" : "-")
 			<< " |"
 			<< " alu:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
 			<< " tmp1:" << ashex(cpu.tmp1())
@@ -131,12 +155,19 @@ int main()
 
 		if (cpu.instructionstart())
 		{
-			auto pc = cpu.address().getvalue();
-			auto opcode = ram.getword(pc + 0);
-			auto b1 = ram.getword(pc + 1);
-			auto b2 = ram.getword(pc + 2);
-			auto it = std::find_if(instructions.begin(), instructions.end(), [=](instruction ins) { return ins.opcode() == opcode; });
-			std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << it->disassemble(b1, b2, pc) << "\n";
+			if (cpu.controlstore().nextirq().state().isHigh())
+			{
+				std::cout << " HIR - interrupt\n";
+			}
+			else
+			{
+				auto pc = cpu.address().getvalue();
+				auto opcode = ram.getword(pc + 0);
+				auto b1 = ram.getword(pc + 1);
+				auto b2 = ram.getword(pc + 2);
+				auto it = std::find_if(instructions.begin(), instructions.end(), [=](instruction ins) { return ins.opcode() == opcode; });
+				std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << it->disassemble(b1, b2, pc) << "\n";
+			}
 		}
 	}
 }

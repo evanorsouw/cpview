@@ -29,7 +29,7 @@ namespace sim
 
 	protected:
 		component(
-			const system &sys, simtype type, const std::string &name, uint32_t latency,
+			const sim::system &sys, simtype type, const std::string &name, uint32_t latency,
 			uint32_t ninputs, uint32_t noutputs,
 			std::function<void(systemstate*, const componentstate*)> process);
 

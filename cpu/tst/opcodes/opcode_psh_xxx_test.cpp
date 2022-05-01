@@ -14,6 +14,7 @@ TEST(cpu_tests, opcode_psh_a)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#$cc\n"
         "mov x,#$dd\n"
         "mov y,#$ee\n"
@@ -22,7 +23,7 @@ TEST(cpu_tests, opcode_psh_a)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 7, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
+    verifyRegisters(cpu, 11, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
     EXPECT_EQ(ram.getword(0xFFFF), 0xcc);
 }
 
@@ -34,6 +35,7 @@ TEST(cpu_tests, opcode_psh_x)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#$cc\n"
         "mov x,#$dd\n"
         "mov y,#$ee\n"
@@ -42,7 +44,7 @@ TEST(cpu_tests, opcode_psh_x)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 7, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
+    verifyRegisters(cpu, 11, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
     EXPECT_EQ(ram.getword(0xFFFF), 0xdd);
 }
 
@@ -54,6 +56,7 @@ TEST(cpu_tests, opcode_psh_y)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#$cc\n"
         "mov x,#$dd\n"
         "mov y,#$ee\n"
@@ -62,7 +65,7 @@ TEST(cpu_tests, opcode_psh_y)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 7, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
+    verifyRegisters(cpu, 11, 0xFFFE, 0xcc, 0xdd, 0xee, FLAGS_N);
     EXPECT_EQ(ram.getword(0xFFFF), 0xee);
 }
 
@@ -74,6 +77,7 @@ static void test_opcode_psh_flags(const std::string &initcode, int expectedFlags
 
     // act
     executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         initcode + "\n"
         "-\n"
         "psh flags\n");

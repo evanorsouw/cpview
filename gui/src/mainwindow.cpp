@@ -109,10 +109,10 @@ void MainWindow::addElements()
     auto muxcin = new gui::Mux(3, 1);
     muxcin->setCenterPosition(38, 8)
         .setOrientation(gui::Orientation::Left)
-        .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Left)
+        .addConnection(cgnd, "", gui::ConnectionDirection::In, gui::ConnectionSide::Left).route(0)
         .addConnection(cgnd, "0", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
         .addConnection(cgnd, "1", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
-        .addConnection(cgnd, "1", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
+        .addConnection(cgnd, "2", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom)
         .addConnection(cmuxcin, "", gui::ConnectionDirection::Out, gui::ConnectionSide::Top);
 
     auto muxseladdr = new gui::Mux(5, 2);
@@ -175,6 +175,9 @@ void MainWindow::addElements()
         .addConnection(cgnd, "A", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom, 0)
         .addConnection(cgnd, "B", gui::ConnectionDirection::In, gui::ConnectionSide::Bottom, 2)
         .addConnection(cgnd, "C", gui::ConnectionDirection::Out, gui::ConnectionSide::Top);
+
+
+
 
     auto ox = 70;
     auto oy = 20;

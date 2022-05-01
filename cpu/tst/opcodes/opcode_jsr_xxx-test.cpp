@@ -14,14 +14,15 @@ TEST(cpu_tests, opcode_jsr_abs)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        "jsr 5\n"
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
+        "jsr 9\n"
         "mov x,#1\n"
         "mov a,#2\n");
 
     // assert
     EXPECT_EQ(cycles, 5 + cpu.getInstruction("mov a,#2").cycles());
-    verifyRegisters(cpu, 7, 0xFFFD, 2, 0, 0, FLAGS_NONE);
-    EXPECT_EQ(ram.getword(0xFFFF), 0x03);
+    verifyRegisters(cpu, 11, 0xFFFD, 2, 0, 0, FLAGS_NONE);
+    EXPECT_EQ(ram.getword(0xFFFF), 0x07);
     EXPECT_EQ(ram.getword(0xFFFE), 0x00);
 }
 
@@ -31,17 +32,18 @@ TEST(cpu_tests, opcode_jsr_ind)
     auto cpu = createCPU();
     sim::memory ram(cpu.getsystem(), 16, 8);
 
-    ram.setword(0x1234, 0, 5);
+    ram.setword(0x1234, 0, 9);
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "jsr ($1234)\n"
         "mov x,#1\n"
         "mov a,#2\n");
 
     // assert
     EXPECT_EQ(cycles, 7 + cpu.getInstruction("mov a,#2").cycles());
-    verifyRegisters(cpu, 7, 0xFFFD, 2, 0, 0, FLAGS_NONE);
-    EXPECT_EQ(ram.getword(0xFFFF), 0x03);
+    verifyRegisters(cpu, 11, 0xFFFD, 2, 0, 0, FLAGS_NONE);
+    EXPECT_EQ(ram.getword(0xFFFF), 0x07);
     EXPECT_EQ(ram.getword(0xFFFE), 0x00);
 }

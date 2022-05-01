@@ -35,6 +35,8 @@ namespace cpview
 		};
 	private:
 		sim::wire _clk;
+		sim::wire _reset;
+		sim::wire _irq;
 		sim::bus _databus;
 		sim::wire _memread;
 		sim::wire _memwrite;
@@ -42,20 +44,25 @@ namespace cpview
 		std::shared_ptr<controlstore> _controlstore;
 		std::map<uint8_t, instruction> _instructions;
 
+		const int HIR_OPCODE = 0xEE;
+
 	public:
 		cpu(const cpu& rhs) = default;
-		cpu(const sim::wire& clk, const sim::wire& reset);
+		cpu(const sim::wire& clk, const sim::wire& reset, const sim::wire &irq);
 
 		const controlstore &controlstore() const { return *_controlstore; }
 		sim::bus databus() const { return _databus; }
 		sim::wire rd() const { return _memread; }
 		sim::wire wr() const { return _memwrite; }
 		sim::wire clk() const { return _clk; }
+		sim::wire reset() const { return _reset; }
+		sim::wire irq() const { return _irq; }
 
 		const std::vector<instruction> instructions() const;
 		const instruction& getInstruction(int opcode) const;
 		const instruction& getInstruction(const std::string &code) const;
-		bool instructionstart() { return _controlstore->clkload().state().isHigh(); }
+		bool instructionstart() const { return _controlstore->clkload().state().isHigh(); }
+		uint32_t factualpc() const { return (uint32_t)((rd().state().isHigh() && instructionstart()) ? address() : pc()).getvalue(); }
 
 		std::vector<uint8_t> assemble(uint16_t base, const std::string& code) const;
 

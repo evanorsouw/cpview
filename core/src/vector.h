@@ -35,7 +35,7 @@ namespace sim
         vector(const std::initializer_list<wire> &inputs);
 
         /** @return a vector instance from the provided value and size */
-        static vector fromLiteral(system &sys, uint32_t n, uint64_t value) {
+        static vector fromLiteral(const system &sys, uint32_t n, uint64_t value) {
             return vector(sys, n).setvalue(value);
         }
 

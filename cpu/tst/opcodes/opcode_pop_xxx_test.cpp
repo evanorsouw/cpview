@@ -14,6 +14,7 @@ TEST(cpu_tests, opcode_pop_a)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x,#99\n"
         "psh x\n"
         "-\n"
@@ -21,7 +22,7 @@ TEST(cpu_tests, opcode_pop_a)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 4, 0xFFFF, 99, 99, 0x00, FLAGS_NONE);
+    verifyRegisters(cpu, 8, 0xFFFF, 99, 99, 0x00, FLAGS_NONE);
     EXPECT_EQ(ram.getword(0xFFFF), 99);
 }
 
@@ -33,6 +34,7 @@ TEST(cpu_tests, opcode_pop_x)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#99\n"
         "psh a\n"
         "-\n"
@@ -40,7 +42,7 @@ TEST(cpu_tests, opcode_pop_x)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 4, 0xFFFF, 99, 99, 0x00, FLAGS_NONE);
+    verifyRegisters(cpu, 8, 0xFFFF, 99, 99, 0x00, FLAGS_NONE);
     EXPECT_EQ(ram.getword(0xFFFF), 99);
 }
 
@@ -52,6 +54,7 @@ TEST(cpu_tests, opcode_pop_y)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#99\n"
         "psh a\n"
         "-\n"
@@ -59,7 +62,7 @@ TEST(cpu_tests, opcode_pop_y)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 4, 0xFFFF, 99, 0, 99, FLAGS_NONE);
+    verifyRegisters(cpu, 8, 0xFFFF, 99, 0, 99, FLAGS_NONE);
     EXPECT_EQ(ram.getword(0xFFFF), 99);
 }
 
@@ -71,7 +74,8 @@ static void test_opcode_pop_flags(uint8_t flags, int expectedFlags)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        std::string() + 
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
+        std::string() +
         "mov a,#" + std::to_string(flags) + "\n"
         "psh a\n"
         "-\n"
@@ -79,7 +83,7 @@ static void test_opcode_pop_flags(uint8_t flags, int expectedFlags)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 4, 0xFFFF, flags, 0, 0, expectedFlags);
+    verifyRegisters(cpu, 8, 0xFFFF, flags, 0, 0, expectedFlags);
     EXPECT_EQ(ram.getword(0xFFFF), flags);
 }
 

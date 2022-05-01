@@ -7,11 +7,11 @@ using namespace cpview;
 instruction opcode_mov_abs_x(uint8_t opcode)
 {
     return instruction(opcode, "MOV", operand::Absolute, operand::X)
-        .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
+        .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2h")
         .nextStep()
-        .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")
+        .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2l")
 	    .nextStep()
-        .func("a").alua("x").aluoe().addr("tmp2").addroff(0).buswr()
+        .func("a").alua("x").aluoe().addr("t2").addroff(0).buswr()
 		.nextStep()
         .addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

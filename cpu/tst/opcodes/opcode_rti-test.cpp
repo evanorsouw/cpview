@@ -14,26 +14,23 @@ TEST(cpu_tests, opcode_rti)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        "mov a,#23\n" // pcl
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
+        "mov x,#2\n"
+        "mov y,#1\n"
+        // pc = size of all instructions in this string
+        "mov a,#22\n" // pcl
         "psh a\n"
         "mov a,#0\n" // pch
         "psh a\n"
-        "mov a,#3\n" // a
-        "psh a\n"
-        "mov a,#2\n" // x
-        "psh a\n"
-        "mov a,#1\n" // y
-        "psh a\n"
         "mov a,#7\n" // flags
         "psh a\n"
-        "mov a,#0\n"
+        "mov a,#3\n"
         "-\n"
         "rti\n"
-        "mov a,#$aa\n"
-		"nop");
+        "mov a,#$aa\n");
 
     // assert
-    EXPECT_EQ(cycles, 7 + cpu.getInstruction("nop").cycles());
-    verifyRegisters(cpu, 24, 0xFFFF, 3, 2, 1, FLAGS_CZN);
+    EXPECT_EQ(cycles, 4);
+    verifyRegisters(cpu, 22, 0xFFFF, 3, 2, 1, FLAGS_CZN);
 }
 

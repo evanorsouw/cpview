@@ -45,11 +45,12 @@ TEST(cpu_tests, opcode_mov_x_abs_1)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x, 1234");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 3, 0xFFFF, 0, 23, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 7, 0xFFFF, 0, 23, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_x_abs_2)
@@ -61,11 +62,12 @@ TEST(cpu_tests, opcode_mov_x_abs_2)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x, 1234");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 3, 0xFFFF, 0, 230, 0, FLAGS_N);
+    verifyRegisters(cpu, 7, 0xFFFF, 0, 230, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_mov_x_ind)
@@ -78,9 +80,10 @@ TEST(cpu_tests, opcode_mov_x_ind)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x, (1234)");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 3, 0xFFFF, 0, 56, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 7, 0xFFFF, 0, 56, 0, FLAGS_NONE);
 }

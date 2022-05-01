@@ -76,6 +76,7 @@ namespace cpview
 		instruction& regin(const char* sel);
 		instruction& t2(const char* sel);
 		instruction& aluoe();
+		instruction& clrirq();
 		instruction& clock(const char* c1) { return clock(c1, nullptr); }
 		instruction& clock(const char* c1, const char* c2) { return clock(c1, c2, nullptr); }
 		instruction& clock(const char* c1, const char* c2, const char* c3) { return clock(c1, c2, c3, nullptr); }

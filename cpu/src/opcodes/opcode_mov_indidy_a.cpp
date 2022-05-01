@@ -7,15 +7,15 @@ using namespace cpview;
 instruction opcode_mov_indidy_a(uint8_t opcode)
 {
 	return instruction(opcode, "MOV", operand::IndirectIndexedY, operand::A)
-		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2h")
+		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2h")
 		.nextStep()
-		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "tmp2l")
+		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "t2l")
 		.nextStep()
-		.addr("tmp2").addroff(0).busrd().addrinc(1).clock("tmp1", "tmp2h")
+		.addr("t2").addroff(0).busrd().addrinc(1).clock("t1", "t2h")
 		.nextStep()
-		.addr("tmp1").addroff(0).busrd().clock("tmp2l")
+		.addr("t1").addroff(0).busrd().clock("t2l")
 		.nextStep()
-		.func("a").alua("a").aluoe().addr("tmp2").addroff("y").buswr()
+		.func("a").alua("a").aluoe().addr("t2").addroff("y").buswr()
 		.nextStep()
 		.addr("pc").addroff(0).busrd().addrinc(1).clock("pc", "load");
 }

@@ -13,6 +13,7 @@ static void test_opcode_ror_a(int carryin, uint8_t value, int expectedValue, int
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov a,#" + std::to_string(value) + "\n"
 		"-\n"
@@ -20,7 +21,7 @@ static void test_opcode_ror_a(int carryin, uint8_t value, int expectedValue, int
 
 	// assert
 	EXPECT_EQ(cycles, 2);
-	verifyRegisters(cpu, 4, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+	verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_ror_a)
@@ -42,13 +43,14 @@ static void test_opcode_ror_abs(int carryin, uint8_t value, int expectedValue, i
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"-\n"
 		"ror 1234");
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 4, 0xFFFF, 0, 0, 0, expectedFlags);
+	verifyRegisters(cpu, 8, 0xFFFF, 0, 0, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(1234), expectedValue);
 }
 
@@ -71,14 +73,15 @@ static void test_opcode_ror_idx(int carryin, uint8_t value, int expectedValue, i
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
-		std::string(carryin ? "sec\n" : "clc\n") +
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
+		std::string(carryin ? "sec\n" : "clc\n") + 
 		"mov x,#200\n"
 		"-\n"
 		"ror 1234+x");
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(1234 + 200), expectedValue);
 }
 
@@ -101,6 +104,7 @@ static void test_opcode_ror_idy(int carryin, uint8_t value, int expectedValue, i
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov y,#200\n"
 		"-\n"
@@ -108,7 +112,7 @@ static void test_opcode_ror_idy(int carryin, uint8_t value, int expectedValue, i
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(1234 + 200), expectedValue);
 }
 
@@ -132,6 +136,7 @@ static void test_opcode_ror_indidx(int carryin, uint8_t value, int expectedValue
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov x,#200\n"
 		"-\n"
@@ -139,7 +144,7 @@ static void test_opcode_ror_indidx(int carryin, uint8_t value, int expectedValue
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324 + 200), expectedValue);
 }
 
@@ -163,6 +168,7 @@ static void test_opcode_ror_indidy(int carryin, uint8_t value, int expectedValue
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov y,#200\n"
 		"-\n"
@@ -170,7 +176,7 @@ static void test_opcode_ror_indidy(int carryin, uint8_t value, int expectedValue
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324 + 200), expectedValue);
 }
 
@@ -194,6 +200,7 @@ static void test_opcode_ror_idxind(int carryin, uint8_t value, int expectedValue
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov x,#200\n"
 		"-\n"
@@ -201,7 +208,7 @@ static void test_opcode_ror_idxind(int carryin, uint8_t value, int expectedValue
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324), expectedValue);
 }
 
@@ -225,6 +232,7 @@ static void test_opcode_ror_idyind(int carryin, uint8_t value, int expectedValue
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
 		std::string(carryin ? "sec\n" : "clc\n") +
 		"mov y,#200\n"
 		"-\n"
@@ -232,7 +240,7 @@ static void test_opcode_ror_idyind(int carryin, uint8_t value, int expectedValue
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 6, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 10, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324), expectedValue);
 }
 

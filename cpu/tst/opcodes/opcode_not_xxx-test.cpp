@@ -13,13 +13,14 @@ static void test_opcode_not_a(uint8_t value, int expectedValue, int expectedFlag
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov a,#" + std::to_string(value) + "\n"
 		"-\n"
 		"not a");
 
 	// assert
 	EXPECT_EQ(cycles, 2);
-	verifyRegisters(cpu, 3, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+	verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_not_a)
@@ -38,11 +39,12 @@ static void test_opcode_not_abs(uint8_t value, int expectedValue, int expectedFl
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"not 1234");
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 3, 0xFFFF, 0, 0, 0, expectedFlags);
+	verifyRegisters(cpu, 7, 0xFFFF, 0, 0, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(1234), expectedValue);
 }
 
@@ -62,13 +64,14 @@ static void test_opcode_not_idx(uint8_t value, int expectedValue, int expectedFl
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov x,#200\n"
 		"-\n"
 		"not 1234+x");
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(1234 + 200), expectedValue);
 }
 
@@ -88,13 +91,14 @@ static void test_opcode_not_idy(uint8_t value, int expectedValue, int expectedFl
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov y,#200\n"
 		"-\n"
 		"not 1234+y");
 
 	// assert
 	EXPECT_EQ(cycles, 5);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(1234 + 200), expectedValue);
 }
 
@@ -115,13 +119,14 @@ static void test_opcode_not_indidx(uint8_t value, int expectedValue, int expecte
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov x,#200\n"
 		"-\n"
 		"not (1234)+x");
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324 + 200), expectedValue);
 }
 
@@ -142,13 +147,14 @@ static void test_opcode_not_indidy(uint8_t value, int expectedValue, int expecte
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov y,#200\n"
 		"-\n"
 		"not (1234)+y");
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324 + 200), expectedValue);
 }
 
@@ -169,13 +175,14 @@ static void test_opcode_not_idxind(uint8_t value, int expectedValue, int expecte
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov x,#200\n"
 		"-\n"
 		"not (1234+x)");
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 200, 0, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 200, 0, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324), expectedValue);
 }
 
@@ -196,13 +203,14 @@ static void test_opcode_not_idyind(uint8_t value, int expectedValue, int expecte
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
+		".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
 		"mov y,#200\n"
 		"-\n"
 		"not (1234+y)");
 
 	// assert
 	EXPECT_EQ(cycles, 7);
-	verifyRegisters(cpu, 5, 0xFFFF, 0, 0, 200, expectedFlags);
+	verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 200, expectedFlags);
 	EXPECT_EQ(ram.getword(0x2324), expectedValue);
 }
 

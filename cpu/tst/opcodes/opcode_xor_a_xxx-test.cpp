@@ -14,13 +14,14 @@ static void test_opcode_xor_imm(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "-\n"
         "xor a,#" + std::to_string(v2));
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 4, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_imm)
@@ -41,13 +42,14 @@ static void test_opcode_xor_abs(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "-\n"
         "xor a,1234");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 5, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+    verifyRegisters(cpu, 9, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_abs)
@@ -68,6 +70,7 @@ static void test_opcode_xor_idx(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
         "-\n"
@@ -75,7 +78,7 @@ static void test_opcode_xor_idx(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_idx)
@@ -96,6 +99,7 @@ static void test_opcode_xor_idy(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
         "-\n"
@@ -103,7 +107,7 @@ static void test_opcode_xor_idy(uint8_t v1, uint8_t v2, int expectedValue, int e
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_idy)
@@ -125,6 +129,7 @@ static void test_opcode_xor_indidx(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
         "-\n"
@@ -132,7 +137,7 @@ static void test_opcode_xor_indidx(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_indidx)
@@ -154,6 +159,7 @@ static void test_opcode_xor_indidy(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
         "-\n"
@@ -161,7 +167,7 @@ static void test_opcode_xor_indidy(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_indidy)
@@ -183,6 +189,7 @@ static void test_opcode_xor_idxind(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
         "-\n"
@@ -190,7 +197,7 @@ static void test_opcode_xor_idxind(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_idxind)
@@ -212,6 +219,7 @@ static void test_opcode_xor_idyind(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
         "-\n"
@@ -219,7 +227,7 @@ static void test_opcode_xor_idyind(uint8_t v1, uint8_t v2, int expectedValue, in
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 7, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 11, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_xor_idyind)

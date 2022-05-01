@@ -6,14 +6,15 @@
 #include <string>
 #include <vector>
 
+#include "connectionside.h"
 #include "uiconnection.h"
 #include "uiorientation.h"
+#include "uielementdraw.h"
 #include "widget.h"
 
 namespace gui
 {
 
-enum class ConnectionSide { Top, Left, Right, Bottom };
 enum class ConnectionDirection { In, Out };
 enum class ConnectionFlags: uint { None = 0x00, Inverted = 0x01, Clocked = 0x02 };
 
@@ -27,10 +28,10 @@ inline bool operator & (ConnectionFlags lhs, ConnectionFlags rhs)
 	return (static_cast<uint>(lhs) & static_cast<uint>(rhs)) != 0;
 }
 
-class UIElement : public Widget
+class UIElement : public UIElementDraw, public Widget
 {
 private:
-	struct connectionpos
+	struct UIElementConnection
 	{
 		UIConnection connection;
 		QString name;
@@ -61,7 +62,7 @@ private:
 	Orientation _orientation = Orientation::Up;
 	inline static const double _scale = 20.0;
 	std::map<ConnectionSide, std::vector<double>> _sections;
-	std::vector<connectionpos> _connections;
+	std::vector<UIElementConnection> _connections;
 	bool _modified;
 	double _width;
 	double _height;
@@ -70,17 +71,6 @@ private:
 	QTransform _matrix;
 	QPointF _namePosition;
 	double _nameAngle;
-
-protected:
-	class UIPathElement : public QPainterPath
-	{
-	private:
-		bool _filled;
-	public:
-		UIPathElement(const UIPathElement& rhs) = default;
-		UIPathElement(bool filled) : _filled(filled) {}
-		bool filled() const { return _filled; }
-	};
 
 public:
 	UIElement(QGraphicsItem* parent);
@@ -126,6 +116,11 @@ public:
 		return addConnection(connection, name, direction, ConnectionFlags::None, side, iSection);
 	}
 	UIElement& addConnection(const UIConnection& connection, QString name, ConnectionDirection direction, ConnectionFlags flags, ConnectionSide side, int iSection=0);
+	UIElement& route(int l1) { return route({ l1 }); }
+	UIElement& route(int l1, int l2) { return route({ l1, l2 }); }
+	UIElement& route(int l1, int l2, int l3) { return route({ l1, l2, l3 }); }
+	UIElement& route(int l1, int l2, int l3, int l4) { return route({ l1, l2, l3, l4 }); }
+	UIElement& route(std::initializer_list<int> lengths);
 
 protected:
 	UIElement& setName(const std::string& name);
@@ -141,10 +136,6 @@ protected:
 
 	// QGraphicsItems overrides
 	void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget);
-
-protected:
-	virtual double calculateInnerOffset(ConnectionSide side, double edgeOffset) { return 0.0; }
-	virtual UIPathElement elementPath(double scale);
 
 private:
 	void calculateDerivedValues();

@@ -14,13 +14,13 @@ TEST(cpu_tests, opcode_jmp_abs)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
-        "jmp $5\n"
-        "mov x,#1\n"
-        "mov a,#2\n");
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
+        "jmp $9\n"
+        "mov x,#1\n");
 
     // assert
-    EXPECT_EQ(cycles, 3 + cpu.getInstruction("mov a,#2").cycles());
-    verifyRegisters(cpu, 7, 0xFFFF, 2, 0, 0, FLAGS_NONE);
+    EXPECT_EQ(cycles, 3);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_jmp_ind)
@@ -29,15 +29,15 @@ TEST(cpu_tests, opcode_jmp_ind)
     auto cpu = createCPU();
     sim::memory ram(cpu.getsystem(), 16, 8);
 
-    ram.setword(0x1234, 0, 5);
+    ram.setword(0x1234, 0, 9);
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "jmp ($1234)\n"
-        "mov x,#1\n"
-        "mov a,#2\n");
+        "mov x,#1\n");
 
     // assert
-    EXPECT_EQ(cycles, 5 + cpu.getInstruction("mov a,#2").cycles());
-    verifyRegisters(cpu, 7, 0xFFFF, 2, 0, 0, FLAGS_NONE);
+    EXPECT_EQ(cycles, 5);
+    verifyRegisters(cpu, 9, 0xFFFF, 0, 0, 0, FLAGS_NONE);
 }

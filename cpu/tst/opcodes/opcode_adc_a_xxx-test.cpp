@@ -14,6 +14,7 @@ static void test_opcode_adc_imm(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "-\n"
@@ -21,7 +22,7 @@ static void test_opcode_adc_imm(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 5, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+    verifyRegisters(cpu, 9, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_imm)
@@ -41,6 +42,7 @@ static void test_opcode_adc_abs(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "-\n"
@@ -48,7 +50,7 @@ static void test_opcode_adc_abs(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 6, 0xFFFF, expectedValue, 0, 0, expectedFlags);
+    verifyRegisters(cpu, 10, 0xFFFF, expectedValue, 0, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_abs)
@@ -67,6 +69,7 @@ static void test_opcode_adc_idx(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
@@ -75,7 +78,7 @@ static void test_opcode_adc_idx(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_idx)
@@ -94,6 +97,7 @@ static void test_opcode_adc_idy(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
@@ -102,7 +106,7 @@ static void test_opcode_adc_idy(uint8_t v1, uint8_t v2, int carryin, int expecte
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_idy)
@@ -122,6 +126,7 @@ static void test_opcode_adc_indidx(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
@@ -130,7 +135,7 @@ static void test_opcode_adc_indidx(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_indidx)
@@ -150,6 +155,7 @@ static void test_opcode_adc_indidy(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
@@ -158,7 +164,7 @@ static void test_opcode_adc_indidy(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_indidy)
@@ -178,6 +184,7 @@ static void test_opcode_adc_idxind(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov x,#200\n"
@@ -186,7 +193,7 @@ static void test_opcode_adc_idxind(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 200, 0, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 200, 0, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_idxind)
@@ -206,6 +213,7 @@ static void test_opcode_adc_idyind(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n" +
         std::string(carryin ? "sec\n" : "clc\n") +
         "mov a,#" + std::to_string(v1) + "\n"
         "mov y,#200\n"
@@ -214,7 +222,7 @@ static void test_opcode_adc_idyind(uint8_t v1, uint8_t v2, int carryin, int expe
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 8, 0xFFFF, expectedValue, 0, 200, expectedFlags);
+    verifyRegisters(cpu, 12, 0xFFFF, expectedValue, 0, 200, expectedFlags);
 }
 
 TEST(cpu_tests, opcode_adc_idyind)

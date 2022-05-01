@@ -14,11 +14,12 @@ TEST(cpu_tests, opcode_mov_a_imm_1)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #0");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 2, 0xFFFF, 0, 0, 0, FLAGS_Z);
+    verifyRegisters(cpu, 6, 0xFFFF, 0, 0, 0, FLAGS_Z);
 }
 
 TEST(cpu_tests, opcode_mov_a_imm_2)
@@ -29,11 +30,12 @@ TEST(cpu_tests, opcode_mov_a_imm_2)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, #127");
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 2, 0xFFFF, 127, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 6, 0xFFFF, 127, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_abs_1)
@@ -45,11 +47,12 @@ TEST(cpu_tests, opcode_mov_a_abs_1)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, 1234");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 3, 0xFFFF, 23, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 7, 0xFFFF, 23, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_abs_2)
@@ -61,11 +64,12 @@ TEST(cpu_tests, opcode_mov_a_abs_2)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, 1234");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 3, 0xFFFF, 230, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 7, 0xFFFF, 230, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_mov_a_idx)
@@ -77,13 +81,14 @@ TEST(cpu_tests, opcode_mov_a_idx)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x,#200\n"
         "-\n"
         "mov a, 1234+x");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 5, 0xFFFF, 23, 200, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 23, 200, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_idy)
@@ -95,13 +100,14 @@ TEST(cpu_tests, opcode_mov_a_idy)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov y,#200\n"
         "-\n"
         "mov a, 1234+y");
 
     // assert
     EXPECT_EQ(cycles, 4);
-    verifyRegisters(cpu, 5, 0xFFFF, 23, 0, 200, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 23, 0, 200, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_ind)
@@ -114,11 +120,12 @@ TEST(cpu_tests, opcode_mov_a_ind)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a, (1234)");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 3, 0xFFFF, 56, 0, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 7, 0xFFFF, 56, 0, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_indidx)
@@ -131,13 +138,14 @@ TEST(cpu_tests, opcode_mov_a_indidx)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x, #200\n"
         "-\n"
         "mov a, (1234)+x");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 5, 0xFFFF, 56, 200, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 56, 200, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_indidy)
@@ -150,13 +158,14 @@ TEST(cpu_tests, opcode_mov_a_indidy)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov y, #200\n"
         "-\n"
         "mov a, (1234)+y");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 5, 0xFFFF, 56, 0, 200, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 56, 0, 200, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_idxind)
@@ -169,13 +178,14 @@ TEST(cpu_tests, opcode_mov_a_idxind)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov x, #200\n"
         "-\n"
         "mov a, (1234+x)");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 5, 0xFFFF, 56, 200, 0, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 56, 200, 0, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_idyind)
@@ -188,13 +198,14 @@ TEST(cpu_tests, opcode_mov_a_idyind)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov y, #200\n"
         "-\n"
         "mov a, (1234+y)");
 
     // assert
     EXPECT_EQ(cycles, 6);
-    verifyRegisters(cpu, 5, 0xFFFF, 56, 0, 200, FLAGS_NONE);
+    verifyRegisters(cpu, 9, 0xFFFF, 56, 0, 200, FLAGS_NONE);
 }
 
 TEST(cpu_tests, opcode_mov_a_spimm)
@@ -205,6 +216,7 @@ TEST(cpu_tests, opcode_mov_a_spimm)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#156\n"
         "psh a\n"
         "mov a,#157\n"
@@ -217,7 +229,7 @@ TEST(cpu_tests, opcode_mov_a_spimm)
 
     // assert
     EXPECT_EQ(cycles, 3);
-    verifyRegisters(cpu, 13, 0xFFFC, 157, 0, 0, FLAGS_N);
+    verifyRegisters(cpu, 17, 0xFFFC, 157, 0, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_mov_a_spidx)
@@ -228,6 +240,7 @@ TEST(cpu_tests, opcode_mov_a_spidx)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#156\n"
         "psh a\n"
         "mov a,#157\n"
@@ -241,7 +254,7 @@ TEST(cpu_tests, opcode_mov_a_spidx)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 14, 0xFFFC, 156, 3, 0, FLAGS_N);
+    verifyRegisters(cpu, 18, 0xFFFC, 156, 3, 0, FLAGS_N);
 }
 
 TEST(cpu_tests, opcode_mov_a_spidy)
@@ -252,6 +265,7 @@ TEST(cpu_tests, opcode_mov_a_spidy)
 
     // act
     auto cycles = executeTillEnd(cpu, ram,
+        ".byte 0\n.byte 4\n.byte 0\n.byte 4\n"
         "mov a,#156\n"
         "psh a\n"
         "mov a,#157\n"
@@ -265,5 +279,5 @@ TEST(cpu_tests, opcode_mov_a_spidy)
 
     // assert
     EXPECT_EQ(cycles, 2);
-    verifyRegisters(cpu, 14, 0xFFFC, 156, 0, 3, FLAGS_N);
+    verifyRegisters(cpu, 18, 0xFFFC, 156, 0, 3, FLAGS_N);
 }

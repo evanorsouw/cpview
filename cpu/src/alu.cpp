@@ -21,6 +21,7 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 	auto wundef = getsystem().undefined();
 	auto vundef = vector(getsystem(), a.size());
 	auto adc = adder("ALUADC", a, b, cin);
+	auto sbc = adder("ALUSBC", a, !b, !cin);
 	auto rlc = a.prepend(cin);
 	auto rrc = a.append(cin);
 
@@ -32,8 +33,9 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 		a ^ b ,              // 0100
 		!a,                  // 0101
 		adc.q(),             // 0110
-		rlc.sub(0,a.size()), // 0111
-		rrc.sub(1,a.size())  // 1000
+		sbc.q(),             // 0111
+		rlc.sub(0,a.size()), // 1000
+		rrc.sub(1,a.size())  // 1001
 		});
 	_cout = mux("aluc", func, {
 		cin,                 // 0000
@@ -43,8 +45,9 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 		cin,                 // 0100
 		cin,                 // 0101
 		adc.cout(),          // 0110
-		rlc[a.size()],       // 0111
-		rrc[0]               // 1000
+		sbc.cout(),          // 0111
+		rlc[a.size()],       // 1000
+		rrc[0]               // 1001
 		});
 }
 

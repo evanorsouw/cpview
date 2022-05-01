@@ -7,10 +7,11 @@
 #include <vector>
 
 #include "connectiontype.h"
+#include "uielementdraw.h"
 
 namespace gui {
 
-class UIConnection
+class UIConnection : public UIElementDraw
 {
 private:
 	class _internal
@@ -27,16 +28,11 @@ private:
 	std::shared_ptr<_internal> _data;
 
 private:
-	UIConnection(ConnectionType type, const QString& label = "")
-	{
-		_data = std::make_shared<_internal>();
-		_data->type = type;
-		_data->label = label;
-	}
+	UIConnection(ConnectionType type, const QString& label = "");
 
 public:
-	UIConnection() {}
-	UIConnection(const UIConnection& rhs) : _data(rhs._data) {}
+	UIConnection();
+	UIConnection(const UIConnection& rhs);
 
 	bool isValid() const { return _data.get() != nullptr; }
 
@@ -57,11 +53,16 @@ public:
 		return merge({ *this }, label);
 	}
 
+	void setRoute(std::initializer_list<int> lengths);
+
 	bool operator==(const UIConnection& rhs) const { return _data->id == rhs._data->id; }
 	bool operator!=(const UIConnection& rhs) const { return !(*this == rhs); }
 
 	const QString& label() const { return _data->label; }
 	const ConnectionType type() const { return _data->type; }
+
+protected:
+	UIPathElement elementPath(double scale) override;
 };
 
 }

@@ -7,27 +7,30 @@
 
 using namespace sim;
 
-cpview::cpu::cpu(const wire &clk, const wire &reset)
+cpview::cpu::cpu(const wire &clk, const wire &reset, const wire &irq)
 	: part(clk.getsystem(), "cpu", "")
 	, _clk(clk)
+	, _reset(reset)
+	, _irq(irq)
 	, _databus(clk.getsystem(), "databus", 8)
 	, _memread(clk.getsystem().createwire())
 	, _memwrite(clk.getsystem().createwire())
 {
 	sim::system sys(clk.getsystem());
 
-	_controlstore = std::make_shared<cpview::controlstore>(reset, clk);
-
+	_controlstore = std::make_shared<cpview::controlstore>(reset, clk, irq, HIR_OPCODE);
 	addInstructions();
 
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
 	cycles.setin(mux("CYCLEMUX", reset, vector(sys, 16).setvalue(0), adder("CYCLEADD", cycles, vector(sys, 16).setvalue(1))));
 
-	mux flagsmux("FLAGSMUX", _controlstore->selregin(), _databus.outputs().sub(0, 3), vector(sys, 3));
+	mux flagsmux("FLAGSMUX", _controlstore->selregin(), _databus.outputs().sub(0, 4), vector(sys, 4));
 	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _controlstore->enclknz()));
 	clockedlatch flagsc("C", flagsmux.q().sub(2, 1), clockenable(clk, _controlstore->enclkc()));
+	clockedlatch flagsi("I", flagsmux.q().sub(3, 1), clockenable(clk, _controlstore->enclki()));
 
-	_controlstore->setopcode(_databus, flagsnz.q().append(flagsc.q()));
+	vector flags = flagsnz.q().append(flagsc).append(flagsi).append(vector::fromLiteral(sys, 4, 0));
+	_controlstore->setopcode(_databus, flags);
 
 	_memread = _controlstore->busrd();
 	_memwrite = _controlstore->buswr();
@@ -38,14 +41,13 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 
 	clockedlatch pc("PC", vector(sys, 16), clockenable(clk, _controlstore->enclkpc()));
 	clockedlatch sp("SP", vector(sys, 16), clockenable(clk, _controlstore->enclksp()));
-	clockedlatch tmp1("TMP1", vector(sys,16), clockenable(clk, _controlstore->enclktmp1()));
-	clockedlatch tmp2h("TMP2H", t2hmux, clockenable(clk, _controlstore->enclktmp2h()));
-	clockedlatch tmp2l("TMP2l", t2lmux, clockenable(clk, _controlstore->enclktmp2l()));
+	clockedlatch tmp1("T1", vector(sys,16), clockenable(clk, _controlstore->enclktmp1()));
+	clockedlatch tmp2h("T2H", t2hmux, clockenable(clk, _controlstore->enclktmp2h()));
+	clockedlatch tmp2l("T2L", t2lmux, clockenable(clk, _controlstore->enclktmp2l()));
 	clockedlatch acc("A", reginmux, clockenable(clk, _controlstore->enclka()));
 	clockedlatch x("X", reginmux, clockenable(clk, _controlstore->enclkx()));
 	clockedlatch y("Y", reginmux, clockenable(clk, _controlstore->enclky()));
 	
-	vector flags = flagsnz.q().append(flagsc.q()).append(vector(sys, 5).setvalue(0));
 	mux muxalua("ALUMUXA", _controlstore->selalua(), {
 		pc.q().sub(8,8),
 		pc.q().sub(0,8),
@@ -68,7 +70,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset)
 	_databus.connect(aludriver);
 
 	reginmux.setin(1, alu.q());
-	flagsmux.setin(1, vector(alu.cout(), lnor(alu.q()), alu.q()[7]));
+	flagsmux.setin(1, vector(_controlstore->cachedirq(), alu.cout(), lnor(alu.q()), alu.q()[7]));
 
 	mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmp1, tmp2l.q().append(tmp2h.q()) });
 	mux muxnextadd("NEXTADD", _controlstore->seladdrinc(), {
@@ -273,6 +275,7 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_jir_abs(0xEB));
 	addInstruction(opcode_ret(0xEC));
 	addInstruction(opcode_rti(0xED));
+	addInstruction(opcode_hir(HIR_OPCODE));
 	addInstruction(opcode_psh_a(0xF0));
 	addInstruction(opcode_psh_x(0xF1));
 	addInstruction(opcode_psh_y(0xF2));

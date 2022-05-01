@@ -6,14 +6,14 @@
 #include <memory>
 #include <string>
 
-#include "component.h"
+#include "gate.h"
 #include "wallclock.h"
 
 namespace sim
 {
 	class system;
 
-	class land : public component
+	class land : public gate
 	{
 	public:
 		land(const land& rhs) = default;
@@ -29,7 +29,7 @@ namespace sim
 		land(const std::initializer_list<wire>& inputs) : land("", inputs) {}
 		land(const std::string& name, const std::initializer_list<wire>& inputs) : land(name, sim::vector(inputs)) {}
 		land(const vector& inputs) : land("", inputs) {}
-		land(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::land, name, 1, 0, 1, process())
+		land(const std::string& name, const vector& inputs) : gate(getSystemAndThrowIfEmpty(inputs), simtype::land, name, 1, 0, 1, process())
 		{
 			addinputs(inputs);
 		}
@@ -38,12 +38,6 @@ namespace sim
 		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
 		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
 		wire operator!() const { return !q(); }
-
-		wire getinput(uint32_t idx) const { return component::getinput(idx); }
-
-		wire q() const { return getoutput(0); }
-
-		operator wire() const { return q(); }
 
 	private:
 		std::function<void(systemstate*, const componentstate*)> process()

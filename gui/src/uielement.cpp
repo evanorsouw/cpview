@@ -25,7 +25,7 @@ UIElement& UIElement::configureSide(ConnectionSide side, std::initializer_list<d
 
 UIElement& UIElement::addConnection(const UIConnection &connection, QString name, ConnectionDirection direction, ConnectionFlags flags, ConnectionSide side, int iSection)
 {
-	connectionpos p;
+	UIElementConnection p;
 	p.connection = connection;
 	p.name = name;
 	p.direction = direction;
@@ -35,6 +35,17 @@ UIElement& UIElement::addConnection(const UIConnection &connection, QString name
 	_connections.push_back(p);
 
 	_modified = true;
+
+	return *this;
+}
+
+UIElement& UIElement::route(std::initializer_list<int> lengths)
+{
+	if (_connections.empty())
+		throw std::exception("cannot add route without connection");
+
+	auto& pos = _connections.back();
+	pos.connection.setRoute(lengths);
 
 	return *this;
 }
@@ -560,11 +571,6 @@ void UIElement::scaleCalculatedOffsets(double scale, ConnectionSide side)
 			c.edgeOffset *= scale;
 		}
 	}
-}
-
-UIElement::UIPathElement UIElement::elementPath(double scale)
-{
-	return UIPathElement(false);
 }
 
 void UIElement::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget)
