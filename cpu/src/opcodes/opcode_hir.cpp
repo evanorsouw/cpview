@@ -6,7 +6,7 @@ using namespace cpview;
 
 /**
  * \brief used to initiate a hardware invoked interrupt.
- * The instruction pushes PC and flags and jump to the vector stored at $0000.
+ * The instruction pushes PC and flags and jumps to the vector stored at $0000.
  * Use RTI to return from this call.
  * \param opcode the numerical value associated with this instruction
  * \return 

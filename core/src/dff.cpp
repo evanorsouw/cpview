@@ -5,7 +5,7 @@
 using namespace sim;
 
 dff::dff(const std::string &name, const wire &clk, const wire &d)
-	: component(clk.getsystem(), simtype::dff, name, 1, 0, 2, process())
+	: component(clk.getsystem(), name, 1, 0, 2, false, process())
 {
 	verifySameSystem(clk, d);
 	addinputs({ d,clk });

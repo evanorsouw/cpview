@@ -8,15 +8,15 @@
 #include "wire.h"
 
 sim::component::component(
-	const system &sys, simtype type, const std::string& name, uint32_t latency,
+	const system &sys, const std::string& name, uint32_t latency,
 	uint32_t ninputs, uint32_t noutputs,
+	bool is_clock,
 	std::function<void(systemstate*, const componentstate*)> process)
 {
-	_systemstate = sys.state();
+	_system = sys.state();
 	_state = std::make_shared<componentstate>();
 
 	_state->process = process;
-	_state->type = type;
 	_state->name = name;
 	setlatency(latency);
 
@@ -29,6 +29,7 @@ sim::component::component(
 	{
 		_state->outputs.push_back(sys.createwire().id());
 	}
+	_state->is_clock = is_clock;
 }
 
 void sim::component::setinput(uint32_t idx, const wire &wire)
@@ -53,9 +54,9 @@ void sim::component::addinputs(const vector &inputs)
 	for (auto it = inputs.begin(); it != inputs.end(); ++it)
 	{
 		auto& wire = *it;
-		if (!_systemstate)
+		if (!_system)
 		{
-			_systemstate = wire.getsystem().state();
+			_system = wire.getsystem().state();
 		}
 		else
 		{
@@ -69,7 +70,7 @@ sim::wire sim::component::getoutput(uint32_t idx) const
 {
 	if (idx >= _state->outputs.size())
 		throw std::invalid_argument("component output index='" + std::to_string(idx) + "' is out of range");
-	return system(_systemstate).getwire(_state->outputs[idx]);
+	return system(_system).getwire(_state->outputs[idx]);
 }
 
 sim::vector sim::component::getoutputvector(uint32_t offset, uint32_t n) const
@@ -77,7 +78,7 @@ sim::vector sim::component::getoutputvector(uint32_t offset, uint32_t n) const
 	if (offset + n > getnoutputs())
 		throw std::invalid_argument("component outputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
 
-	sim::vector v(sim::system(_systemstate), n);
+	sim::vector v(sim::system(_system), n);
 	for (uint32_t i = 0; i < n; ++i)
 	{
 		v[i] = getoutput(offset + i);
@@ -91,7 +92,7 @@ sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
 	if (offset + n > getninputs())
 		throw std::invalid_argument("component inputvector range='" + std::to_string(offset + n) + "," + std::to_string(offset + n) + "' is out of range");
 
-	sim::vector v(sim::system(_systemstate), n);
+	sim::vector v(sim::system(_system), n);
 	for (uint32_t i = 0; i < n; ++i)
 	{
 		v[i] = getinput(i + offset);
@@ -102,16 +103,16 @@ sim::vector sim::component::getinputvector(uint32_t offset, uint32_t n) const
 
 sim::wirestate sim::component::getwirestate(const wire &wire) const
 {
-	return system(_systemstate).getwirestate(wire);
+	return system(_system).getwirestate(wire);
 }
 
 void sim::component::setwirestate(const wire& wire, wirestate state)
 {
-	system(_systemstate).setwirestate(wire, state);
+	system(_system).setwirestate(wire, state);
 }
 
 void sim::component::setwirestate(const wire& wire, wirestate state, uint32_t latency)
 {
-	system(_systemstate).setwirestate(wire, state, latency);
+	system(_system).setwirestate(wire, state, latency);
 }
 

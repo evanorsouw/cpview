@@ -42,6 +42,7 @@ extern cpview::instruction opcode_mov_a_indidy(uint8_t opcode);
 extern cpview::instruction opcode_mov_a_sprel(uint8_t opcode);
 extern cpview::instruction opcode_mov_a_spidx(uint8_t opcode);
 extern cpview::instruction opcode_mov_a_spidy(uint8_t opcode);
+extern cpview::instruction opcode_mov_abs_ptr(uint8_t opcode);
 extern cpview::instruction opcode_mov_abs_a(uint8_t opcode);
 extern cpview::instruction opcode_mov_ind_a(uint8_t opcode);
 extern cpview::instruction opcode_mov_idx_a(uint8_t opcode);

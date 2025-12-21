@@ -5,7 +5,7 @@
 using namespace sim;
 
 gatedlatch::gatedlatch(const std::string &name, const vector& inputs, const wire& enable, const wire& reset)
-	: component(enable.getsystem(), simtype::latch, name, 1, inputs.size() + 2, inputs.size(), process()) 
+	: component(enable.getsystem(), name, 1, inputs.size() + 2, inputs.size(), false, process()) 
 { 
 	setreset(reset);
 	setenable(enable);
@@ -43,7 +43,7 @@ std::function<void(systemstate*, const componentstate*)> gatedlatch::process()
 		auto newstable = sys->now + comp->latency + rand() % sys->fluctuation;
 		auto enable = sys->wirestates[comp->inputs[0]].get();
 		auto reset =  sys->wirestates[comp->inputs[1]].get();
-		if (enable.isUndefined() || reset.isUndefined())
+		if (enable.isLogicUndefined() || reset.isLogicUndefined())
 		{
 			auto nextstate = wirestate::undefined();
 			for (auto i = 0u; i < comp->outputs.size(); i++)
@@ -55,7 +55,7 @@ std::function<void(systemstate*, const componentstate*)> gatedlatch::process()
 				}
 			}
 		}
-		else if (reset.isHigh())
+		else if (reset.isLogicHigh())
 		{
 			auto nextstate = wirestate::low();
 			for (auto i = 0u; i < comp->outputs.size(); i++)
@@ -67,7 +67,7 @@ std::function<void(systemstate*, const componentstate*)> gatedlatch::process()
 				}
 			}
 		}
-		else if (enable.isHigh())
+		else if (enable.isLogicHigh())
 		{
 			for (auto i = 0u; i < comp->outputs.size(); i++)
 			{

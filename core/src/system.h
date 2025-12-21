@@ -13,6 +13,9 @@ namespace sim
 	class component;
 	class clock;
 
+	/* @brief Class wrapping the wire state of an entire digital circuit adding clock and timing logic
+	 * Given an average digital circuitry, typically 1 system instance exists.
+	 */
 	class system
 	{
 	private:
@@ -35,10 +38,21 @@ namespace sim
 
 		void registercomponent(std::shared_ptr<componentstate> component) const;
 
+		/* @returns a wire that is always logic 0 */
 		wire low() const { return wire(_state, systemstate::id_low); }
+
+		/* @returns a wire that is always logic 1 */
 		wire high() const { return wire(_state, systemstate::id_high); }
+
+		/* @returns a wire that always has an undefined level. */
 		wire undefined() const { return wire(_state, systemstate::id_undefined); }
-		wire createwire(wirestate initialsize) const;
+
+		/* @brief Creates a wire to be used somewhere in the circuit.
+		 * @param initialstate the initial state of the wire like 0, 1 or undefined</param>
+		 * @returns the allocated wire 
+		 */
+		wire createwire(wirestate initialstate) const;
+
 		wire createwire() const { return createwire(wirestate::undefined()); }
 		wire getwire(uint32_t idx) const { return wire(_state, idx); }
 		wirestate getwirestate(const wire &wire) const;
@@ -46,8 +60,8 @@ namespace sim
 		void setwirestate(const wire& wire, wirestate state, uint32_t latency) const;
 
 		wallclock now() const { return _state->now; }
-		void step(uint32_t ticks) const { step(_state->now + ticks); }
-		void step(const wallclock& targettime) const;
+		void step(uint32_t ticks) const { stepUntil(_state->now + ticks); }
+		void stepUntil(const wallclock& targettime) const;
 		wallclock stepTillStable() const;
 		void stepRisingEdges(const wire &clk, int n=1) const;
 		void stepTillClockedCondition(const wire& clk, std::function<bool()> condition) const;
@@ -55,9 +69,9 @@ namespace sim
 		std::shared_ptr<systemstate> state() const { return _state; }
 
 	private:
-		void progress() const;
-		void fixWirestates() const;
-		wallclock stableWirestates() const;
+		void processAllComponents() const;
+		void updateWireStatesForTime() const;
+		wallclock findTimeWhenAnyWireBecomesStable() const;
 		componentstate *getClockForWire(const wire& clk) const;
 		void stepRisingEdges(const componentstate* clk, int n) const;
 		void stepTillClockedCondition(const componentstate* clk, std::function<bool()> condition) const;

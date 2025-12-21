@@ -5,16 +5,14 @@
 #include <iostream>
 #include <string>
 
-#include "part.h"
 #include "mux.h"
+#include "part.h"
+#include "system.h"
 #include "vector.h"
 #include "wire.h"
-#include "system.h"
 
 namespace cpview
 {
-	class sim::system;
-
 	/**
 	  * Construct an ALU with the following behavior:
 	  * func=0000 (A)   => out = A, carry=-
@@ -33,6 +31,7 @@ namespace cpview
 	private:
 		sim::mux _out;
 		sim::mux _cout;
+		sim::mux _vout;
 
 	public:
 		alu(const alu& rhs) = default;
@@ -45,6 +44,7 @@ namespace cpview
 
 		sim::vector q() const { return _out.q(); }
 		sim::wire cout() const { return _cout.q()[0]; }
+		sim::wire vout() const { return _vout.q()[0]; }
 	};
 }
 

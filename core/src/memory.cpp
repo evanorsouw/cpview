@@ -1,10 +1,11 @@
 
+#include <cstring>
 #include "memory.h"
 
 using namespace sim;
 
 memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
-	: component(oe.getsystem(), simtype::memory, name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, process())
+	: component(oe.getsystem(), name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, false, process())
 {
 	if (wordsize < 1 || wordsize > 63)
 		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
@@ -35,13 +36,13 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 {
 	return [](systemstate *sys, const componentstate *comp)
 	{
-		auto readstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+		auto readstable = sys->now + comp->latency + rand() % sys->fluctuation;
 		auto data = (memorydata*)comp->data;
 		auto cs = sys->wirestates[comp->inputs[0]].get();
 		auto oe = sys->wirestates[comp->inputs[1]].get();
 		auto we = sys->wirestates[comp->inputs[2]].get();
 		auto setOpenState = true;
-		if (cs.isLow() && oe.isLow() && we.isHigh())
+		if (cs.isLogicLow() && oe.isLogicLow() && we.isLogicHigh())
 		{	// read
 			auto address = _getaddress(data, sys, comp);
 			uint64_t word = _getword(data, address);
@@ -54,13 +55,13 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 			}
 			setOpenState = false;
 		}
-		else if (cs.isLow() && we.isLow())
+		else if (cs.isLogicLow() && we.isLogicLow())
 		{	// write
 			auto address = _getaddress(data, sys, comp);
 			uint64_t word = 0;
 			for (auto i = 0u; i < data->wordsize; i++)
 			{
-				if (sys->wirestates[comp->inputs[(uint32_t)(3 + data->addresslines + i)]].get().isHigh())
+				if (sys->wirestates[comp->inputs[(uint32_t)(3 + data->addresslines + i)]].get().isLogicHigh())
 				{
 					word |= (uint64_t)(1ull << i);
 				}
@@ -83,7 +84,7 @@ uint32_t memory::_getaddress(memorydata* data, systemstate* sys, const component
 	uint64_t address = 0;
 	for (auto i = 0u; i < data->addresslines; i++)
 	{
-		if (sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get().isHigh())
+		if (sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get().isLogicHigh())
 		{
 			address |= 1ull << i;
 		}

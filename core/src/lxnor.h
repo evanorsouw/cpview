@@ -29,7 +29,8 @@ namespace sim
 		lxnor(const std::initializer_list<wire>& inputs) : lxnor("", inputs) {}
 		lxnor(const std::string& name, const std::initializer_list<wire>& inputs) : lxnor(name, sim::vector(inputs)) {}
 		lxnor(const vector& inputs) : lxnor("", inputs) {}
-		lxnor(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxnor, name, 1, 0, 1, process())
+		lxnor(const std::string& name, const vector& inputs) 
+			: component(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{
 			addinputs(inputs);
 		}

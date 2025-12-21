@@ -15,8 +15,8 @@ namespace sim
 
 	class memory : public component
 	{
-	public:
-		struct memorydata {
+	private:
+		struct memorydata : public componentdata {
 			~memorydata() { delete bytes; }
 			uint32_t addresslines;
 			uint32_t wordsize;

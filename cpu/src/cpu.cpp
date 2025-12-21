@@ -70,7 +70,7 @@ cpview::cpu::cpu(const wire &clk, const wire &reset, const wire &irq)
 	_databus.connect(aludriver);
 
 	reginmux.setin(1, alu.q());
-	flagsmux.setin(1, vector(_controlstore->cachedirq(), alu.cout(), lnor(alu.q()), alu.q()[7]));
+	flagsmux.setin(1, vector(_controlstore->cachedirq(), alu.cout(), nor(alu.q()), alu.q()[7]));
 
 	mux baseaddress("BASEADDR", _controlstore->seladdr(), { pc, sp, tmp1, tmp2l.q().append(tmp2h.q()) });
 	mux muxnextadd("NEXTADD", _controlstore->seladdrinc(), {
@@ -126,7 +126,7 @@ const cpview::instruction& cpview::cpu::getInstruction(int opcode) const
 {
 	auto it = _instructions.find(opcode);
 	if (it == _instructions.end())
-		throw std::exception((std::string("opcode='") + std::to_string(opcode) + "' is unknown").c_str());
+		throw std::runtime_error((std::string("opcode='") + std::to_string(opcode) + "' is unknown").c_str());
 	return it->second;
 }
 
@@ -134,7 +134,7 @@ const cpview::instruction& cpview::cpu::getInstruction(const std::string& code) 
 {
 	auto bytes = assemble(0, code);
 	if (bytes.empty())
-		throw std::exception("cannot assemble provided code into valid instruction");
+		throw std::runtime_error("cannot assemble provided code into valid instruction");
 	return getInstruction(bytes[0]);
 }
 
@@ -174,6 +174,7 @@ void cpview::cpu::cpu::addInstructions()
 	addInstruction(opcode_mov_a_spidx(0x1A));
 	addInstruction(opcode_mov_a_spidy(0x1B));
 
+	addInstruction(opcode_mov_abs_ptr(0x20));
 	addInstruction(opcode_mov_abs_a(0x21));
 	addInstruction(opcode_mov_idx_a(0x22));
 	addInstruction(opcode_mov_idy_a(0x23));
@@ -289,7 +290,7 @@ void cpview::cpu::cpu::addInstructions()
 void cpview::cpu::addInstruction(const instruction& instruction)
 {
 	if (_instructions.find(instruction.opcode()) != _instructions.end())
-		throw std::exception((std::string("redefinition of opcode='") + std::to_string(instruction.opcode()) + "'").c_str());
+		throw std::runtime_error((std::string("redefinition of opcode='") + std::to_string(instruction.opcode()) + "'").c_str());
 
 	_instructions[instruction.opcode()] = instruction;
 	_controlstore->addInstruction(instruction);

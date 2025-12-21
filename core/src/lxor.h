@@ -29,7 +29,8 @@ namespace sim
 		lxor(const std::initializer_list<wire>& inputs) : lxor("", inputs) {}
 		lxor(const std::string& name, const std::initializer_list<wire>& inputs) : lxor(name, sim::vector(inputs)) {}
 		lxor(const vector& inputs) : lxor("", inputs) {}
-		lxor(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lxor, name, 1, 0, 1, process())
+		lxor(const std::string& name, const vector& inputs) 
+			: component(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{
 			addinputs(inputs);
 		}
@@ -58,7 +59,7 @@ namespace sim
 				auto state = sys->wirestates[comp->outputs[0]];
 				if (state.get().transitionCleared() != newstate.transitionCleared())
 				{
-					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 					state.set(newstate, nextstable);
 				}
 			};

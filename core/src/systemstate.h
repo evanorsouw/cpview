@@ -12,6 +12,9 @@ namespace sim
 {
 	class componentstate;
 
+	/// <summary>
+	/// Class representing the state 
+	/// </summary>
 	class systemstate
 	{
 	public:

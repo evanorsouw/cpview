@@ -48,7 +48,7 @@ namespace cpview
 		uint64_t ucode(size_t idx) const { return _ucode[idx]; }
 		size_t ucodesize() const { return _ucode.size(); }
 
-		std::string disassemble(uint8_t b1, uint8_t  b2, uint16_t pc) const;
+		std::string disassemble(uint16_t pc, std::function<uint8_t(uint16_t addr)> memory) const;
 		static std::vector<uint8_t> assemble(uint16_t pc, const std::string &line, const std::vector<instruction>& instructions);
 
 		bool hasBranch() const { return _condition != nullptr; }

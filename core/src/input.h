@@ -17,16 +17,18 @@ namespace sim
 	public:
 		input(const input& rhs) = default;
 
-		input(system& sys) : input(sys, "") {}
-		input(system& sys, const std::string &name) : input(sys, name, wirestate::undefined()) {}
-		input(system& sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
-		input(system &sys, const std::string &name, wirestate initialvalue);
+		input(const system& sys) : input(sys, "") {}
+		input(const system& sys, const std::string &name) : input(sys, name, wirestate::undefined()) {}
+		input(const system& sys, wirestate initialvalue) : input(sys, "", initialvalue) {}
+		input(const system &sys, const std::string &name, wirestate initialvalue);
 
 		input& operator=(wirestate rhs);
 
 		wire q() const { return getoutput(0); }
 
 		operator wire() const { return q(); }
+
+		wire operator&(const wire& rhs) const { return q() & rhs; }
 
 	protected:
 		std::function<void(systemstate*, const componentstate*)> process()

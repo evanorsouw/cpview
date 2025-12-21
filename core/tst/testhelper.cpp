@@ -40,19 +40,19 @@ std::string sim::wirestateToString(std::vector<sim::wirestate> wirestates, bool 
     std::string states;
     for (auto it = wirestates.begin(); it != wirestates.end(); ++it)
     {
-        if (!invert && it->isLow())
+        if (!invert && it->isLogicLow())
             states += it->isFalling() ? "L" : "l";
-        else if (invert && it->isHigh())
+        else if (invert && it->isLogicHigh())
             states += it->isRising() ? "L" : "l";
-        else if (!invert && it->isHigh())
+        else if (!invert && it->isLogicHigh())
             states += it->isRising() ? "H" : "h";
-        else if (invert && it->isLow())
+        else if (invert && it->isLogicLow())
             states += it->isFalling() ? "H" : "h";
         else if (it->isShort())
             states += "x";
         else if (it->isOpen())
             states += "-";
-        else if (it->isUndefined())
+        else if (it->isLogicUndefined())
             states += "?";
     }
     return states;
@@ -89,9 +89,9 @@ std::string sim::vectorToString(sim::vector v)
     for (auto i = 0u; i < v.size(); ++i)
     {
         auto state = v[i].state();
-        if (state.isUndefined())
+        if (state.isLogicUndefined())
             s = s + "x";
-        else if (state.isHigh())
+        else if (state.isLogicHigh())
             s = s + (state.isActive() ? "H" : "h");
         else
             s = s + (state.isActive() ? "L" : "l");

@@ -45,7 +45,16 @@ std::string asbin(sim::vector v)
 int main()
 {
 	sim::system sys;
+	lnand a1(sys, 2);
+	lnand a2(sys, 2);
+	a1.setinputs(a2, sys.high());
+	a2.setinputs(a1, sys.high());
 
+	for (;;)
+	{
+		sys.step(1);
+		std::cout << "a1=" << a1 << ", a2=" << a2 << "\n";
+	}
 
 
 	//{
@@ -90,34 +99,22 @@ int main()
 	ram.setwe(lnot(cpu.wr()));
 	ram.setoe(lnot(cpu.rd()));
 
-	auto is = 0;
-	ram.setword(is++, 0x01);
-	ram.setword(is++, 0x00);
-	ram.setword(is++, 0x00);
-	ram.setword(is++, 0x04);
-	ram.setword(is++, 0x04);  // mov X,#
-	ram.setword(is++, 115);
-	ram.setword(is++, 0x09);  // mov Y,#
-	ram.setword(is++, 4);
-	ram.setword(is++, 0xD6); // inc x
-	ram.setword(is++, 0xD8); // inc $1000
-	ram.setword(is++, 0x10); 
-	ram.setword(is++, 0x00); 
-	ram.setword(is++, 0xE2);
-	ram.setword(is++, 0xFB);
-	ram.setword(is++, 0x01); // nop
-
-	is = 0x100;
-	ram.setword(is++, 0xDA); // dec y
-	ram.setword(is++, 0xED); 
-
-	ram.setword(0x1000, 0x55, 0xFF);
+	auto bytes = cpu.assemble(0, 
+		".byte 0\n"
+		".byte 4\n"
+		".byte 0\n"
+		".byte 4\n"
+		"mov $1001,$5678\n");
+	for (unsigned i=0; i<bytes.size(); ++i)
+	{
+		ram.setword(i, bytes[i]);
+	}
 
 	auto instructions = cpu.instructions();
 
 	for (;;)
 	{
-		//sys.step(1);
+		sys.step(1);
 		sys.stepRisingEdges(clk);
 		//sys.stepTillStable();
 		//sys.stepTillClockedCondition(clk, [&]() { return cpu.instructionstart(); });
@@ -141,21 +138,22 @@ int main()
 			<< " X:" << ashex(cpu.x())
 			<< " Y:" << ashex(cpu.y())
 			<< " flags:"
-			<< (cpu.flags()[3].state().isHigh() ? "I" : "-")
-			<< (cpu.flags()[2].state().isHigh() ? "C" : "-")
-			<< (cpu.flags()[1].state().isHigh() ? "Z" : "-")
-			<< (cpu.flags()[0].state().isHigh() ? "N" : "-")
+			<< (cpu.flags()[3].state().isLogicHigh() ? "I" : "-")
+			<< (cpu.flags()[2].state().isLogicHigh() ? "C" : "-")
+			<< (cpu.flags()[1].state().isLogicHigh() ? "Z" : "-")
+			<< (cpu.flags()[0].state().isLogicHigh() ? "N" : "-")
 			<< " |"
-			<< " alu:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
-			<< " tmp1:" << ashex(cpu.tmp1())
-			<< " tmp2:" << ashex(cpu.tmp2())
+			<< " ALU:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
+			<< " T1:" << ashex(cpu.tmp1())
+			<< " T2:" << ashex(cpu.tmp2())
 			<< " ctrl:" << ashex(cpu.controlstore().uaddr()) << ":" << asbin(cpu.controlstore().ucode())
-			<< " ram@1000: " << ram.getword(0x1000) << " " << ram.getword(0x1001)
+			<< " ram@1000: " << std::hex << std::setfill('0') << std::setw(2) << ram.getword(0x1000) << " " << std::setw(2) << ram.getword(0x1001)
+			<< " " << std::setw(2) << ram.getword(0x1002) << " " << std::setw(2) << ram.getword(0x1003)
 			<< std::endl;
 
 		if (cpu.instructionstart())
 		{
-			if (cpu.controlstore().nextirq().state().isHigh())
+			if (cpu.controlstore().nextirq().state().isLogicHigh())
 			{
 				std::cout << " HIR - interrupt\n";
 			}
@@ -163,10 +161,8 @@ int main()
 			{
 				auto pc = cpu.address().getvalue();
 				auto opcode = ram.getword(pc + 0);
-				auto b1 = ram.getword(pc + 1);
-				auto b2 = ram.getword(pc + 2);
 				auto it = std::find_if(instructions.begin(), instructions.end(), [=](instruction ins) { return ins.opcode() == opcode; });
-				std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << it->disassemble(b1, b2, pc) << "\n";
+				std::cout << " " << std::hex << std::setfill('0') << std::setw(4) << pc << " " << it->disassemble(pc, [&ram](uint16_t addr) { return ram.getword(addr); }) << "\n";
 			}
 		}
 	}

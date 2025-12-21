@@ -4,8 +4,8 @@
 
 using namespace sim;
 
-mux::mux(system& sys, const std::string& name, uint32_t n, uint32_t nselector)
-	: component(sys.state(), simtype::mux, name, 1, nselector + (n << nselector), n, process())
+mux::mux(const system& sys, const std::string& name, uint32_t n, uint32_t nselector)
+	: component(sys.state(), name, 1, nselector + (n << nselector), n, false, process())
 {
 	auto data = new muxdata();
 	data->nselector = nselector;
@@ -13,7 +13,7 @@ mux::mux(system& sys, const std::string& name, uint32_t n, uint32_t nselector)
 }
 
 mux::mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs)
-	: component(getSystemAndThrowIfEmpty(selector), simtype::mux, name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), process())
+	: component(getSystemAndThrowIfEmpty(selector), name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), false, process())
 {
 	auto data = new muxdata();
 	data->nselector = selector.size();
@@ -68,7 +68,7 @@ std::function<void(systemstate*, const componentstate*)> mux::process()
 			sel = (sel << 1) | state;
 		}
 		auto idx = data->nselector + sel * comp->outputs.size();
-		auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+		auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 		for (auto i = comp->outputs.size(); i-- > 0; )
 		{
 			auto nextstate = sel == -1 ? wirestate::undefined() : sys->wirestates[comp->inputs[idx + i]].get();

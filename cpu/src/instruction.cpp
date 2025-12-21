@@ -1,21 +1,21 @@
 
+#include <cmath>
 #include <iomanip>
+#include <regex>
 #include <string>
+#include <string.h>
 #include <sstream>
 
-#include "instruction.h"
-
-#include <regex>
-
 #include "conditionvalue.h"
+#include "instruction.h"
 
 using namespace cpview;
 
 std::vector<instruction::microstepfield> instruction::_microcodefields = std::vector<instruction::microstepfield>{
 	/* 00 */ {"busrd",{"0","1"}},
 	/* 01 */ {"buswr",{"0","1"}},
-	/* 02 */ {"seladdr",{"pc","sp","t1", "t2"}},
-	/* 04 */ {"seladdrinc",{"0","1","-1", "bus"}},
+	/* 02 */ {"seladdr",{"pc","sp","t1","t2"}},
+	/* 04 */ {"seladdrinc",{"0","1","-1","bus"}},
 	/* 06 */ {"seladdroff",{"0","1","x","y","t2l"}},
 	/* 09 */ {"selalua",{"pch","pcl","sph","spl","a","x", "y","flags","t2h","t2l"}},
 	/* 13 */ {"selalub",{"0","1","-1","bus"}},
@@ -85,7 +85,7 @@ uint64_t instruction::getmask(const char* field, const char* value) const
 {
 	auto itfield = std::find_if(_microcodefields.begin(), _microcodefields.end(), [&](microstepfield ip) {return !_strcmpi(ip.field, field); });
 	if (itfield == _microcodefields.end())
-		throw std::exception((std::string("step field='") + field + "' is unknown").c_str());
+		throw std::runtime_error((std::string("step field='") + field + "' is unknown").c_str());
 
 	for (auto i = 0; i < itfield->values.size(); ++i)
 	{
@@ -95,7 +95,7 @@ uint64_t instruction::getmask(const char* field, const char* value) const
 			return bits;
 		}
 	}
-	throw std::exception((std::string("value='") + value + "' is unknown for field='" + field + "'").c_str());
+	throw std::runtime_error((std::string("value='") + value + "' is unknown for field='" + field + "'").c_str());
 }
 
 instruction &instruction::addMaskToStep(uint64_t mask)
@@ -235,7 +235,7 @@ instruction& instruction::branch(const char* condition)
 			return *this;
 		}
 	}
-	throw std::exception((std::string("invalid condition='") + condition + "'").c_str());
+	throw std::runtime_error((std::string("invalid condition='") + condition + "'").c_str());
 }
 
 sim::vector instruction::getFieldVector(const sim::vector& vector, const char* field)
@@ -243,24 +243,27 @@ sim::vector instruction::getFieldVector(const sim::vector& vector, const char* f
 	initializeStatics();
 	auto it = std::find_if(_microcodefields.begin(), _microcodefields.end(), [=](const microstepfield& stp) {return !strcmp(stp.field, field); });
 	if (it == _microcodefields.end())
-		throw new std::exception(("invalid decoded field='" + std::string(field) + "' requested").c_str());
+		throw new std::runtime_error(("invalid decoded field='" + std::string(field) + "' requested").c_str());
 	return vector.sub(it->offset, it->size);
 }
 
-std::string instruction::disassemble(uint8_t b1, uint8_t  b2, uint16_t pc) const
+std::string instruction::disassemble(uint16_t pc, std::function<uint8_t(uint16_t addr)> memory) const
 {
 	std::stringstream ss;
 
+	unsigned i = 1;
 	ss << _mnemonic;
 	if (_operand1!=operand::None)
 	{
 		ss << " ";
-		createOperand(ss, _operand1, b1, b2, pc);
+		createOperand(ss, _operand1, memory(pc + i + 0), memory(pc + i + 1), pc);
+		i += 2;
 
 		if (_operand2 != operand::None)
 		{
 			ss << ",";
-			createOperand(ss, _operand2, b1, b2, pc);
+			createOperand(ss, _operand2, memory(pc + i + 0), memory(pc + i + 1), pc);
+			i += 2;
 		}
 	}
 	return ss.str();
@@ -342,7 +345,7 @@ std::vector<uint8_t> instruction::assemble(uint16_t pc, const std::string& code,
 			}
 			if (value < 0 || value > 255)
 				return {};
-			bytes.push_back(value);
+			bytes.push_back((uint8_t)value);
 			continue;
 		}
 

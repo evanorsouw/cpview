@@ -61,8 +61,8 @@ namespace cpview
 		const std::vector<instruction> instructions() const;
 		const instruction& getInstruction(int opcode) const;
 		const instruction& getInstruction(const std::string &code) const;
-		bool instructionstart() const { return _controlstore->clkload().state().isHigh(); }
-		uint32_t factualpc() const { return (uint32_t)((rd().state().isHigh() && instructionstart()) ? address() : pc()).getvalue(); }
+		bool instructionstart() const { return _controlstore->clkload().state().isLogicHigh(); }
+		uint32_t factualpc() const { return (uint32_t)((rd().state().isLogicHigh() && instructionstart()) ? address() : pc()).getvalue(); }
 
 		std::vector<uint8_t> assemble(uint16_t base, const std::string& code) const;
 

@@ -8,6 +8,7 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 	: sim::part(a.getsystem(), "alu", name)
 	, _out(a.getsystem(), 8, 4)
 	, _cout(a.getsystem(), 1, 4)
+	, _vout(a.getsystem(), 1, 4)
 {
 	verifySameSystem(b);
 	verifySameSystem(cin);
@@ -19,6 +20,7 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 		throw std::invalid_argument("func vector must have size 4");
 
 	auto wundef = getsystem().undefined();
+	auto wlow = getsystem().low();
 	auto vundef = vector(getsystem(), a.size());
 	auto adc = adder("ALUADC", a, b, cin);
 	auto sbc = adder("ALUSBC", a, !b, !cin);
@@ -48,6 +50,18 @@ cpview::alu::alu(const std::string &name, const sim::vector &a, const sim::vecto
 		sbc.cout(),          // 0111
 		rlc[a.size()],       // 1000
 		rrc[0]               // 1001
+		});
+	_vout = mux("aluv", func, {
+		wlow,                // 0000
+		wlow,                // 0001
+		wlow,                // 0010
+		wlow,                // 0011
+		wlow,                // 0100
+		wlow,                // 0101
+		adc.overflow(),      // 0110
+		sbc.overflow(),      // 0111
+		wlow,                // 1000
+		wlow                 // 1001
 		});
 }
 

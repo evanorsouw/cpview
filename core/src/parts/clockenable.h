@@ -9,7 +9,7 @@
 namespace sim
 {
 	/**
-	 * \brief
+	 * @brief
 	 * A construct that passes on a clock pulse only if the enable was high at the rising clock transition.
 	 * If at rising transition the enable was low, the output remains low until the next rising clock.
 	 *

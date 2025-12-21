@@ -15,6 +15,10 @@ namespace sim
 {
 	class componentstate;
 
+	/* @brief a part is similar to a component but instead of reserving
+	 * inputs and allocating output, a part combines existing components
+	 * into new functionality.
+	 */
 	class part
 	{
 	private:
@@ -23,14 +27,17 @@ namespace sim
 
 	protected:
 		/**
-		 * \brief Create a custom part constructed from basic elements.
-		 * \param sys the system this part belongs to.
-		 * \param parttype the type of part e.g. '74181' if this part mimics a 74181 alu.
-		 * \param name the instance name of this part e.g. 'alulow'
+		 * @brief Create a custom part constructed from basic elements.
+		 * @param sys the system this part belongs to.
+		 * @param parttype the type of part e.g. '74181' if this part mimics a 74181 alu.
+		 * @param name the instance name of this part e.g. 'alulow'
 		 */
 		part(const system &sys, const std::string &parttype, const std::string &name);
 
+		/* @brief helper method to check if a wire is on the same system as we are. */
 		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.getsystem()); }
+
+		/* @brief helper method to check if a vector is on the same system as we are. */
 		void verifySameSystem(const vector& rhs) const { system::verifySame(_system, rhs.getsystem().state()); }
 
 	public:

@@ -6,9 +6,9 @@ using namespace sim;
 
 static void verifyState(wirestate state, bool islow, bool ishigh, bool isundef, bool isshort, bool isopen, bool isrising, bool isfalling, bool isactive)
 {
-    EXPECT_EQ(state.isLow(), islow);
-    EXPECT_EQ(state.isHigh(), ishigh);
-    EXPECT_EQ(state.isUndefined(), isundef);
+    EXPECT_EQ(state.isLogicLow(), islow);
+    EXPECT_EQ(state.isLogicHigh(), ishigh);
+    EXPECT_EQ(state.isLogicUndefined(), isundef);
     EXPECT_EQ(state.isShort(), isshort);
     EXPECT_EQ(state.isOpen(), isopen);
     EXPECT_EQ(state.isRising(), isrising);

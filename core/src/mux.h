@@ -14,14 +14,29 @@ namespace sim
 	class mux : public component
 	{
 	public:
-		struct muxdata {
+		struct muxdata : public componentdata {
 			uint32_t nselector;
 		};
 	public:
 		mux(const mux& rhs) = default;
 
-		mux(system& sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
-		mux(system& sys, const std::string& name, uint32_t n, uint32_t nselector);
+		/* @brief Construct a multiplexer instance with a specified number of 
+		 * input and outputs.
+		 * @param sys the clock system to use
+		 * @param n number of input bits
+		 * @param nselector number of selector bits
+		 */
+		mux(const system& sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
+
+		/* @brief Construct a multiplexer instance with a specified number of 
+		 * input and outputs and a name.
+		 * @param sys">the clock system to use
+		 * @param name">the symbolic name for this instance for reporting purposes
+		 * @param n">number of input bits
+		 * @param nselector">number of selector bits
+		 */
+		mux(const system& sys, const std::string& name, uint32_t n, uint32_t nselector);
+
 		mux(const wire& selector, const vector& input0, const vector& input1) : mux("", selector, { input0, input1 }) {}
 		mux(const std::string& name, const wire& selector, const vector& input0, const vector& input1) : mux(name, selector, { input0, input1 }) {}
 		mux(const vector& selector, const vector& input0, const vector& input1) : mux("", selector, { input0, input1 }) {}
@@ -33,11 +48,32 @@ namespace sim
 		mux(const vector& selector, const std::initializer_list<vector>& inputs) : mux("", selector, inputs) {}
 		mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs);
 
+		/* @brief Connect an input vector to 1 multiplexer input
+		 * @param idx">the multiplexer input to assign
+		 * @param inputs">the input vector to connect to this input.
+		 * @return this
+		 */
 		mux& setin(uint32_t idx, const vector& inputs);
+		
+		/* @brief Retrieve the vector connected to a multiplexer input.
+		 * @param idx">the multiplexer input to retrieve
+		 * @return the connected input vector.
+		 */
 		vector getin(uint32_t idx) const { return getinputvector(idx * getnoutputs(), getnoutputs()); }
+		
+		/* @brief Set the selector vector to us
+		 * @param selector">the vector used for input selection
+		 * @return this
+		 */
 		mux& setsel(const vector& selector);
+		
+		/* @brief Set the selector vector to us
+		 * @param selector">the vector used for input selection
+		 * @return this
+		 */
 		vector getsel() const { return getinputvector(0, getcompdata<muxdata>()->nselector); }
 
+		/* @return The output vector of this multiplexer. */
 		vector q() const { return getoutputvector(0, getnoutputs()); }
 
 		operator vector() const { return q(); }

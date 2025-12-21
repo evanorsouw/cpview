@@ -8,13 +8,13 @@ namespace cpview
 	{
 		None,
 		Flags,
-		A,
-		X,
-		Y,
-		Immediate,
-		IndexedX,
+		A,					// A
+		X,					// X
+		Y,					// Y
+		Immediate,			// #<byte>
+		IndexedX,				
 		IndexedY,
-		Absolute,
+		Absolute,			// 
 		IndirectIndexedX,
 		IndirectIndexedY,
 		IndexedXIndirect,

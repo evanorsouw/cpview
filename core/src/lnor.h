@@ -13,23 +13,24 @@ namespace sim
 {
 	class system;
 
-	class lnor : public component
+	class nor : public component
 	{
 	public:
-		lnor(const lnor& rhs) = default;
+		nor(const nor& rhs) = default;
 
-		lnor(const wire& c1, const wire& c2) : lnor("", { c2, c1 }) {}
-		lnor(const std::string& name, const wire& c1, const wire& c2) : lnor(name, { c2, c1 }) {}
-		lnor(const wire& c1, const wire& c2, const wire& c3) : lnor("", { c3, c2, c1 }) {}
-		lnor(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : lnor(name, { c3, c2, c1 }) {}
-		lnor(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnor("", { c4, c3, c2, c1 }) {}
-		lnor(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnor(name, { c4, c3, c2, c1 }) {}
-		lnor(system& sys, uint32_t ninputs) : lnor(sys, "", ninputs) {}
-		lnor(system& sys, const std::string& name, uint32_t ninputs) : lnor(name, sim::vector(sys, ninputs)) {}
-		lnor(const std::initializer_list<wire>& inputs) : lnor("", inputs) {}
-		lnor(const std::string& name, const std::initializer_list<wire>& inputs) : lnor(name, sim::vector(inputs)) {}
-		lnor(const vector& inputs) : lnor("", inputs) {}
-		lnor(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnor, name, 1, 0, 1, process())
+		nor(const wire& c1, const wire& c2) : nor("", { c2, c1 }) {}
+		nor(const std::string& name, const wire& c1, const wire& c2) : nor(name, { c2, c1 }) {}
+		nor(const wire& c1, const wire& c2, const wire& c3) : nor("", { c3, c2, c1 }) {}
+		nor(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : nor(name, { c3, c2, c1 }) {}
+		nor(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : nor("", { c4, c3, c2, c1 }) {}
+		nor(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : nor(name, { c4, c3, c2, c1 }) {}
+		nor(system& sys, uint32_t ninputs) : nor(sys, "", ninputs) {}
+		nor(system& sys, const std::string& name, uint32_t ninputs) : nor(name, sim::vector(sys, ninputs)) {}
+		nor(const std::initializer_list<wire>& inputs) : nor("", inputs) {}
+		nor(const std::string& name, const std::initializer_list<wire>& inputs) : nor(name, sim::vector(inputs)) {}
+		nor(const vector& inputs) : nor("", inputs) {}
+		nor(const std::string& name, const vector& inputs) 
+			: component(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{
 			addinputs(inputs);
 		}
@@ -59,7 +60,7 @@ namespace sim
 				auto state = sys->wirestates[comp->outputs[0]];
 				if (state.get().transitionCleared() != newstate.transitionCleared())
 				{
-					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 					state.set(newstate, nextstable);
 				}
 			};
@@ -67,7 +68,7 @@ namespace sim
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::lnor& rhs)
+inline std::ostream& operator <<(std::ostream& s, const sim::nor& rhs)
 {
 	return s << rhs.q();
 }

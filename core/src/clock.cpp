@@ -5,7 +5,7 @@
 using namespace sim;
 
 clock::clock(system &sys, const std::string &name, uint32_t interval)
-	: component(sys.state(), simtype::clock, name, std::max(2u, interval), 0, 1, process())
+	: component(sys.state(), name, std::max(2u, interval), 0, 1, true, process())
 {
 	sys.setwirestate(getoutput(0), wirestate::low());
 }

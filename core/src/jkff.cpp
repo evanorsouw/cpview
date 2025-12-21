@@ -4,7 +4,7 @@
 
 using namespace sim;
 jkff::jkff(const std::string& name, const wire& clk, const wire& j, const wire& k)
-	: component(clk.getsystem(), simtype::jkff, name, 1, 0, 2, process())
+	: component(clk.getsystem(), name, 1, 0, 2, false, process())
 {
 	addinputs({ k,j,clk });
 	getsystem().setwirestate(getoutput(0), wirestate::low());
@@ -22,23 +22,23 @@ std::function<void(systemstate*, const componentstate*)> jkff::process()
 			auto j = sys->wirestates[comp->inputs[1]].get();
 			auto k = sys->wirestates[comp->inputs[2]].get();
 			wirestate nextstate = wirestate::undefined();
-			if (j.isHigh())
+			if (j.isLogicHigh())
 			{
-				if (k.isHigh())
+				if (k.isLogicHigh())
 					nextstate = state.get().inverted();
-				else if (k.isLow())
+				else if (k.isLogicLow())
 					nextstate = wirestate::high();
 			}
-			else if (j.isLow())
+			else if (j.isLogicLow())
 			{
-				if (k.isHigh())
+				if (k.isLogicHigh())
 					nextstate = wirestate::low();
-				else if (k.isLow())
+				else if (k.isLogicLow())
 					nextstate = state.get();
 			}
 			if (state.get().logicstate() != nextstate.logicstate())
 			{
-				auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+				auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 				state.set(nextstate, nextstable);
 				sys->wirestates[comp->outputs[1]].set(nextstate.inverted(), nextstable);
 			}

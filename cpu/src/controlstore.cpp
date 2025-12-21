@@ -177,7 +177,7 @@ sim::wire controlstore::getDecodedWire(const char* field) const
 {
 	auto v = instruction::getFieldVector(_ctrlstore.q(), field);
 	if (v.size() != 1)
-		throw new std::exception(("cannot retrieve decoded vector field='" + std::string(field) + "' as wire").c_str());
+		throw new std::runtime_error(("cannot retrieve decoded vector field='" + std::string(field) + "' as wire").c_str());
 	return v[0];
 }
 

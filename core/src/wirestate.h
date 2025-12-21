@@ -1,13 +1,15 @@
 
-#ifndef _IOSTATE_H_
-#define _IOSTATE_H_
+#ifndef _WIRESTATE_H_
+#define _WIRESTATE_H_
 
 #include <cstdint>
 #include <iostream>
 
 namespace sim
 {
-
+	/* @brief captures the logic state of a wire; logic-0, logic-1, open, shorted
+	 * combined with active, passive and a transition indicator.
+	 */
 	class wirestate
 	{
 	private:
@@ -34,17 +36,16 @@ namespace sim
 		bool operator !=(const wirestate& rhs) const { return _state != rhs._state; }
 
 		/**
-		 * Assign a new value to this instance. 
+		 * @brief Assign a new value to this instance. 
 		 * If both logic states are either high or low and they differ then the transition flag is set.
 		 * 
 		 * @param rhs the value to assign to this instance.
 		 * @return this
 		 */
 		wirestate& operator=(const wirestate& rhs) {
-			if ((isHigh() && rhs.isLow()) || (isLow() && rhs.isHigh())) {
+			if ((isLogicHigh() && rhs.isLogicLow()) || (isLogicLow() && rhs.isLogicHigh())) {
 				_state = rhs._state | _transition;
-			}
-			else {
+			} else {
 				_state = rhs._state & (~_transition);
 			}
 			return *this;
@@ -59,7 +60,7 @@ namespace sim
 		 * The value is used for logic comparisons. 
 		 * @return 0 for low, 1 for high and -1 for undefined. 
 		 */
-		int logicstate() const { return isLow() ? 0 : (isHigh() ? 1 : -1); }
+		int logicstate() const { return isLogicLow() ? 0 : (isLogicHigh() ? 1 : -1); }
 
 		/**
 		 * Clear the transition indicator on this instance.
@@ -70,6 +71,7 @@ namespace sim
 		/**
 		 * Create a new state based on the electrical combination of 2 other wirestate.
 		 * This combined state is determined in the following order:
+		 * - if either is undefined: undefined
 		 * - if either is shorted: shorted
 		 * - is either is open: return the other
 		 * - if both are active and their state is not the same: shorted
@@ -80,6 +82,8 @@ namespace sim
 		 */
 		wirestate combine(const wirestate& rhs) const
 		{
+			if (isUndefined() || rhs.isUndefined())
+				return undefined();
 			if (isShort() || rhs.isShort())
 				return shorted();
 			if (isOpen())
@@ -90,35 +94,36 @@ namespace sim
 			{
 				if (!rhs.isActive())
 					return *this;
-				if (isLow())
-					return rhs.isLow() ? low() : shorted();
-				return rhs.isHigh() ? high() : shorted();
+				if (isLogicLow())
+					return rhs.isLogicLow() ? low() : shorted();
+				return rhs.isLogicHigh() ? high() : shorted();
 			}
 			if (rhs.isActive())
 				return rhs.transitionCleared();
 
-			if (isHigh() != rhs.isHigh())
+			if (isLogicHigh() != rhs.isLogicHigh())
 				return undefined();
 
 			return rhs;
 		}
+
 		wirestate transitionSet() const { return wirestate(_state | _transition); }
 		wirestate transitionCleared() const { return wirestate(_state & (~_transition)); }
 
 		/** @return the active or passive Inverted version of a input state, where an undefined input results in an undefined output. */
 		wirestate inverted(bool active = true) const {
-			if (isLow())
+			if (isLogicLow())
 				return high(active);
-			if (isHigh())
+			if (isLogicHigh())
 				return low(active);
 			return undefined(active);
 		}
 
 		/** @return the active or passive version of a state */
 		wirestate normal(bool active = true) const {
-			if (isLow())
+			if (isLogicLow())
 				return low(active);
-			if (isHigh())
+			if (isLogicHigh())
 				return high(active);
 			return undefined(active);
 		}
@@ -126,9 +131,9 @@ namespace sim
 		/** @return the active or passive AND of 2 given states, where any undefined input results in an undefined output. */
 		wirestate anded(const wirestate& rhs, bool active = true) const
 		{
-			if (isLow() || rhs.isLow())
+			if (isLogicLow() || rhs.isLogicLow())
 				return low(active);
-			if (isUndefined() || rhs.isUndefined())
+			if (isLogicUndefined() || rhs.isLogicUndefined())
 				return undefined(active);
 			return high(active);
 		}
@@ -136,9 +141,9 @@ namespace sim
 		/** @return the active or passive OR of 2 given states, where any undefined input results in an undefined output. */
 		wirestate ored(const wirestate& rhs, bool active = true) const
 		{
-			if (isHigh() || rhs.isHigh())
+			if (isLogicHigh() || rhs.isLogicHigh())
 				return high(active);
-			if (isUndefined() || rhs.isUndefined())
+			if (isLogicUndefined() || rhs.isLogicUndefined())
 				return undefined(active);
 			return low(active);
 		}
@@ -146,31 +151,34 @@ namespace sim
 		/** @return the active or passive XOR of 2 given states, where any undefined input results in an undefined output. */
 		wirestate xored(const wirestate& rhs, bool active = true) const
 		{
-			if (isHigh())
+			if (isLogicHigh())
 			{
-				if (rhs.isLow())
+				if (rhs.isLogicLow())
 					return high(active);
-				if (rhs.isHigh())
+				if (rhs.isLogicHigh())
 					return low(active);
 			}
-			else if (isLow())
+			else if (isLogicLow())
 			{
-				if (rhs.isLow())
+				if (rhs.isLogicLow())
 					return low(active);
-				if (rhs.isHigh())
+				if (rhs.isLogicHigh())
 					return high(active);
 			}
 			return undefined(active);
 		}
 
 		/** @return true is this instance does not have a defined high or low state */
-		bool isUndefined() const { return !isLow() && !isHigh(); }
+		bool isLogicUndefined() const { return !isLogicLow() && !isLogicHigh(); }
 
 		/** @return true is this instance has a defined low state */
-		bool isLow() const { return (_state & _stateMask) == _zero; }
+		bool isLogicLow() const { return (_state & _stateMask) == _zero; }
 
 		/** @return true is this instance has a defined high state */
-		bool isHigh() const { return (_state & _stateMask) == _one; }
+		bool isLogicHigh() const { return (_state & _stateMask) == _one; }
+
+		/** @return true is this instance is explicitly defined as undefined */
+		bool isUndefined() const { return (_state & _stateMask) == _undefined; }
 
 		/** @return true is this instance has a shorted output state (2 opposite actives combined) */
 		bool isShort() const { return (_state & _stateMask) == _short; }
@@ -210,9 +218,9 @@ namespace sim
 
 inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
 {
-	if (rhs.isHigh())
+	if (rhs.isLogicHigh())
 		s << "1";
-	else if (rhs.isLow())
+	else if (rhs.isLogicLow())
 		s << "0";
 	else if (rhs.isShort())
 		s << "x";

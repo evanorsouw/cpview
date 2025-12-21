@@ -17,7 +17,8 @@ namespace sim
 	public:
 		lnot(const lnot& rhs) = default;
 		lnot(const wire &w) : lnot("", w) {}
-		lnot(const std::string &name, const wire& w) : component(w.getsystem(), simtype::lor, name, 1, 0, 1, process()) { addinputs({ w }); }
+		lnot(const std::string &name, const wire& w) 
+			: component(w.getsystem(), name, 1, 0, 1, false, process()) { addinputs({ w }); }
 
 		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
 		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
@@ -39,7 +40,7 @@ namespace sim
 				auto state = sys->wirestates[comp->outputs[0]];
 				if (state.get().transitionCleared() != newstate.transitionCleared())
 				{
-					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 					state.set(newstate, nextstable);
 				}
 			};

@@ -10,7 +10,6 @@ sim::part::part(const system &sys, const std::string &parttype, const std::strin
 	_state = std::make_shared<componentstate>();
 
 	_state->process = [](systemstate* sys, const componentstate* comp) {};
-	_state->type = simtype::part;
 	_state->name = name;
 	_state->parttype = parttype;
 	_state->latency = 1;

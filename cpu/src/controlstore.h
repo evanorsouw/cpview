@@ -41,7 +41,7 @@ namespace cpview
 		sim::wire _nextirq;
 		int _uaddress = 0;
 		static bool _staticinit;
-		static std::map<const char*, operand> controlstore::_operands;
+		static std::map<const char*, operand> _operands;
 
 	public:
 		controlstore(const controlstore& rhs) = default;

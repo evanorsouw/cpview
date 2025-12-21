@@ -3,8 +3,8 @@
 
 using namespace sim;
 
-bus::bus(system &sys, const std::string &name, uint32_t width)
-	: component(sys.state(), simtype::bus, name, 0, 0, width, process())
+bus::bus(const system &sys, const std::string &name, uint32_t width)
+	: component(sys.state(), name, 0, 0, width, false, process())
 {
 }
 
@@ -31,7 +31,7 @@ std::function<void(systemstate*, const componentstate*)> bus::process()
 		if (comp->inputs.size() == 0)
 			return;
 
-		auto newstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+		auto newstable = sys->now + comp->latency + rand() % sys->fluctuation;
 		for (auto i = 0u; i < comp->outputs.size(); ++i)
 		{
 			auto nextstate = sys->wirestates[comp->inputs[i]].get();

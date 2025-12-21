@@ -7,13 +7,14 @@
 #include <string>
 
 #include "component.h"
+#include "gate.h"
 #include "wallclock.h"
 
 namespace sim
 {
 	class system;
 
-	class lnand : public component
+	class lnand : public gate
 	{
 	public:
 		lnand(const lnand& rhs) = default;
@@ -29,21 +30,11 @@ namespace sim
 		lnand(const std::initializer_list<wire>& inputs) : lnand("", inputs) {}
 		lnand(const std::string& name, const std::initializer_list<wire>& inputs) : lnand(name, sim::vector(inputs)) {}
 		lnand(const vector& inputs) : lnand("", inputs) {}
-		lnand(const std::string& name, const vector& inputs) : component(getSystemAndThrowIfEmpty(inputs), simtype::lnand, name, 1, 0, 1, process())
+		lnand(const std::string& name, const vector& inputs) 
+			: gate(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{ 
 			addinputs(inputs);
 		}
-
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
-		wire operator!() const { return !q(); }
-
-		wire getinput(uint32_t idx) const { return component::getinput(idx); }
-
-		wire q() const { return getoutput(0); }
-
-		operator wire() const { return q(); }
 
 	private:
 		std::function<void(systemstate*, const componentstate*)> process()
@@ -59,7 +50,7 @@ namespace sim
 				auto state = sys->wirestates[comp->outputs[0]];
 				if (state.get().transitionCleared() != newstate.transitionCleared())
 				{
-					auto nextstable = sys->now + comp->latency + (uint32_t)(rand() % sys->fluctuation);
+					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
 					state.set(newstate, nextstable);
 				}
 			};

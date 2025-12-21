@@ -4,7 +4,7 @@
 using namespace sim;
 
 clockedlatch::clockedlatch(const std::string& name, const vector& inputs, const wire& clk)
-	: component(clk.getsystem(), simtype::latch, name, 1, inputs.size() + 1, inputs.size(), process()) 
+	: component(clk.getsystem(), name, 1, inputs.size() + 1, inputs.size(), false, process()) 
 { 
 	verifySameSystem(clk.getsystem(), inputs.getsystem());
 	setclock(clk); 

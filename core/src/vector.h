@@ -11,6 +11,10 @@
 
 namespace sim
 {
+    /* @brief class that represents a collection of wires. 
+     * A vector remains fixed in size after construction.
+     * Its elements can be reconnected to different wires.
+     */
     class vector
     {
     public:
@@ -23,10 +27,17 @@ namespace sim
 
     public:
         vector(const vector& rhs) = default;
-        vector(const system& sys, uint32_t n = 0);
+
+        /* @brief construct a vector of given size and a clock system. */
+        explicit vector(const system& sys, uint32_t n = 0);
+
+        /* @brief construct a vector from single wire. */
         vector(const wire &i0) : vector({ i0 }) {}
+        /* @brief construct a vector from 2 wires. */
         vector(const wire &i1, const wire &i0) : vector({ i1, i0 }) {}
+        /* @brief construct a vector from 3 wires. */
         vector(const wire &i2, const wire &i1, const wire &i0) : vector({ i2,i1,i0 }) {}
+        /* @brief construct a vector from 4 wires. */
         vector(const wire &i3, const wire &i2, const wire &i1, const wire &i0) : vector({ i3,i2,i1,i0 }) {}
 
         /** Construct a vector from provided wires
@@ -42,70 +53,96 @@ namespace sim
         const_iterator begin() const noexcept { return _bits.cbegin(); }
         const_iterator end() const noexcept { return _bits.cend(); }
 
+        /* @brief logical-AND a vector with an identically sized other 
+         * vector. The result is a new vector that represents the outputs
+         * of an AND-gate between b0 of each vector, b1 of each vector etc.
+         * @param rhs the other vector to AND with.
+         * @returns a new vector instance
+         */
         vector operator &(const vector& rhs) const;
+
+        /* @brief logical-OR a vector with an identically sized other
+         * vector. The result is a new vector that represents the outputs
+         * of an OR-gate between b0 of each vector, b1 of each vector etc.
+         * @param rhs the other vector to OR with.
+         * @returns a new vector instance
+         */
         vector operator |(const vector& rhs) const;
+
+        /* @brief logical-XOR a vector with an identically sized other
+         * vector. The result is a new vector that represents the outputs
+         * of an XOR-gate between b0 of each vector, b1 of each vector etc.
+         * @param rhs the other vector to XOR with.
+         * @returns a new vector instance
+         */
         vector operator ^(const vector& rhs) const;
+
+        /* @brief logical-NOT vector. The result is a new vector that 
+         * represents the outputs all bits individually inverted.
+         * @returns a new vector instance
+         */
         vector operator !() const;
 
-        /** Return subset of the vector. e.g. sub(2,3) returns a vector with bits [4,3,2]
-          * @param start bit-index of first lsb bit
-          * @param len number of bits to take.
-          */
+        /* Return subset of the vector. e.g. sub(2,3) returns a vector with bits [4,3,2]
+         * @param start bit-index of first lsb bit
+         * @param len number of bits to take.
+         */
         vector sub(uint32_t start, uint32_t len) const;
 
-        /** returns a vector with an appended msb
-          * @param w the wire to add
-          */
+        /* returns a vector with an appended msb
+         * @param w the wire to add
+         */
         vector append(const wire &w) const;
 
-        /** returns a vector with another vector appended as msb
-          * @param v the vector to add
-          */
+        /* returns a vector with another vector appended as msb
+         * @param v the vector to add
+         */
         vector append(const vector &v) const;
 
-    	/** returns a vector extended with a specific number of 0-bits
-          * @param n the number of bits to add.
-          */
+    	/* returns a vector extended with a specific number of 0-bits
+         * @param n the number of bits to add.
+         */
         vector append(uint32_t n) const;
 
-        /** returns a vector with an prepended lsb
-          * @param w the wire to add
-          */
+        /* returns a vector with an prepended lsb
+         * @param w the wire to add
+         */
         vector prepend(const wire &w) const;
 
-        /** returns a vector with another vector prepended as lsb
-          * @param v the vector to add
-          */
+        /* returns a vector with another vector prepended as lsb
+         * @param v the vector to add
+         */
         vector prepend(const vector &v) const;
 
-        /** returns a vector where the msb is repeated to create a larger vector.
-          * @param size the size of the extended vector
-          */
+        /* returns a vector where the msb is repeated to create a larger vector.
+         * @param size the size of the extended vector, may not be less that the
+         * size of this vector.
+         */
         vector signextend(uint32_t size) const;
 
-        /** Assigns a value to this vector. This replaces any wire connections that existed.
-          * @param value the value to assign
-          * @return this
-          */
+        /* Assigns a value to this vector. This replaces any wire connections that existed.
+         * @param value the value to assign
+         * @return this
+         */
         sim::vector& setvalue(uint64_t value);
 
-        /** @return the value of this vector when all bits are valid or -1 if at least 1 bit is undefined. */
+        /* @return the value of this vector when all bits are valid or -1 if at least 1 bit is undefined. */
         int64_t getvalue() const;
 
-        /** @return the number of bits in this vector */
+        /* @return the number of bits in this vector */
         uint32_t size() const { return (uint32_t)_bits.size(); }
 
-        /** @param idx the 0-based bitindex into the vector.
-          * @return the readonly writable wire for the bit-index
-          */
+        /* @param idx the 0-based bitindex into the vector.
+         * @return the readonly writable wire for the bit-index
+         */
         wire operator [](uint32_t idx) const { return _bits[idx]; }
 
-        /** @param idx the 0-based bitindex into the vector.
-          * @return the writable wire for the bit-index
-          */
+        /* @param idx the 0-based bitindex into the vector.
+         * @return the writable wire for the bit-index
+         */
         wire& operator [](uint32_t idx) { return _bits[idx]; }
 
-        /** @return the system associated with this component */
+        /* @return the system associated with this component */
         system getsystem() const { return _system; }
     };
 }

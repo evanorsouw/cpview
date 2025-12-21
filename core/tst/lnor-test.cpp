@@ -15,8 +15,8 @@ TEST(lnor_tests, construct_count)
     sim::system sys;
 
     // act
-    sim::lnor gate1(sys, 2);
-    sim::lnor gate2(sys, "aap", 2);
+    sim::nor gate1(sys, 2);
+    sim::nor gate2(sys, "aap", 2);
 
     // assert
     ASSERT_THAT(gate1.name(), testing::StartsWith("unnamed"));
@@ -36,8 +36,8 @@ TEST(lnor_tests, construct_wires)
     auto i2 = sys.high();
 
     // act
-    sim::lnor gate1(i1, i2);
-    sim::lnor gate2("aap", i1, i2);
+    sim::nor gate1(i1, i2);
+    sim::nor gate2("aap", i1, i2);
 
     // assert
     ASSERT_THAT(gate1.name(), testing::StartsWith("unnamed"));
@@ -57,8 +57,8 @@ TEST(lnor_tests, construct_initializer_list)
     auto i2 = sys.high();
 
     // act
-    sim::lnor gate1({ i2, i1 });
-    sim::lnor gate2("aap", { i2, i1 });
+    sim::nor gate1({ i2, i1 });
+    sim::nor gate2("aap", { i2, i1 });
 
     // assert
     ASSERT_THAT(gate1.name(), testing::StartsWith("unnamed"));
@@ -79,8 +79,8 @@ TEST(lnor_tests, construct_vector)
     auto vec = sim::vector(i2, i1);
 
     // act
-    sim::lnor gate1(vec);
-    sim::lnor gate2("aap", vec);
+    sim::nor gate1(vec);
+    sim::nor gate2("aap", vec);
 
     // assert
     ASSERT_THAT(gate1.name(), testing::StartsWith("unnamed"));
@@ -98,7 +98,7 @@ static void verifyProcess(wirestate s1, wirestate s2, wirestate s3, wirestate ex
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lnor gate(i1, i2, i3);
+    sim::nor gate(i1, i2, i3);
     sys.step(1);
 
     // act
@@ -126,7 +126,7 @@ TEST(lnor_tests, process_latency)
     sim::system sys;
     sim::input i1(sys, wirestate::high());
     sim::input i2(sys, wirestate::high());
-    sim::lnor gate(i1, i2);
+    sim::nor gate(i1, i2);
     gate.setlatency(3);
     sys.step(1);
 
@@ -151,7 +151,7 @@ static void verifyOperatorAnd(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lnor gate(i1, i2);
+    sim::nor gate(i1, i2);
 
     // act
     auto w = gate & i3;
@@ -182,7 +182,7 @@ static void verifyOperatorOr(wirestate s1, wirestate s2, wirestate s3, wirestate
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lnor gate(i1, i2);
+    sim::nor gate(i1, i2);
 
     // act
     auto w = gate | i3;
@@ -213,7 +213,7 @@ static void verifyOperatorXor(wirestate s1, wirestate s2, wirestate s3, wirestat
     sim::input i1(sys, s1);
     sim::input i2(sys, s2);
     sim::input i3(sys, s3);
-    sim::lnor gate(i1, i2);
+    sim::nor gate(i1, i2);
 
     // act
     auto w = gate ^ i3;
@@ -247,7 +247,7 @@ TEST(lnor_tests, stream_out)
     std::stringstream ss;
     sim::system sys;
     sim::input i(sys, wirestate::low());
-    sim::lnor gate(i, sys.low());
+    sim::nor gate(i, sys.low());
 
     // act
     ss << gate;

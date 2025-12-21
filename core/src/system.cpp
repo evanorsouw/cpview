@@ -70,13 +70,13 @@ void sim::system::registercomponent(::std::shared_ptr<componentstate> component)
 	_state->components.push_back(component);
 }
 
-void sim::system::step(const wallclock& targettime) const
+void sim::system::stepUntil(const wallclock& targettime) const
 {
 	for (;;)
 	{
-		fixWirestates();
-		progress();
-		auto nextnow = stableWirestates();
+		updateWireStatesForTime();
+		processAllComponents();
+		auto nextnow = findTimeWhenAnyWireBecomesStable();
 		if (nextnow >= targettime)
 			break;
 		_state->now = nextnow;
@@ -88,9 +88,9 @@ sim::wallclock sim::system::stepTillStable() const
 {
 	for (;;)
 	{
-		fixWirestates();
-		progress();
-		auto nextnow = stableWirestates();
+		updateWireStatesForTime();
+		processAllComponents();
+		auto nextnow = findTimeWhenAnyWireBecomesStable();
 		if (nextnow == wallclock::max())
 			break;
 		_state->now = nextnow;
@@ -119,7 +119,7 @@ void sim::system::stepRisingEdges(const componentstate* clk, int n) const
 			tickstogo = clk->latency - ticksinclockcycle + clk->latency / 2;
 		}
 		auto targettime = _state->now + tickstogo;
-		step(targettime);
+		stepUntil(targettime);
 	}
 }
 
@@ -134,7 +134,8 @@ void sim::system::stepTillClockedCondition(const componentstate *clk, std::funct
 	do
 	{
 		stepRisingEdges(clk, 1);
-	} while (!condition());
+	}
+	while (!condition());
 }
 
 sim::componentstate *sim::system::getClockForWire(const wire &clk) const
@@ -142,13 +143,13 @@ sim::componentstate *sim::system::getClockForWire(const wire &clk) const
 	for (auto i=0u; i<_state->components.size(); ++i)
 	{
 		auto comp = _state->components[i];
-		if (comp->type == simtype::clock && comp->outputs[0] == clk.id())
+		if (comp->is_clock && comp->outputs[0] == clk.id())
 			return comp.get();
 	}
-	throw std::exception((std::string("wire='") + std::to_string(clk.id()) + "' is not a clock").c_str());
+	throw std::runtime_error((std::string("wire='") + std::to_string(clk.id()) + "' is not a clock").c_str());
 }
 
-void sim::system::progress() const
+void sim::system::processAllComponents() const
 {
 	auto pstate = _state.get();
 	for (int i = 0; i < _state->components.size(); ++i)
@@ -158,15 +159,15 @@ void sim::system::progress() const
 	}
 }
 
-void sim::system::fixWirestates() const
+void sim::system::updateWireStatesForTime() const
 {
 	for (int i = 0; i < _state->wirestates.size(); ++i)
 	{
-		_state->wirestates[i].cycle(_state->now);
+		_state->wirestates[i].updateForTime(_state->now);
 	}
 }
 
-sim::wallclock sim::system::stableWirestates() const
+sim::wallclock sim::system::findTimeWhenAnyWireBecomesStable() const
 {
 	auto now = _state->now;
 	auto nextstable = wallclock::max();

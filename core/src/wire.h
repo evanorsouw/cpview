@@ -4,13 +4,17 @@
 
 #include <cstdint>
 
-#include "timedwirestate.h"
+#include "wirestate.h"
 
 namespace sim
 {
 	class systemstate;
 	class system;
 
+	/* @brief Class representing a wire, or connection between an input and an output.
+	 * An output can have multiple wires connected to it.
+	 * An input has only 1 wire connected to it.,
+	 */
 	class wire
 	{
 	private:
@@ -23,9 +27,24 @@ namespace sim
 		wire(const wire& rhs) = default;
 		wire& operator=(const wire& rhs) = default;
 
+		/* @brief logical AND this wire with another wire. 
+		 * @returns a new wire that represents the output wire of the AND gate
+		 */
 		wire operator &(const wire& rhs) const;
+
+		/* @brief logical OR this wire with another wire.
+		 * @returns a new wire that represents the output wire of the OR gate
+		 */
 		wire operator |(const wire& rhs) const;
+
+		/* @brief logical-XOR this wire with another wire.
+		 * @returns a new wire that represents the output wire of the XOR gate
+		 */
 		wire operator ^(const wire& rhs) const;
+
+		/* @brief logical-negate this wire.
+		 * @returns a new wire that represents the output wire of the invert gate
+		 */
 		wire operator !() const;
 
 		/** @return the id assocaated with this wire */
