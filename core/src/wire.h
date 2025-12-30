@@ -10,6 +10,7 @@ namespace sim
 {
 	class systemstate;
 	class system;
+	class vector;
 
 	/* @brief Class representing a wire, or connection between an input and an output.
 	 * An output can have multiple wires connected to it.
@@ -55,6 +56,18 @@ namespace sim
 
 		/** set state of the wire */
 		wire &state(wirestate s);
+
+		/* returns a vector with an appended msb
+		 * @param w the wire to add
+		 * @return a new concatenated vector
+		 */
+		vector append(const wire& msb) const;
+
+		/* returns a vector with an appended msb
+		 * @param v the vector to add
+		 * @returns a new concatenated vector
+		 */
+		vector append(const vector& msb) const;
 
 		system getsystem() const;
 	};

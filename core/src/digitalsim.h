@@ -25,6 +25,8 @@
 #include "system.h"
 #include "tff.h"
 #include "vector.h"
+#include "vectorconnector.h"
+#include "wireconnector.h"
 
 #include "parts\clockenable.h"
 

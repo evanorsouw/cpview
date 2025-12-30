@@ -11,10 +11,11 @@ using namespace sim;
 
 constexpr int sign(int x) noexcept { return (x > 0) - (x < 0); }
 
-
 adder::adder(const std::string &name, const vector& a, const vector& b, const wire& carryin)
 	: component(getSystemAndThrowIfEmpty(a), name, 1, 1 + a.size() * 2, 2 + a.size(), false, process())
 {
+	if (a.size() != b.size())
+		throw std::runtime_error("operand for add must be same size");
 	setcin(carryin);
 	seta(a);
 	setb(b);

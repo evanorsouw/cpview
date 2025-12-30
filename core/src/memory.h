@@ -42,11 +42,21 @@ namespace sim
 		void setword(uint32_t address, std::initializer_list<uint64_t> words);
 		uint64_t getword(uint32_t address) const { return _getword(getcompdata<memorydata>(), address); }
 
-
+		/* @brief connect the active-low cs wire 
+		 * @param cs when low, memory becomes active
+		 */
 		memory& setcs(const wire cs) { setinput(0, cs); return *this; }
 		wire getcs() { return getinput(0); }
+
+		/* @brief connect the active-low oe wire
+		 * @param oe when low, memory goes into read mode
+		 */
 		memory& setoe(const wire oe) { setinput(1, oe); return *this; }
 		wire getoe() { return getinput(1); }
+
+		/* @brief connect the active-low we wire
+		 * @param we when low, memory goes into write mode
+		 */
 		memory& setwe(const wire we) { setinput(2, we); return *this; }
 		wire getwe() { return getinput(2); }
 
@@ -60,7 +70,7 @@ namespace sim
 	private:
 		std::function<void(systemstate *, const componentstate *)> process();
 
-		static uint32_t _getaddress(memorydata* data, systemstate* sys, const componentstate* comp);
+		static int64_t _getaddress(memorydata* data, systemstate* sys, const componentstate* comp);
 		static uint64_t _getword(memorydata* data, uint32_t address);
 		static void _setword(memorydata* data, uint32_t address, uint64_t word);
 	};

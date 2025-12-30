@@ -78,7 +78,7 @@ namespace sim
 		clockedlatch& operator =(const vector& rhs) { return setin(rhs); };
 
 		/* @brief Assign a vector as inputs for this latch
-		 * @param rhs the vevtor to use as inputs
+		 * @param rhs the vector to use as inputs
 		 */
 		clockedlatch& setin(const vector& inputs) { setinputs(1, inputs); return *this; }
 
@@ -88,13 +88,16 @@ namespace sim
 		/* @brief assign a wire used as clock
 		 * @param enable the wire used as clock input
 		 */
-		clockedlatch& setclock(const wire& clk) { setinput(0, clk); return *this; }
+		clockedlatch& setclk(const wire& clk) { setinput(0, clk); return *this; }
 
 		/* @return the wire used as enable input */
 		wire getclock() const { return getinput(0); }
 
 		/* @return the latched output vector. */
 		vector q() const { return getoutputvector(0, getnoutputs()); }
+
+		/* @return the output of this latch appended with another vector */
+		vector append(const vector& rhs) { return q().append(rhs); }
 
 		operator vector() const { return q(); }
 

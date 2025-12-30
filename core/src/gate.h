@@ -22,7 +22,20 @@ namespace sim
 		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
 		wire operator!() const { return !q(); }
 
+		/* @returns the output of this element */
 		wire q() const { return getoutput(0); }
+
+		/* @brief append another wire to form a 2 bit vector 
+		 * @param rhs the wire to append as MSB
+		 * @return the newly created vector
+		 */
+		vector append(const wire rhs) const { return vector(*this, rhs); }
+
+		/* @brief append a vector to form a new vector 1 bit longer
+		 * @param rhs the vector to append as MSB
+		 * @return the newly created vector
+		 */
+		vector append(const vector rhs) const { return rhs.prepend(*this); }
 
 		operator wire() const { return q(); }
 	};

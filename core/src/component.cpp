@@ -47,7 +47,7 @@ void sim::component::setinputs(uint32_t firstidx, const vector &inputs)
 	{
 		setinput(firstidx + i, inputs[i]);
 	}
-}
+}	
 
 void sim::component::addinputs(const vector &inputs)
 {

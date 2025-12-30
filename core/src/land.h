@@ -7,6 +7,7 @@
 #include <string>
 
 #include "component.h"
+#include "gate.h"
 #include "wallclock.h"
 
 namespace sim
@@ -15,7 +16,7 @@ namespace sim
 
 	/* @brief logical AND operation on a vector or 2 or more wires.
 	 */
-	class land : public component
+	class land : public gate
 	{
 	public:
 		land(const land& rhs) = default;
@@ -99,41 +100,10 @@ namespace sim
 		 * @param inputs the vector to AND
 		 */
 		land(const std::string& name, const vector& inputs) 
-			: component(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
+			: gate(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{
 			addinputs(inputs);
 		}
-
-		/* @brief Perform a logical AND of this instance its output with another wire. 
-		 * @returns wire instance representing the AND-ed state
-		 */
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
-
-		/* @brief Perform a logical OR of this instance its output with another wire.
-		 * @returns wire instance representing the OR-ed state
-		 */
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
-
-		/* @brief Perform a logical XOR of this instance its output with another wire.
-		 * @returns wire instance representing the XOR-ed state
-		 */
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
-
-		/* @brief Perform a logical negate of this instance.
-		 * @returns wire instance representing the inverted state of this instance.
-		 */
-		wire operator!() const { return !q(); }
-
-		/* @brief get a connected input wire
-		 * @param idx 0-based index of the input
-		 * @return the connected wire
-		 */
-		wire getinput(uint32_t idx) const { return component::getinput(idx); }
-
-		/* @return get the output wire. */
-		wire q() const { return getoutput(0); }
-
-		operator wire() const { return q(); }
 
 	private:
 		std::function<void(systemstate*, const componentstate*)> process()

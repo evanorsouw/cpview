@@ -7,13 +7,14 @@
 #include <string>
 
 #include "component.h"
+#include "gate.h"
 #include "wallclock.h"
 
 namespace sim
 {
 	class system;
 
-	class lxnor : public component
+	class lxnor : public gate
 	{
 	public:
 		lxnor(const lxnor& rhs) = default;
@@ -30,21 +31,10 @@ namespace sim
 		lxnor(const std::string& name, const std::initializer_list<wire>& inputs) : lxnor(name, sim::vector(inputs)) {}
 		lxnor(const vector& inputs) : lxnor("", inputs) {}
 		lxnor(const std::string& name, const vector& inputs) 
-			: component(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
+			: gate(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
 		{
 			addinputs(inputs);
 		}
-
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
-		wire operator!() const { return !q(); }
-
-		wire getinput(uint32_t idx) const { return component::getinput(idx); }
-
-		wire q() const { return getoutput(0); }
-
-		operator wire() const { return q(); }
 
 	private:
 		std::function<void(systemstate*, const componentstate*)> process()

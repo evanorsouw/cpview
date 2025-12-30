@@ -90,29 +90,29 @@ namespace sim
         vector sub(uint32_t start, uint32_t len) const;
 
         /* returns a vector with an appended msb
-         * @param w the wire to add
+         * @param w the wire to append
          */
-        vector append(const wire &w) const;
+        vector append(const wire &msb) const;
 
         /* returns a vector with another vector appended as msb
-         * @param v the vector to add
+         * @param v the vector to append
          */
-        vector append(const vector &v) const;
+        vector append(const vector &msb) const;
 
     	/* returns a vector extended with a specific number of 0-bits
          * @param n the number of bits to add.
          */
         vector append(uint32_t n) const;
 
-        /* returns a vector with an prepended lsb
-         * @param w the wire to add
+        /* returns a vector with a prepended lsb
+         * @param w the wire to prepend
          */
-        vector prepend(const wire &w) const;
+        vector prepend(const wire &lsb) const;
 
         /* returns a vector with another vector prepended as lsb
-         * @param v the vector to add
+         * @param v the vector to prepend
          */
-        vector prepend(const vector &v) const;
+        vector prepend(const vector &lsb) const;
 
         /* returns a vector where the msb is repeated to create a larger vector.
          * @param size the size of the extended vector, may not be less that the

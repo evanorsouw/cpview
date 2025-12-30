@@ -5,7 +5,7 @@
 using namespace sim;
 
 memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
-	: component(oe.getsystem(), name, 1, (1 << (addresslines - 1)) + 3 + wordsize, wordsize, false, process())
+	: component(oe.getsystem(), name, 1, addresslines + wordsize + 3, wordsize, false, process())
 {
 	if (wordsize < 1 || wordsize > 63)
 		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
@@ -45,15 +45,24 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 		if (cs.isLogicLow() && oe.isLogicLow() && we.isLogicHigh())
 		{	// read
 			auto address = _getaddress(data, sys, comp);
-			uint64_t word = _getword(data, address);
-
-			for (auto i = 0u; i < data->wordsize; i++)
+			if (address == -1)
 			{
-				auto bit = word & (1ll << i);
-				auto &state = sys->wirestates[comp->outputs[i]];
-				state.set(bit ? wirestate::high() : wirestate::low(), readstable);
+                for (auto i = 0u; i < data->wordsize; i++)
+                {
+                    sys->wirestates[comp->outputs[i]].set(wirestate::undefined(), readstable);
+                }
 			}
-			setOpenState = false;
+			else
+			{
+				uint64_t word = _getword(data, (uint32_t)address);
+				for (auto i = 0u; i < data->wordsize; i++)
+				{
+					auto bit = word & (1ll << i);
+					auto& state = sys->wirestates[comp->outputs[i]];
+					state.set(bit ? wirestate::high() : wirestate::low(), readstable);
+				}
+			}
+            setOpenState = false;
 		}
 		else if (cs.isLogicLow() && we.isLogicLow())
 		{	// write
@@ -66,7 +75,7 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 					word |= (uint64_t)(1ull << i);
 				}
 			}
-			_setword(data, address, word);
+			_setword(data, (uint32_t)address, word);
 		}
 		if (setOpenState)
 		{
@@ -79,17 +88,20 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 	};
 }
 
-uint32_t memory::_getaddress(memorydata* data, systemstate* sys, const componentstate* comp)
+int64_t memory::_getaddress(memorydata* data, systemstate* sys, const componentstate* comp)
 {
-	uint64_t address = 0;
+	int64_t address = 0;
 	for (auto i = 0u; i < data->addresslines; i++)
 	{
-		if (sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get().isLogicHigh())
+		auto state = sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get();
+		if (state.isLogicUndefined())
+			return -1;
+		if (state.isLogicHigh())
 		{
 			address |= 1ull << i;
 		}
 	}
-	return (uint32_t)address;
+	return address;
 }
 
 uint64_t memory::_getword(memorydata* data, uint32_t address)

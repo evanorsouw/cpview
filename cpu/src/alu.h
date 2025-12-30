@@ -15,16 +15,16 @@ namespace cpview
 {
 	/**
 	  * Construct an ALU with the following behavior:
-	  * func=0000 (A)   => out = A, carry=-
-	  * func=0001 (B)   => out = B, carry=-
-	  * func=0010 (AND) => out = A & B, carry=-
-	  * func=0011 (OR)  => out = A | B, carry=-
-	  * func=0100 (XOR) => out = A ^ B, carry=-
-	  * func=0101 (NOT) => out = !A, carry=-
-	  * func=0110 (ADC) => out = A+B+Cin, carry=<overflow>
-	  * func=0111 (SBC) => out = A-B-Cin, carry=<overflow>
-	  * func=1000 (RLC) => out = A[7]=A[6],A[6]=A[5]...A[1]=A[0],A[0]=Cin, Carry=A[7]
-	  * func=1001 (RRC) => out = A[7]=Cin,A[6]=A[7]...A[1]=A[2],A[0]=A[1], Carry=A[0]
+	  * func=0000 (L)   => out = L, carry=-
+	  * func=0001 (R)   => out = R, carry=-
+	  * func=0010 (AND) => out = L & R, carry=-
+	  * func=0011 (OR)  => out = L | R, carry=-
+	  * func=0100 (XOR) => out = L ^ R, carry=-
+	  * func=0101 (NOT) => out = !L, carry=-
+	  * func=0110 (ADC) => out = L+R+Cin, carry=<overflow>
+	  * func=0111 (SBC) => out = L-R-Cin, carry=<overflow>
+	  * func=1000 (RLC) => out = L[7]=L[6],L[6]=L[5]...L[1]=L[0],L[0]=Cin, Carry=L[7]
+	  * func=1001 (RRC) => out = L[7]=Cin,L[6]=L[7]...L[1]=L[2],L[0]=L[1], Carry=L[0]
 	  */
 	class alu : public sim::part
 	{
@@ -37,7 +37,7 @@ namespace cpview
 		alu(const alu& rhs) = default;
 		alu(const sim::system &sys, uint32_t width) : alu(sys, "", width) {}
 		alu(const sim::system &sys, const std::string &name, uint32_t width) : alu(name, sim::vector(sys, width), sim::vector(sys, width), sys.undefined(), sim::vector(sys, 4)) {}
-		alu(const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func) : alu("", a, b, cin, func) {}
+		alu(const sim::vector &l, const sim::vector &r, const sim::wire &cin, const sim::vector &func) : alu("", l, r, cin, func) {}
 		alu(const std::string &name, const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func);
 
 		alu& setfunc(const sim::vector &func);
@@ -45,6 +45,8 @@ namespace cpview
 		sim::vector q() const { return _out.q(); }
 		sim::wire cout() const { return _cout.q()[0]; }
 		sim::wire vout() const { return _vout.q()[0]; }
+
+		operator sim::vector() const { return q(); }
 	};
 }
 

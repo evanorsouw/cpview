@@ -47,6 +47,16 @@ sim::wire &sim::wire::state(sim::wirestate s)
 	return *this;
 }
 
+sim::vector sim::wire::append(const sim::wire& msb) const
+{ 
+	return sim::vector(msb, *this);
+}
+
+sim::vector sim::wire::append(const sim::vector& msb) const 
+{ 
+	return msb.prepend(*this); 
+}
+
 sim::system sim::wire::getsystem() const
 {
 	return _systemstate;

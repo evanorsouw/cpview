@@ -21,7 +21,7 @@ static void verifyBusCombine(wirestate s1, wirestate s2, wirestate expectedState
 	auto at = sys.stepTillStable();
 
 	// assert
-	ASSERT_EQ(b.outputs()[0].state(), expectedState);
+	ASSERT_EQ(b.q()[0].state(), expectedState);
 }
 
 TEST(bus_tests, combine)

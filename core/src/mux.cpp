@@ -12,6 +12,15 @@ mux::mux(const system& sys, const std::string& name, uint32_t n, uint32_t nselec
 	setcompdata(data);
 }
 
+mux::mux(const std::string& name, const vector& selector, uint32_t n)
+	: component(getSystemAndThrowIfEmpty(selector), name, 1, (selector.size() + (n << selector.size())), n, false, process())
+{
+	auto data = new muxdata();
+	data->nselector = selector.size();
+	setcompdata(data);
+	setsel(selector);
+}
+
 mux::mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs)
 	: component(getSystemAndThrowIfEmpty(selector), name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), false, process())
 {
@@ -19,12 +28,19 @@ mux::mux(const std::string& name, const vector& selector, const std::initializer
 	data->nselector = selector.size();
 	setcompdata(data);
 	setsel(selector);
-	auto i = 0;
-	for (auto it = inputs.begin(); it != inputs.end(); ++it)
-	{
-		setin(i++, *it);
-	}
+	setin(inputs);
 }
+
+mux& mux::setin(std::initializer_list<vector> inputs)
+{
+	auto i = 0;
+	for (auto vec : inputs)
+	{
+		setin(i++, vec);
+	}
+	return *this;
+}
+
 
 mux& mux::setin(uint32_t idx, const vector& inputs)
 {
@@ -38,6 +54,13 @@ mux& mux::setin(uint32_t idx, const vector& inputs)
 	}
 	return *this;
 }
+
+vector mux::getin(uint32_t idx) const 
+{ 
+	auto data = getcompdata<muxdata>();
+	return getinputvector(data->nselector + idx * getnoutputs(), getnoutputs());
+}
+
 
 mux& mux::setsel(const vector& selector)
 {
