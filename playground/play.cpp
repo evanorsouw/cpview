@@ -2,6 +2,7 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+#include <algorithm>
 #include <memory>
 
 #include "digitalsim.h"
@@ -13,18 +14,20 @@ using namespace cpview;
 std::string ashex(sim::vector v)
 {
 	std::stringstream ss;
-	auto nibbles = (v.size() + 3) / 4;
-	auto value = v.getvalue();
-	if (value == -1)
+
+	auto nibble = (v.size() + 3) / 4;
+	while (nibble-- > 0)
 	{
-		for (auto i = 0u; i < nibbles; ++i)
+		auto bits = std::min(4u, v.size() - nibble * 4);
+		auto value = v.sub(nibble * 4, bits).getvalue();
+		if (value == -1)
 		{
 			ss << "?";
 		}
-	}
-	else
-	{
-		ss << std::hex << std::setw(nibbles) << std::uppercase << std::setfill('0')  << value;
+		else
+		{
+			ss << std::hex << std::uppercase <<  value;
+		}
 	}
 	return ss.str();
 }
@@ -60,7 +63,8 @@ int main()
 	ram.setwe(lnot(cpu.wr()));
 	ram.setoe(lnot(cpu.rd()));
 
-	ram.setword(0xFFFC, 0x1000, 0x1180);
+	ram.setword(0xFFFC, 0x12, 0x34, 0x10, 0x00);
+	ram.setword(0x1000, 0x00, 0x00, 0x00, 0x00);
 
 	for (;;)
 	{
@@ -88,7 +92,7 @@ int main()
 			<< " |"
 			<< " ALU:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
 			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << ":" << asbin(cpu.udecoder().ucode()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
-			<< " " << cpu.udecoder()._addrsel
+			<< " " << cpu.udecoder().addroff()
 			<< std::endl;
         sys.stepRisingEdges(clk);
 	}

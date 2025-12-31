@@ -107,8 +107,10 @@ namespace cpview
 		sim::vector addr() const { return getUCodeVector("addr"); }
 		sim::vector addrinc() const { return getUCodeVector("addrinc"); }
 		sim::vector addroff() const { return getUCodeVector("addroff"); }
-		sim::vector srch() const { return getUCodeVector("srch"); }
-		sim::vector srcl() const { return getUCodeVector("srcl"); }
+		sim::vector srcxh() const { return getUCodeVector("srcxh"); }
+		sim::vector srcxl() const { return getUCodeVector("srcxl"); }
+		sim::vector srcah() const { return getUCodeVector("srcah"); }
+		sim::vector srcal() const { return getUCodeVector("srcal"); }
 		sim::vector carry() const { return getUCodeVector("carry"); }
 		sim::vector func() const { return getUCodeVector("func"); }
 		sim::wire aluoe() const { return getUCodeWire("aluoe"); }
@@ -119,8 +121,7 @@ namespace cpview
 		sim::wire clrirq() const { return getUCodeWire("clrirq"); }
 
 		sim::wire enclkpc() const { return getUCodeWire("clkpc"); }
-		sim::wire enclksph() const { return getUCodeWire("clksph"); }
-		sim::wire enclkspl() const { return getUCodeWire("clkspl"); }
+		sim::wire enclksp() const { return getUCodeWire("clksp"); }
 		sim::wire enclkxh() const { return getUCodeWire("clkxh"); }
 		sim::wire enclkxl() const { return getUCodeWire("clkxl"); }
 		sim::wire enclkyh() const { return getUCodeWire("clkyh"); }

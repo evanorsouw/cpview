@@ -36,26 +36,28 @@ void cpview::cpu::buildCPULogic()
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
 	cycles.setin(mux("CYCLEMUX", reset, vector(sys, 16).setvalue(0), adder("CYCLEADD", cycles, vector(sys, 16).setvalue(1))));
 
-	auto zeros = sim::vector::fromLiteral(sys, 16, 0);
-	mux srch("MUXSRCH", _udecoder.srch(), 8);
-	mux srcl("MUXSRCL", _udecoder.srcl(), 8);
+	auto zero8 = sim::vector::fromLiteral(sys, 8, 0);
 
-	clockedlatch pc("PC", srch.append(srcl), clockenable(clk, _udecoder.enclkpc()));
-	clockedlatch sph("SPH", srch, clockenable(clk, _udecoder.enclksph()));
-	clockedlatch spl("SPL", srcl, clockenable(clk, _udecoder.enclkspl()));
-	clockedlatch xh("XH", srch, clockenable(clk, _udecoder.enclkxh()));
-	clockedlatch xl("XL", srcl, clockenable(clk, _udecoder.enclkxl()));
-	clockedlatch yh("YH", srch, clockenable(clk, _udecoder.enclkyh()));
-	clockedlatch yl("YL", srcl, clockenable(clk, _udecoder.enclkyl()));
-	clockedlatch a("A", srcl, clockenable(clk, _udecoder.enclka()));
-	clockedlatch b("B", srch, clockenable(clk, _udecoder.enclkb()));
-	clockedlatch th("TH", srch, clockenable(clk, _udecoder.enclkth()));
-	clockedlatch tl("TL", srcl, clockenable(clk, _udecoder.enclktl()));
+	mux srcxh("MUXSRCXH", _udecoder.srcxh(), 8);
+	mux srcxl("MUXSRCXL", _udecoder.srcxl(), 8);
+	mux srcah("MUXSRCAH", _udecoder.srcah(), 8);
+	mux srcal("MUXSRCAL", _udecoder.srcal(), 8);
+	adder nextaddr(sys, 16);
 
-	auto sp = sph.append(spl);
-	auto x = xh.append(xl);
-	auto y = yh.append(yl);
-	auto t = th.append(tl);
+	clockedlatch pc("PC", nextaddr, clockenable(clk, _udecoder.enclkpc()));
+	clockedlatch sp("SP", nextaddr, clockenable(clk, _udecoder.enclksp()));
+	clockedlatch xh("XH", srcxh, clockenable(clk, _udecoder.enclkxh()));
+	clockedlatch xl("XL", srcxl, clockenable(clk, _udecoder.enclkxl()));
+	clockedlatch yh("YH", srcxh, clockenable(clk, _udecoder.enclkyh()));
+	clockedlatch yl("YL", srcxl, clockenable(clk, _udecoder.enclkyl()));
+	clockedlatch a("A", srcal, clockenable(clk, _udecoder.enclka()));
+	clockedlatch b("B", srcah, clockenable(clk, _udecoder.enclkb()));
+	clockedlatch th("TH", srcah, clockenable(clk, _udecoder.enclkth()));
+	clockedlatch tl("TL", srcal, clockenable(clk, _udecoder.enclktl()));
+
+	auto x = xl.append(xh);
+	auto y = yl.append(yh);
+	auto t = tl.append(th);
 
 	mux flagsmux("FLAGSMUX", _udecoder.srcf(), 8);
 	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _udecoder.enclknz()));
@@ -70,7 +72,9 @@ void cpview::cpu::buildCPULogic()
 	mux muxalul("ALUMUXL", _udecoder.alul(), {
 		pc.q().sub(8,8),
 		pc.q().sub(0,8),
-		sph, spl, xh, xl, yh, yl, a, b, flags
+		sp.q().sub(8,8), 
+		sp.q().sub(0,8), 
+		xh, xl, yh, yl, a, b, flags
 	});
 	mux muxalur("ALUMUXR", _udecoder.alur(), {
 		_databus,
@@ -87,28 +91,34 @@ void cpview::cpu::buildCPULogic()
 	_databus.connect(aludriver);
 
 	mux nextadd("NEXTADD", _udecoder.addrinc(), {
-		vector::fromLiteral(sys, 8, -2),
-		vector::fromLiteral(sys, 8, -1),
 		vector::fromLiteral(sys, 8, 0),
 		vector::fromLiteral(sys, 8, 1),
 		vector::fromLiteral(sys, 8, 2),
+		vector::fromLiteral(sys, 8, -1),
+		vector::fromLiteral(sys, 8, -2),
 		_databus
-		});
-	mux baseaddr("BASEADDR", _udecoder.addr(), { pc, sp, t, x, y });
-	vector nextaddr = adder(baseaddr, nextadd.q().signextend(16));
+	});
+	mux baseaddr("BASEADDR", _udecoder.addr(), { pc, sp, x, y, t, vector::fromLiteral(sys,16,0xFFFE) });
+	nextaddr.seta(baseaddr).setb(nextadd.q().signextend(16));
 	mux addroff("ADDROFF", _udecoder.addroff(), {
 		vector::fromLiteral(sys,16, 0),
-		vector::fromLiteral(sys,8, 0).append(a),
-		vector::fromLiteral(sys,8, 0).append(b),
-		a.append(b),
+		vector::fromLiteral(sys,16, 1),
+		vector::fromLiteral(sys,16, 2),
+		vector::fromLiteral(sys,16, -1),
+		vector::fromLiteral(sys,16, -2),
+		a.append(vector::fromLiteral(sys,8, 0)),
+		b.append(vector::fromLiteral(sys,8, 0)),
 		x,
 		y
-		});
+	});
 	_addrbus = adder("ADDADR", baseaddr, addroff);
-	_addrbus = pc.q().signextend(16);
 
-	srch.setin({ nextaddr.sub(8, 8), _databus, alu });
-	srcl.setin({ nextaddr.sub(0, 8), _databus, alu });
+	auto nextaddrh = nextaddr.q().sub(8, 8);
+	auto nextaddrl = nextaddr.q().sub(0, 8);
+	srcxh.setin({ nextaddrh, _databus, alu });
+	srcxl.setin({ nextaddrl, _databus, alu });
+	srcah.setin({ nextaddrh, _databus, alu });
+	srcal.setin({ nextaddrl, _databus, alu });
 
 	flagsmux.setin({
 		_databus,
@@ -146,8 +156,8 @@ void cpview::cpu::buildCPULogic()
 void cpview::cpu::addUCode()
 {
 	_udecoder.addUcodeAddress(cpview::ucode_reset(), 0);
-	_udecoder.addUcodeAddress(cpview::ucode_irq(), 16);
+	//_udecoder.addUcodeAddress(cpview::ucode_irq(), 16);
 	_udecoder.addUcodeOpcode(cpview::ucode_nop(), 0x00);
-	_udecoder.addUcodeOpcode(cpview::ucode_rti(), 0x01);
+	//_udecoder.addUcodeOpcode(cpview::ucode_rti(), 0x01);
 }
 

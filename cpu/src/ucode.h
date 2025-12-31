@@ -28,40 +28,41 @@ namespace cpview
 		inline static std::vector<ustepfield> _ucodefields {
 			/*  0 */ { "busrd", { "0","1" } },
 			/*  1 */ { "buswr",{"0","1"} },
-			/*  2 */ { "addr",{"pc","sp","x","y","t","fffd"}},
+			/*  2 */ { "addr",{"pc","sp","x","y","t","fffe"}},
 			/*  5 */ { "addrinc",{"0","1","2","-1","-2","bus"} },
-			/*  8 */ { "addroff",{"0","1","2","-2","-1","a","b","ba","x","y"} },
-			/* 12 */ { "srch",{"h","bus","alu"} },
-			/* 14 */ { "srcl",{"l","bus","alu"} },
-			/* 16 */ { "carry",{"0","1","flg"} },
-			/* 18 */ { "func",{"a","b","and","or","xor","not","adc","sbc","shl","shr"} },
-			/* 22 */ { "aluoe",{"0","1"} },
-			/* 23 */ { "alul",{"pch","pcl","sph","spl","xh","xl","yh","yl","a","b","flg"} },
-			/* 27 */ { "alur",{"bus","0","1","-1"} },
-			/* 29 */ { "srcf",{"bus","alu"} },
-			/* 30 */ { "ujmp",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
-			/* 34 */ { "ucond",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
-			/* 38 */ { "load",{"0","1"} },
-			/* 39 */ { "clrirq",{"0","1"} },
+			/*  8 */ { "addroff",{"0","1","2","-1","-2","a","b","ba","x","y"} },
+			/* 12 */ { "srcxh",{"h","bus","alu"} },
+			/* 14 */ { "srcxl",{"l","bus","alu"} },
+			/* 16 */ { "srcah",{"h","bus","alu"} },
+			/* 18 */ { "srcal",{"l","bus","alu"} },
+			/* 20 */ { "carry",{"0","1","flg"} },
+			/* 22 */ { "func",{"a","b","and","or","xor","not","adc","sbc","shl","shr"} },
+			/* 26 */ { "aluoe",{"0","1"} },
+			/* 27 */ { "alul",{"pch","pcl","sph","spl","xh","xl","yh","yl","a","b","flg"} },
+			/* 31 */ { "alur",{"bus","0","1","-1"} },
+			/* 33 */ { "srcf",{"bus","alu"} },
+			/* 34 */ { "ujmp",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
+			/* 38 */ { "ucond",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
+			/* 42 */ { "load",{"0","1"} },
+			/* 43 */ { "clrirq",{"0","1"} },
 					 
-			/* 40 */ { "clkpc",{"0","1"} },
-			/* 41 */ { "clksph",{"0","1"} },
-			/* 42 */ { "clkspl",{"0","1"} },
-			/* 43 */ { "clkxh",{"0","1"} },
-			/* 44 */ { "clkxl",{"0","1"} },
-			/* 45 */ { "clkyh",{"0","1"} },
-			/* 46 */ { "clkyl",{"0","1"} },
-			/* 47 */ { "clkb",{"0","1"} },
-			/* 48 */ { "clka",{"0","1"} },
-			/* 49 */ { "clkth",{"0","1"} },
-			/* 50 */ { "clktl",{"0","1"} },
-			/* 51 */ { "clknz",{"0","1"} },
-			/* 52 */ { "clkc",{"0","1"} },
-			/* 53 */ { "clkv",{"0","1"} },
-			/* 54 */ { "clki",{"0","1"} },
-			/* 55 */ { "clke",{"0","1"} },
-			/* 56 */ { "clkuaddr",{"0","1"} },
-			/* 57 */ { "clkclrirq",{"0","1"} }
+			/* 44 */ { "clkpc",{"0","1"} },
+			/* 45 */ { "clksp",{"0","1"} },
+			/* 46 */ { "clkxh",{"0","1"} },
+			/* 47 */ { "clkxl",{"0","1"} },
+			/* 48 */ { "clkyh",{"0","1"} },
+			/* 49 */ { "clkyl",{"0","1"} },
+			/* 50 */ { "clkb",{"0","1"} },
+			/* 51 */ { "clka",{"0","1"} },
+			/* 52 */ { "clkth",{"0","1"} },
+			/* 53 */ { "clktl",{"0","1"} },
+			/* 54 */ { "clknz",{"0","1"} },
+			/* 55 */ { "clkc",{"0","1"} },
+			/* 56 */ { "clkv",{"0","1"} },
+			/* 57 */ { "clki",{"0","1"} },
+			/* 58 */ { "clke",{"0","1"} },
+			/* 59 */ { "clkuaddr",{"0","1"} },
+			/* 60 */ { "clkclrirq",{"0","1"} }
 		};
 		std::vector<uint64_t> _ucode;
 
@@ -86,10 +87,10 @@ namespace cpview
 		ucode& addrinc(const char* sel) { return addMaskToStep(getmask("addrinc", sel)); }
 		ucode& addroff(int value) { return addroff(std::to_string(value).c_str()); }
 		ucode& addroff(const char* sel) { return addMaskToStep(getmask("addroff", sel)); }
-		ucode& srch(int value) { return srch(std::to_string(value).c_str()); }
-		ucode& srch(const char *sel) { return addMaskToStep(getmask("srch", sel)); }
-		ucode& srcl(int value) { return srch(std::to_string(value).c_str()); }
-		ucode& srcl(const char *sel) { return addMaskToStep(getmask("srcl", sel)); }
+		ucode& srcxh(const char *sel) { return addMaskToStep(getmask("srcxh", sel)); }
+		ucode& srcxl(const char *sel) { return addMaskToStep(getmask("srcxl", sel)); }
+		ucode& srcah(const char *sel) { return addMaskToStep(getmask("srcah", sel)); }
+		ucode& srcal(const char *sel) { return addMaskToStep(getmask("srcal", sel)); }
 		ucode& carry(int value) { return carry(std::to_string(value).c_str()); }
 		ucode& carry(const char* sel) { return addMaskToStep(getmask("carry", sel)); }
 		ucode& func(const char* sel) { return addMaskToStep(getmask("func", sel)); }
@@ -166,6 +167,13 @@ namespace cpview
 			if (it == _ucodefields.end())
 				throw new std::runtime_error("invalid ucode-field");
 			return *it;
+		}
+
+		static uint32_t ucodesize()
+		{
+			initializeStatics();
+			auto &last = _ucodefields[_ucodefields.size() - 1];
+			return last.offset + last.size;
 		}
 
 	private:

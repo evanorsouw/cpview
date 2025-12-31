@@ -6,12 +6,12 @@ namespace cpview
 	ucode ucode_reset()
 	{
 		return ucode()
-			.alur(0).func("b").srch("alu").srcl("alu").srcf("alu")
-			.clock({ "pc", "sph", "spl", "xh", "xl", "yh", "yl", "a", "b", "nz", "c", "v", "i", "e" })
+			.alur(0).func("b").srcxh("alu").srcxl("alu").srcah("alu").srcal("alu").srcf("alu")
+			.clock({ "xh", "xl", "yh", "yl", "a", "b", "nz", "c", "v", "i", "e" })
 			.next()
-			.addr("pc").addroff(-2).addrinc(-1).busrd().clock("pc", "th")
+			.addr("fffe").addrinc(1).busrd().srcah("bus").clock("pc", "th")
 			.next()
-			.addr("pc").addrinc(1).busrd().clock("pc", "tl")
+			.addr("pc").addrinc(1).busrd().srcal("bus").clock("pc", "tl")
 			.next()
 			.addr("t").addrinc(1).busrd().load().clock("pc", "uaddr");
 	}
@@ -19,18 +19,18 @@ namespace cpview
 	ucode ucode_irq()
 	{
 		return ucode()
-			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("sph", "spl")
+			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("sp")
 			.alul("flg").func("a").aluoe()
 			.next()
-			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("sph", "spl")
+			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("sp")
 			.alul("pch").func("a").aluoe()
 			.next()
-			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("sph", "spl")
+			.addr("sp").addroff(-1).addrinc(-1).buswr().clock("spl")
 			.alul("pcl").func("a").aluoe()
 			.next()
-			.addr("fffd").addroff(0).busrd().srch("h").clock("th")
+			.addr("fffd").addroff(0).busrd().srcah("h").clock("th")
 			.next()
-			.addr("fffd").addroff(-1).busrd().srcl("l").clock("tl")
+			.addr("fffd").addroff(-1).busrd().srcal("l").clock("tl")
 			.next()
 			.addr("t").addrinc(1).busrd().load().clock("pc", "uaddr");
 	}
