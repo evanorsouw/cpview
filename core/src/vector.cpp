@@ -177,6 +177,27 @@ sim::vector sim::vector::prepend(const vector &v) const
 	return vnew;
 }
 
+sim::vector sim::vector::extendlow(uint32_t n) const
+{
+	if (n < size())
+		throw std::invalid_argument("cannot extend a vector to a smaller size");
+
+	vector vnew(getsystem(), n);
+
+	for (auto i = 0u; i < n; ++i)
+	{
+		if (i < size())
+		{
+			vnew._bits[i] = _bits[i];
+		}
+		else
+		{
+			vnew._bits[i] = getsystem().low();
+		}
+	}
+	return vnew;
+}
+
 sim::vector sim::vector::signextend(uint32_t n) const
 {
 	if (n < size())

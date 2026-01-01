@@ -63,10 +63,11 @@ void cpview::cpu::buildCPULogic()
 	clockedlatch flagsnz("NZ", flagsmux.q().sub(0, 2), clockenable(clk, _udecoder.enclknz()));
 	clockedlatch flagsc("C", flagsmux.q().sub(2, 1), clockenable(clk, _udecoder.enclkc()));
 	clockedlatch flagsv("V", flagsmux.q().sub(3, 1), clockenable(clk, _udecoder.enclkv()));
-	clockedlatch flagsi("I", flagsmux.q().sub(4, 1), clockenable(clk, _udecoder.enclki()));
-	clockedlatch flagse("E", flagsmux.q().sub(5, 1), clockenable(clk, _udecoder.enclke()));
+	
+	mux emux("EMUX", _udecoder.srcf(), { _databus[5], _udecoder.clrirq() });
+	jkff flagse(clockenable(clk, _udecoder.enclke()), !emux.q()[0], emux.q()[0]);
 
-	vector flags = flagsnz.q().append(flagsc).append(flagsv).append(flagsi).append(flagse).append(vector::fromLiteral(sys, 2, 0));
+	vector flags = flagsnz.q().append(flagsc).append(flagsv).append(_udecoder.cachedirq()).append(flagse).append(vector::fromLiteral(sys, 2, 0));
 	_udecoder.setflags(flags);
 
 	mux muxalul("ALUMUXL", _udecoder.alul(), {
@@ -121,15 +122,12 @@ void cpview::cpu::buildCPULogic()
 	srcal.setin({ nextaddrl, _databus, alu });
 
 	flagsmux.setin({
-		_databus,
 		lnot(lor(alu))			// Z
 		.append(alu.q()[7])		// N
 		.append(alu.cout())		// C
 		.append(alu.vout())     // V
-		.append(_udecoder.cachedirq())   // I
-		.append(alu.q()[4])		// E
-		.append(low())			// -
-		.append(low())			// -
+		.signextend(8),
+		_databus
 		});
 
 	_internals.push_back(cycles);
@@ -156,8 +154,10 @@ void cpview::cpu::buildCPULogic()
 void cpview::cpu::addUCode()
 {
 	_udecoder.addUcodeAddress(cpview::ucode_reset(), 0);
-	//_udecoder.addUcodeAddress(cpview::ucode_irq(), 16);
+	_udecoder.addUcodeAddress(cpview::ucode_irq(), 16);
 	_udecoder.addUcodeOpcode(cpview::ucode_nop(), 0x00);
-	//_udecoder.addUcodeOpcode(cpview::ucode_rti(), 0x01);
+	_udecoder.addUcodeOpcode(cpview::ucode_see(), 0x01);
+	_udecoder.addUcodeOpcode(cpview::ucode_mov_sp_immediate(), 0x02);
+	_udecoder.addUcodeOpcode(cpview::ucode_rti(), 0x03);
 }
 

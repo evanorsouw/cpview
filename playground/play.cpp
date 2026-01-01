@@ -64,12 +64,12 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	ram.setword(0xFFFC, 0x12, 0x34, 0x10, 0x00);
-	ram.setword(0x1000, 0x00, 0x00, 0x00, 0x00);
+	ram.setword(0x1000, { 0x02, 0x08, 0x00, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+	ram.setword(0x1234, { 0, 0, 3 });
 
 	for (;;)
 	{
 		std::cout
-			<< cpu.udecoder().clk() << " "
 			<< std::setw(6) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset
 			<< irq
 			<< cpu.udecoder().cachedirq()
@@ -92,8 +92,9 @@ int main()
 			<< " |"
 			<< " ALU:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
 			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << ":" << asbin(cpu.udecoder().ucode()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
-			<< " " << cpu.udecoder().addroff()
+			<< " " << cpu.udecoder()._addrmux.getsel()
 			<< std::endl;
-        sys.stepRisingEdges(clk);
+		irq = cpu.cycles().getvalue() > 14 ? wirestate::low() : wirestate::high();
+		sys.stepRisingEdges(clk);
 	}
 }

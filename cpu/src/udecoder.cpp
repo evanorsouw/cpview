@@ -42,7 +42,7 @@ udecoder::udecoder(const sim::system& sys)
 
 	auto load = getUCodeWire("load");
 	auto flag_e = _flags[5];
-	auto addrsel1 = (flag_e & _cachedirq) | !_reset;
+	auto addrsel1 = (flag_e & _cachedirq & !clrirq) | !_reset;
 	auto addrsel0 = load & !addrsel1;
 	_addrsel = addrsel0.append(addrsel1);
 

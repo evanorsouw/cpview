@@ -48,6 +48,7 @@ namespace cpview
 			if (address < _lastWrittenUcodeAddress)
 				throw new std::runtime_error("re-writing existing ucode address");
 
+			_lastWrittenUcodeAddress = address;
 			for (uint32_t i = 0; i < code.size(); ++i)
 			{
 				_ucodestore.setword(_lastWrittenUcodeAddress+i, code[i]);
@@ -61,6 +62,7 @@ namespace cpview
 			if (_ucodeaddrstore.getword(opcode) != 0)
 				throw new std::runtime_error("re-writing opcode ucode");
 
+			std::cout << "opcode 0x" << std::hex << (int)opcode << ": @" << _lastWrittenUcodeAddress << "\n";
 			_ucodeaddrstore.setword(opcode, _lastWrittenUcodeAddress);
 			addUcodeAddress(code, _lastWrittenUcodeAddress);
 			return *this;

@@ -46,8 +46,18 @@ namespace sim
         vector(const std::initializer_list<wire> &inputs);
 
         /** @return a vector instance from the provided value and size */
-        static vector fromLiteral(const system &sys, uint32_t n, uint64_t value) {
+        static vector fromLiteral(const system& sys, uint32_t n, uint64_t value) {
             return vector(sys, n).setvalue(value);
+        }
+
+        /** @return an all-low vector instance off given size */
+        static vector allLow(const system& sys, uint32_t n) {
+            return fromLiteral(sys, n, 0);
+        }
+
+        /** @return an all-low vector instance off given size */
+        static vector allHigh(const system& sys, uint32_t n) {
+            return fromLiteral(sys, n, -1);
         }
 
         const_iterator begin() const noexcept { return _bits.cbegin(); }
@@ -109,18 +119,23 @@ namespace sim
          */
         vector prepend(const wire &lsb) const;
 
-        /* returns a vector with another vector prepended as lsb
+        /* @returns a vector with another vector prepended as lsb
          * @param v the vector to prepend
          */
         vector prepend(const vector &lsb) const;
 
-        /* returns a vector where the msb is repeated to create a larger vector.
+        /* @param size the size of the extended vector
+         * @returns a vector where the msb extended with low() bits until requested size.
+         */
+        vector extendlow(uint32_t size) const;
+
+        /* @returns a vector where the msb is repeated to create a larger vector.
          * @param size the size of the extended vector, may not be less that the
          * size of this vector.
          */
         vector signextend(uint32_t size) const;
 
-        /* Assigns a value to this vector. This replaces any wire connections that existed.
+        /* @brief Assigns a value to this vector. This replaces any wire connections that existed.
          * @param value the value to assign
          * @return this
          */
