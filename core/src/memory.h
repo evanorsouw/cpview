@@ -7,12 +7,20 @@
 #include <string>
 
 #include "component.h"
+#include "uint128.h"
 #include "wallclock.h"
 
 namespace sim
 {
 	class system;
-
+	
+	/* @brief memory object that can have at most 64 datalines and 64 address lines
+	 * the total amount of memory may not exceed 16Mb.
+	 * The memory is addressed by address lines and controlled via the normal
+	 * CS, OE and WE lines.
+	 * As with real memory chips, the datalines are either input, output or floating 
+	 * depending on the control lines.
+	 */
 	class memory : public component
 	{
 	private:
@@ -34,13 +42,13 @@ namespace sim
 		uint32_t addresslines() const { return getcompdata<memorydata>()->addresslines; }
 		uint32_t wordsize() const { return getcompdata<memorydata>()->wordsize; }
 
-		void setword(uint32_t address, uint64_t word) { setword(address, { word }); }
-		void setword(uint32_t address, uint64_t w1, uint64_t w2) { setword(address, { w1,w2 }); };
-		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3) { setword(address, { w1,w2,w3 }); };
-		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4) { setword(address, { w1,w2,w3,w4 }); };
-		void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5) { setword(address, { w1,w2,w3,w4,w5 }); };
-		void setword(uint32_t address, std::initializer_list<uint64_t> words);
-		uint64_t getword(uint32_t address) const { return _getword(getcompdata<memorydata>(), address); }
+		void setword(uint32_t address, uint128_t word) { setword(address, { word }); }
+		void setword(uint32_t address, uint128_t w1, uint128_t w2) { setword(address, { w1,w2 }); };
+		void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3) { setword(address, { w1,w2,w3 }); };
+		void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3, uint128_t w4) { setword(address, { w1,w2,w3,w4 }); };
+		void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3, uint128_t w4, uint128_t w5) { setword(address, { w1,w2,w3,w4,w5 }); };
+		void setword(uint32_t address, std::initializer_list<uint128_t> words);
+		uint128_t getword(uint32_t address) const { return _getword(getcompdata<memorydata>(), address); }
 
 		/* @brief connect the active-low cs wire 
 		 * @param cs when low, memory becomes active
@@ -70,9 +78,9 @@ namespace sim
 	private:
 		std::function<void(systemstate *, const componentstate *)> process();
 
-		static int64_t _getaddress(memorydata* data, systemstate* sys, const componentstate* comp);
-		static uint64_t _getword(memorydata* data, uint32_t address);
-		static void _setword(memorydata* data, uint32_t address, uint64_t word);
+		static std::optional<uint64_t> _getaddress(memorydata* data, systemstate* sys, const componentstate* comp);
+		static uint128_t _getword(memorydata* data, uint64_t address);
+		static void _setword(memorydata* data, uint64_t address, uint128_t word);
 	};
 }
 

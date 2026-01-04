@@ -20,13 +20,13 @@ std::string ashex(sim::vector v)
 	{
 		auto bits = std::min(4u, v.size() - nibble * 4);
 		auto value = v.sub(nibble * 4, bits).getvalue();
-		if (value == -1)
+		if (value.has_value())
 		{
-			ss << "?";
+			ss << std::hex << std::uppercase << value.value();
 		}
 		else
 		{
-			ss << std::hex << std::uppercase <<  value;
+			ss << "?";
 		}
 	}
 	return ss.str();
@@ -47,7 +47,7 @@ int main()
 {
 	sim::system sys;
 
-	auto reset = sim::reset(sys, "RESET", 50);
+	auto reset = sim::reset(sys, "RESET", 10);
 	sim::clock clk(sys, "CLK", 20);
 	auto irq = sim::input(sys, wirestate::high());
 
@@ -64,8 +64,8 @@ int main()
 	ram.setoe(lnot(cpu.rd()));
 
 	ram.setword(0xFFFC, 0x12, 0x34, 0x10, 0x00);
-	ram.setword(0x1000, { 0x02, 0x08, 0x00, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
-	ram.setword(0x1234, { 0, 0, 3 });
+	ram.setword(0x1000, { 0x02, 0x08, 0x00, 1, 0, 0, 6, -1, -6, 0, 0, 0 });
+	ram.setword(0x1234, { 1, 0, 0,0,0,5,0x12,0x34, 3 });
 
 	for (;;)
 	{
@@ -94,7 +94,11 @@ int main()
 			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << ":" << asbin(cpu.udecoder().ucode()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
 			<< " " << cpu.udecoder()._addrmux.getsel()
 			<< std::endl;
-		irq = cpu.cycles().getvalue() > 14 ? wirestate::low() : wirestate::high();
+		irq = wirestate::high();
+		if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
+		{
+			irq = (cpu.cycles().getvalue<int>().value() % 40 == 0) ? wirestate::low() : wirestate::high();
+		}
 		sys.stepRisingEdges(clk);
 	}
 }

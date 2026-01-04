@@ -90,13 +90,13 @@ TEST(clockedlatch, clock)
     sim::clockedlatch lat(vec, clk);
 
     // act
-    std::vector<int64_t> states;
+    std::vector<uint128_t> states;
     for (int i = 0; i < 16; ++i)
     {
         vec.setvalue(i);
         lat.setin(vec);
         sys.step(1);
-        states.push_back(lat.q().getvalue());
+        states.push_back(lat.q().getvalue().value());
     }
 
     // assert

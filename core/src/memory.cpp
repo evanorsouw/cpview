@@ -1,5 +1,6 @@
 
 #include <cstring>
+
 #include "memory.h"
 
 using namespace sim;
@@ -7,15 +8,17 @@ using namespace sim;
 memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
 	: component(oe.getsystem(), name, 1, addresslines + wordsize + 3, wordsize, false, process())
 {
-	if (wordsize < 1 || wordsize > 63)
-		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,63]");
-	if (addresslines < 1 || addresslines > 16)
-		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,16]");
+	if (wordsize < 1 || wordsize > 128)
+		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,128]");
+	if (addresslines < 1 || addresslines > 64)
+		throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,64]");
 	auto data = new memorydata();
 	data->addresslines = addresslines;
 	data->wordsize = wordsize;
 	data->bytesperword = (wordsize + 7) / 8;
 	auto space = data->bytesperword * (1ll << addresslines);
+	if (space > 16 * 1024 * 1024)
+		throw std::runtime_error("memory exceed 16Mb");
 	data->bytes = new uint8_t[space];
 	memset(data->bytes, 0, space);
 	setcompdata(data);
@@ -24,7 +27,7 @@ memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const
 	setinput(2, we);
 }
 
-void memory::setword(uint32_t address, std::initializer_list<uint64_t> words)
+void memory::setword(uint32_t address, std::initializer_list<uint128_t> words)
 {
 	for(auto w : words)
 	{
@@ -45,7 +48,7 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 		if (cs.isLogicLow() && oe.isLogicLow() && we.isLogicHigh())
 		{	// read
 			auto address = _getaddress(data, sys, comp);
-			if (address == -1)
+			if (!address.has_value())
 			{
                 for (auto i = 0u; i < data->wordsize; i++)
                 {
@@ -54,10 +57,11 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 			}
 			else
 			{
-				uint64_t word = _getword(data, (uint32_t)address);
+				auto word = _getword(data, address.value());
 				for (auto i = 0u; i < data->wordsize; i++)
 				{
-					auto bit = word & (1ll << i);
+					auto mask = uint128_t(1) << i;
+					auto bit = word & mask;
 					auto& state = sys->wirestates[comp->outputs[i]];
 					state.set(bit ? wirestate::high() : wirestate::low(), readstable);
 				}
@@ -67,15 +71,15 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 		else if (cs.isLogicLow() && we.isLogicLow())
 		{	// write
 			auto address = _getaddress(data, sys, comp);
-			uint64_t word = 0;
+			uint128_t word;
 			for (auto i = 0u; i < data->wordsize; i++)
 			{
 				if (sys->wirestates[comp->inputs[(uint32_t)(3 + data->addresslines + i)]].get().isLogicHigh())
 				{
-					word |= (uint64_t)(1ull << i);
+					word |= uint128_t(1) << i;
 				}
 			}
-			_setword(data, (uint32_t)address, word);
+			_setword(data, address.value(), word);
 		}
 		if (setOpenState)
 		{
@@ -88,14 +92,14 @@ std::function<void(systemstate *, const componentstate*)> memory::process()
 	};
 }
 
-int64_t memory::_getaddress(memorydata* data, systemstate* sys, const componentstate* comp)
+std::optional<uint64_t> memory::_getaddress(memorydata* data, systemstate* sys, const componentstate* comp)
 {
-	int64_t address = 0;
+	uint64_t address = 0;
 	for (auto i = 0u; i < data->addresslines; i++)
 	{
 		auto state = sys->wirestates[comp->inputs[(uint32_t)(3 + i)]].get();
 		if (state.isLogicUndefined())
-			return -1;
+			return std::optional<uint64_t>();
 		if (state.isLogicHigh())
 		{
 			address |= 1ull << i;
@@ -104,22 +108,23 @@ int64_t memory::_getaddress(memorydata* data, systemstate* sys, const components
 	return address;
 }
 
-uint64_t memory::_getword(memorydata* data, uint32_t address)
+uint128_t memory::_getword(memorydata* data, uint64_t address)
 {
 	auto maxaddress = 1 << data->addresslines;
 	address = address % maxaddress;
 	address *= data->bytesperword;
 
-	uint64_t word = 0;
+	uint128_t word = 0;
 	for (auto i = 0u; i < data->bytesperword; i++)
 	{
-		word = (word << 8) | data->bytes[address + i];
+		word = word << 8;
+		word = word | data->bytes[address + i];
 	}
-	auto mask = (1LL << data->wordsize) - 1;
+	auto mask = ~(uint128_t(-1) << data->wordsize);
 	return word & mask;
 }
 
-void memory::_setword(memorydata* data, uint32_t address, uint64_t word)
+void memory::_setword(memorydata* data, uint64_t address, uint128_t word)
 {
 	auto maxaddress = 1 << data->addresslines;
 	address = address % maxaddress;
@@ -127,7 +132,7 @@ void memory::_setword(memorydata* data, uint32_t address, uint64_t word)
 
 	for (int i = data->bytesperword; i-- > 0;)
 	{
-		data->bytes[address + i] = word & 0xFF;
+		data->bytes[address + i] = (uint8_t)(word & (uint128_t)0xFF);
 		word >>= 8;
 	}
 }

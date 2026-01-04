@@ -4,9 +4,11 @@
 
 #include <iomanip>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "system.h"
+#include "uint128.h"
 #include "wire.h"
 
 namespace sim
@@ -139,10 +141,30 @@ namespace sim
          * @param value the value to assign
          * @return this
          */
-        sim::vector& setvalue(uint64_t value);
+        vector& setvalue(sim::uint128_t value);
 
-        /* @return the value of this vector when all bits are valid or -1 if at least 1 bit is undefined. */
-        int64_t getvalue() const;
+        /* @return the optional value of this vector when the vector's size <= 128 and all bits are defined. */
+        std::optional<uint128_t> getvalue() const { return getvalue<uint128_t>(); }
+
+        /* @return the optional value of this vector the vector's size < T and all bits are defined. */
+        template<typename T>
+        std::optional<T> getvalue() const
+        {
+            if (size() > sizeof(T) * 8)
+                return std::optional<T>();
+
+            T value = 0;
+            for (auto i = _bits.size(); i-- > 0;)
+            {
+                value <<= 1;
+                auto bit = _bits[i].state().logicstate();
+                if (bit == -1)
+                    return std::optional<T>();
+                value |= bit;
+            }
+            return value;
+
+        }
 
         /* @return the number of bits in this vector */
         uint32_t size() const { return (uint32_t)_bits.size(); }
@@ -172,16 +194,16 @@ inline std::ostream& operator <<(std::ostream& s, const sim::vector& rhs)
     auto nibbles = (rhs.size() + 3) / 4;
     auto value = rhs.getvalue();
     s << "(";
-    if (value == -1)
+    if (value.has_value())
+    {
+        s << std::hex << std::setw(nibbles) << std::uppercase << std::setfill('0') << value.value();
+    }
+    else
     {
         for (auto i = 0u; i < nibbles; ++i)
         {
             s << "?";
         }
-    }
-    else
-    {
-        s << std::hex << std::setw(nibbles) << std::uppercase << std::setfill('0') << value;
     }
     s << ")";
 

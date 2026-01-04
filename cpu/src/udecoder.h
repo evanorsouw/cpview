@@ -35,7 +35,7 @@ namespace cpview
 		udecoder(const udecoder& rhs) = default;
 		udecoder(const sim::system& sys);
 
-		udecoder& addUcodeAddress(const uint64_t code, uint32_t address)
+		udecoder& addUcodeAddress(const sim::uint128_t code, uint32_t address)
 		{
             if (address < _lastWrittenUcodeAddress)
                 throw new std::runtime_error("re-writing existing ucode address");
@@ -109,21 +109,27 @@ namespace cpview
 		sim::vector addr() const { return getUCodeVector("addr"); }
 		sim::vector addrinc() const { return getUCodeVector("addrinc"); }
 		sim::vector addroff() const { return getUCodeVector("addroff"); }
+		sim::vector srcpc() const { return getUCodeVector("srcpc"); }
+		sim::vector srcsp() const { return getUCodeVector("srcsp"); }
 		sim::vector srcxh() const { return getUCodeVector("srcxh"); }
 		sim::vector srcxl() const { return getUCodeVector("srcxl"); }
 		sim::vector srcah() const { return getUCodeVector("srcah"); }
 		sim::vector srcal() const { return getUCodeVector("srcal"); }
+		sim::vector srcnext() const { return getUCodeVector("srcnext"); }
 		sim::vector carry() const { return getUCodeVector("carry"); }
 		sim::vector func() const { return getUCodeVector("func"); }
 		sim::wire aluoe() const { return getUCodeWire("aluoe"); }
 		sim::vector alul() const { return getUCodeVector("alul"); }
 		sim::vector alur() const { return getUCodeVector("alur"); }
+		sim::wire srce() const { return getUCodeWire("srce"); }
 		sim::wire srcf() const { return getUCodeWire("srcf"); }
 		sim::wire load() const { return getUCodeWire("load"); }
-		sim::wire clrirq() const { return getUCodeWire("clrirq"); }
+		sim::wire nexte() const { return getUCodeWire("nexte"); }
 
-		sim::wire enclkpc() const { return getUCodeWire("clkpc"); }
-		sim::wire enclksp() const { return getUCodeWire("clksp"); }
+		sim::wire enclkpch() const { return getUCodeWire("clkpch"); }
+		sim::wire enclkpcl() const { return getUCodeWire("clkpcl"); }
+		sim::wire enclksph() const { return getUCodeWire("clksph"); }
+		sim::wire enclkspl() const { return getUCodeWire("clkspl"); }
 		sim::wire enclkxh() const { return getUCodeWire("clkxh"); }
 		sim::wire enclkxl() const { return getUCodeWire("clkxl"); }
 		sim::wire enclkyh() const { return getUCodeWire("clkyh"); }
@@ -138,7 +144,6 @@ namespace cpview
 		sim::wire enclki() const { return getUCodeWire("clki"); }
 		sim::wire enclke() const { return getUCodeWire("clke"); }
 		sim::wire enclkuaddr() const { return getUCodeWire("clkuaddr"); }
-		sim::wire enclkclrirq() const { return getUCodeWire("clkclrirq"); }
 
 	private:
 		sim::vector getUCodeVector(const char* key) const;

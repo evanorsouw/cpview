@@ -24,6 +24,7 @@
 #include "reset.h"
 #include "system.h"
 #include "tff.h"
+#include "uint128.h"
 #include "vector.h"
 #include "vectorconnector.h"
 #include "wireconnector.h"
