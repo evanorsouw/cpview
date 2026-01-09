@@ -18,19 +18,19 @@ TEST(vector_tests, construct)
     // assert
     ASSERT_EQ(v1.getsystem(), sys);
     ASSERT_EQ(v1.size(), 8);
-    ASSERT_EQ(v1.getvalue(), -1);
+    ASSERT_EQ(v1.getvalue(), std::optional<sim::uint128_t>());
 
     ASSERT_EQ(v2.getsystem(), sys);
     ASSERT_EQ(v2.size(), 2);
-    ASSERT_EQ(v2.getvalue(), 1);
+    ASSERT_EQ(v2.getvalue(), std::optional<sim::uint128_t>(1));
 
     ASSERT_EQ(v3.getsystem(), sys);
     ASSERT_EQ(v3.size(), 2);
-    ASSERT_EQ(v3.getvalue(), -1);
+    ASSERT_EQ(v3.getvalue(), std::optional<sim::uint128_t>());
 
     ASSERT_EQ(v4.getsystem(), sys);
     ASSERT_EQ(v4.size(), 8);
-    ASSERT_EQ(v4.getvalue(), 129);
+    ASSERT_EQ(v4.getvalue(), std::optional<sim::uint128_t>(129));
 }
 
 static void verifyVectorAnd(uint64_t v1, uint64_t v2, uint64_t expectedvalue)

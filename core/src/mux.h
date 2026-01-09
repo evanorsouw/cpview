@@ -15,7 +15,7 @@ namespace sim
 	{
 	public:
 		struct muxdata : public componentdata {
-			uint32_t nselector;
+			uint32_t nselector = 0;
 		};
 	public:
 		mux(const mux& rhs) = default;

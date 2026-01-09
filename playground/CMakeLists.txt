@@ -1,7 +1,7 @@
-﻿set(BINARY xplayground)
+﻿set(TARGET xplayground)
 
 file(GLOB_RECURSE SOURCES LIST_DIRECTORIES true *.h *.cpp)
 
-add_executable(${BINARY} ${SOURCES})
-target_link_libraries(${BINARY} core cpu assembler)
+add_executable(${TARGET} ${SOURCES})
+target_link_libraries(${TARGET} core cpu assembler)
 

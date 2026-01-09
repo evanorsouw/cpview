@@ -1,0 +1,146 @@
+{
+  "version": "1.0",
+  "fixed": [
+    {
+      "description": "reset handler @0xFFFE",
+      "address": 0,
+      "ucode": [
+        "alur=0, func=b, srcxy=alu, srcah=alu, srcal=alu, srcf=alu, addr=0, addroff=ujmp, ujmp=-2, busrd, srcpc=bus, clock=[pch,xh,xl,yh,yl,a,nz,c,v]",
+        "addr=0, addroff=ujmp, ujmp=-1, busrd, srcpc=bus, clock=pcl",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "description": "IRQ handler @0xFFFC",
+      "address": 8,
+      "ucode": [
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, nexte=0, clock=[sph,spl,e], alul=flg, func=a, aluoe",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pch, func=a, aluoe",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pcl, func=a, aluoe",
+        "addr=0, addroff=ujmp, ujmp=-4, busrd, srcpc=bus, clock=pch",
+        "addr=0, addroff=ujmp, ujmp=-3, busrd, srcpc=bus, clock=pcl",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "description": "illegal instruction handler @FFFA",
+      "address": 16,
+      "ucode": [
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, nexte=0, clock=[sph,spl,e], alul=flg, func=a, aluoe",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pch, func=a, aluoe",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pcl, func=a, aluoe",
+        "addr=0, addroff=ujmp, ujmp=-6, busrd, srcpc=bus, clock=pch",
+        "addr=0, addroff=ujmp, ujmp=-5, busrd, srcpc=bus, clock=pcl",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    }
+  ],
+  "instructions": [
+    {
+      "mnemonic": "nop",
+      "opcode": "0x00",
+      "description": "no effect operation",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 1,
+      "description": "load A with literal 8 bit value",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcal=bus, srcf=alu, func=b, alur=bus, clock=[a,pcl,pch,nz]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+	{
+      "mnemonic": "mov",
+      "op1": "x",
+      "op2": "#16",
+      "opcode": 2,
+      "description": "load X with literal 16 bit value",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcxy=bus, clock=[xh,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcxy=bus, clock=[xl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },	
+	{
+      "mnemonic": "mov",
+      "op1": "y",
+      "op2": "#16",
+      "opcode": 3,
+      "description": "load Y with literal 16 bit value",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcxy=bus, clock=[yh,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcxy=bus, clock=[yl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "sp",
+      "op2": "#16",
+      "opcode": "0x05",
+      "description": "load SP with literal 16 bit value",
+      "ucode": [
+        "addr=pc, busrd, addrinc=1, srcsp=bus, clock=[pch,pcl,sph]",
+        "addr=pc, busrd, addrinc=1, srcsp=bus, clock=[pch,pcl,spl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },    
+    {
+      "mnemonic": "sei",
+      "opcode": "0xD6",
+      "description": "set the interrupt enable flag E",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, load, nexte=1, clock=[pcl,pch,e]"
+      ]
+    },
+    {
+      "mnemonic": "cli",
+      "opcode": "0xD7",
+      "description": "clear the interrupt enable flag E",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, load, nexte=0, clock=[pcl,pch,e]"
+      ]
+    },
+    {
+      "mnemonic": "reti",
+      "opcode": "0xDE",
+      "description": "return from interrupt",
+      "ucode": [
+        "addr=sp, addrinc=1, busrd, srcpc=bus, clock=[sph,spl,pcl]",
+        "addr=sp, addrinc=1, busrd, srcpc=bus, clock=[sph,spl,pch]",
+        "addr=sp, addrinc=1, busrd, srce=bus, srcf=bus, clock=[nz,c,v,e,sph,spl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
+      "opcode": "0xE0",
+      "op1": "16",
+      "description": "jmp to address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcah=nxt, srcal=nxt, srcpc=bus, clock=[th,tl,pch]",
+        "addr=t, addrinc=1, busrd, srcah=nxt, srcal=nxt, srcpc=bus, clock=[th,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
+      "opcode": "0xE5",
+      "op1": "[16]",
+      "description": "jmp to indirect address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcah=bus, clock=[th,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcal=bus, clock=[tl,pch,pcl]",
+        "addr=t, addrinc=1, busrd, srcpc=bus, clock=[pch]",
+        "addr=t, addrinc=1, busrd, srcpc=bus, clock=[pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    }
+  ]
+}

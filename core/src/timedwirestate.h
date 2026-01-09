@@ -17,7 +17,7 @@ namespace sim
 		class shareddata
 		{
 		public:
-			shareddata() : state(wirestate::low()) {}
+			shareddata() : state(wirestate::low()), hasnext(false) {}
 			wirestate nextstate;
 			wirestate state;
 			wallclock whennext;

@@ -1,24 +1,33 @@
 
+#include <iostream>
 #include <fstream>
 #include <sstream>
+#include <filesystem>
 
-#include "parser.h"
+#include "assembler.h"
 
 using namespace assembler;
 
 int main(int argc, char** argv)
 {
-    auto filename = std::string("c:/data/projects/digitalsim2/asm/boot.asm");
-    std::ifstream file(filename);
-    if (!file)
-        throw std::runtime_error("cannot open file: " + filename);
+    auto ucode_filename = std::string("../../../../../cpu/ucode.json");
+    auto assembly_filename = std::string("../../../../../cpu/test.asm");
 
-    std::stringstream buffer;
-    buffer << file.rdbuf();
+    std::ifstream ucode_file(ucode_filename);
+    if (!ucode_file)
+        std::cerr << "cannot open file: " + ucode_filename << "\n";
 
-    Parser parser(buffer.str());
+    std::ifstream assembly_file(assembly_filename);
+    if (!assembly_file)
+        std::cerr << "cannot open file: " + assembly_filename << "\n";
 
-    parser.parse();
+    std::stringstream assembly;
+    assembly << assembly_file.rdbuf();
+    std::stringstream ucode;
+    ucode << ucode_file.rdbuf();
+
+    Assembler parser(ucode.str());
+    parser.assemble(assembly.str());
 
     return 0;
 }

@@ -1,10 +1,14 @@
 
+#include <filesystem>
 #include <iostream>
 #include <iomanip>
+#include <iterator>
 #include <sstream>
 #include <algorithm>
 #include <memory>
+#include <fstream>
 
+#include <assembler.h>
 #include "digitalsim.h"
 #include "cpu.h"
 
@@ -45,17 +49,23 @@ std::string asbin(sim::vector v)
 
 int main()
 {
-	sim::system sys;
+	auto ucode_filename = "../../../../cpu/ucode.json";
+	std::ifstream uf(ucode_filename);
+	std::string ucode((std::istreambuf_iterator<char>(uf)), {});
 
+	sim::system sys;
 	auto reset = sim::reset(sys, "RESET", 10);
-	sim::clock clk(sys, "CLK", 20);
+	sim::clock clk(sys, "CLK", 10);
 	auto irq = sim::input(sys, wirestate::high());
 
-	memory ram(sys, "RAM", 16, 8);
+	// create CPU
+	cpu cpu(sys, ucode);
 
-	cpu cpu(sys);
+	// connect control signals
 	cpu.reset(reset).irq(irq).clk(clk);
 
+	// connect 64K RAM
+	memory ram(sys, "RAM", 16, 8);
 	cpu.databus().connect(ram);
 	ram.setaddress(cpu.addrbus());
 	ram.setdata(cpu.databus());
@@ -63,23 +73,34 @@ int main()
 	ram.setwe(lnot(cpu.wr()));
 	ram.setoe(lnot(cpu.rd()));
 
-	ram.setword(0xFFFC, 0x12, 0x34, 0x10, 0x00);
-	ram.setword(0x1000, { 0x02, 0x08, 0x00, 1, 0, 0, 6, -1, -6, 0, 0, 0 });
-	ram.setword(0x1234, { 1, 0, 0,0,0,5,0x12,0x34, 3 });
+	// load program
+	auto assembly_filename = "../../../../cpu/test.asm";
+	std::ifstream af(assembly_filename);
+	std::string assembly((std::istreambuf_iterator<char>(af)), {});
+
+	assembler::Assembler assembler(ucode);
+	if (!assembler.assemble(assembly))
+		throw std::runtime_error("assembly failed");
+
+	for (auto& section : assembler.sections())
+	{
+		uint32_t address = (uint32_t)section.offset();
+		std::for_each(section.data().begin(), section.data().end(), [&](uint8_t b) {
+			ram.setword(address++, b);
+		});
+	}
 
 	for (;;)
 	{
 		std::cout
 			<< std::setw(6) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset
 			<< irq
-			<< cpu.udecoder().cachedirq()
 			<< " bus@" << ashex(cpu.addrbus()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
 			<< " |"
 			<< " pc:" << ashex(cpu.pc())
 			<< " sp:" << ashex(cpu.sp())
 			<< " X:" << ashex(cpu.x())
 			<< " Y:" << ashex(cpu.y())
-			<< " B:" << ashex(cpu.b())
 			<< " A:" << ashex(cpu.a())
 			<< " T:" << ashex(cpu.t())
 			<< " flags:"
@@ -91,14 +112,15 @@ int main()
 			<< (cpu.flags()[0].state().isLogicHigh() ? "N" : (cpu.flags()[0].state().isLogicLow() ? "-" : "?"))
 			<< " |"
 			<< " ALU:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
-			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << ":" << asbin(cpu.udecoder().ucode()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
+			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
 			<< " " << cpu.udecoder()._addrmux.getsel()
 			<< std::endl;
 		irq = wirestate::high();
 		if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
 		{
-			irq = (cpu.cycles().getvalue<int>().value() % 40 == 0) ? wirestate::low() : wirestate::high();
+			irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
 		}
 		sys.stepRisingEdges(clk);
+		//sys.step(1);
 	}
 }

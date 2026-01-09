@@ -1,24 +1,25 @@
 
-#include "digitalsim.h"
+#include <tokenizer.h>
 
 #include "alu.h"
 #include "cpu.h"
-#include "cpu_ucode.h"
 #include "conditionstore.h"
+#include "digitalsim.h"
+#include "ucodeparser.h"
 
 using namespace sim;
 
-
-cpview::cpu::cpu(const sim::system& sys)
+cpview::cpu::cpu(const sim::system& sys, const std::string ucode)
 	: part(sys, "", "cpu")
 	, _addrbus(sys)
 	, _udecoder(sys)
 	, _databus(sys, "databus", 8)
 	, _rd(createwire())
 	, _wr(createwire())
+	, _clk(createwire())
 {
 	buildCPULogic();
-	addUCode();
+	addUCode(ucode);
 }
 
 void cpview::cpu::buildCPULogic()
@@ -42,8 +43,8 @@ void cpview::cpu::buildCPULogic()
 	mux srcpcl("MUXSRCPCL", _udecoder.srcpc(), 8);
 	mux srcsph("MUXSRCSPH", _udecoder.srcsp(), 8);
 	mux srcspl("MUXSRCSPL", _udecoder.srcsp(), 8);
-	mux srcxh("MUXSRCXH", _udecoder.srcxh(), 8);
-	mux srcxl("MUXSRCXL", _udecoder.srcxl(), 8);
+	mux srcxyh("MUXSRCXH", _udecoder.srcxy(), 8);
+	mux srcxyl("MUXSRCXL", _udecoder.srcxy(), 8);
 	mux srcah("MUXSRCAH", _udecoder.srcah(), 8);
 	mux srcal("MUXSRCAL", _udecoder.srcal(), 8);
 	mux muxaddr("MUXADDR", _udecoder.srcnext(), 16);
@@ -52,12 +53,11 @@ void cpview::cpu::buildCPULogic()
 	clockedlatch pcl("PCL", srcpcl, clockenable(clk, _udecoder.enclkpcl()));
 	clockedlatch sph("SPH", srcsph, clockenable(clk, _udecoder.enclksph()));
 	clockedlatch spl("SPL", srcspl, clockenable(clk, _udecoder.enclkspl()));
-	clockedlatch xh("XH", srcxh, clockenable(clk, _udecoder.enclkxh()));
-	clockedlatch xl("XL", srcxl, clockenable(clk, _udecoder.enclkxl()));
-	clockedlatch yh("YH", srcxh, clockenable(clk, _udecoder.enclkyh()));
-	clockedlatch yl("YL", srcxl, clockenable(clk, _udecoder.enclkyl()));
+	clockedlatch xh("XH", srcxyh, clockenable(clk, _udecoder.enclkxh()));
+	clockedlatch xl("XL", srcxyl, clockenable(clk, _udecoder.enclkxl()));
+	clockedlatch yh("YH", srcxyh, clockenable(clk, _udecoder.enclkyh()));
+	clockedlatch yl("YL", srcxyl, clockenable(clk, _udecoder.enclkyl()));
 	clockedlatch a("A", srcal, clockenable(clk, _udecoder.enclka()));
-	clockedlatch b("B", srcah, clockenable(clk, _udecoder.enclkb()));
 	clockedlatch th("TH", srcah, clockenable(clk, _udecoder.enclkth()));
 	clockedlatch tl("TL", srcal, clockenable(clk, _udecoder.enclktl()));
 
@@ -72,13 +72,13 @@ void cpview::cpu::buildCPULogic()
 	clockedlatch flagsc("C", flagsmux.q().sub(2, 1), clockenable(clk, _udecoder.enclkc()));
 	clockedlatch flagsv("V", flagsmux.q().sub(3, 1), clockenable(clk, _udecoder.enclkv()));
 	
-	mux emux("EMUX", _udecoder.srce(), { _udecoder.nexte(), _udecoder.nexte() });
-	jkff flagse(clockenable(clk, _udecoder.enclke()), emux.q()[0], !emux.q()[0]);
+	mux emux("EMUX", _udecoder.srce(), { _udecoder.nexte(), _databus[5] });
+	jkff flagse("EFF", clockenable(clk, _udecoder.enclke()), emux.q()[0], !emux.q()[0]);
 
 	vector flags = flagsnz.q().append(flagsc).append(flagsv).append(!_udecoder.irq()).append(flagse).append(vector::fromLiteral(sys, 2, 0));
 	_udecoder.setflags(flags);
 
-	mux muxalul("ALUMUXL", _udecoder.alul(), {pch, pcl, sph, spl, xh, xl, yh, yl, a, b, flags });
+	mux muxalul("ALUMUXL", _udecoder.alul(), { pch, pcl, sph, spl, xh, xl, yh, yl, a, flags });
 	mux muxalur("ALUMUXR", _udecoder.alur(), {
 		_databus,
 		vector::fromLiteral(sys, 8, 0),
@@ -103,18 +103,13 @@ void cpview::cpu::buildCPULogic()
 	});
 	adder nextaddr(muxaddr, nextadd.q().signextend(16));
 	mux addroff("ADDROFF", _udecoder.addroff(), {
-		vector::fromLiteral(sys,16, 0),
-		vector::fromLiteral(sys,16, 1),
-		vector::fromLiteral(sys,16, 2),
-		vector::fromLiteral(sys,16, -1),
-		vector::fromLiteral(sys,16, -2),
+		_udecoder.ujmp().signextend(16),
 		a.append(vector::fromLiteral(sys,8, 0)),
-		a.append(b),
 		t,
 		x,
 		y
 	});
-	mux baseaddr("BASEADDR", _udecoder.addr(), { pc, sp, x, y, t, vector::fromLiteral(sys,16,0xFFFE) });
+	mux baseaddr("BASEADDR", _udecoder.addr(), { vector::allLow(sys,16), pc, sp, x, y, t });
 	_addrbus = adder("ADDADR", baseaddr, addroff);
 	muxaddr.setin({ baseaddr, _addrbus });
 
@@ -124,19 +119,18 @@ void cpview::cpu::buildCPULogic()
 	srcpcl.setin({ nextaddrl, _databus});
 	srcsph.setin({ nextaddrh, _databus });
 	srcspl.setin({ nextaddrl, _databus });
-	srcxh.setin({ nextaddrh, _databus, alu });
-	srcxl.setin({ nextaddrl, _databus, alu });
+	srcxyh.setin({ nextaddrh, _databus, alu });
+	srcxyl.setin({ nextaddrl, _databus, alu });
 	srcah.setin({ nextaddrh, _databus, alu });
 	srcal.setin({ nextaddrl, _databus, alu });
 
-	flagsmux.setin({
+	auto aluflags = 
 		lnot(lor(alu))			// Z
 		.append(alu.q()[7])		// N
 		.append(alu.cout())		// C
 		.append(alu.vout())     // V
-		.signextend(8),
-		_databus
-		});
+		.extendlow(8);
+	flagsmux.setin({ aluflags, _databus});
 
 	_internals.push_back(cycles);
 	_internals.push_back(baseaddr);
@@ -155,21 +149,22 @@ void cpview::cpu::buildCPULogic()
 	_internals.push_back(x);
 	_internals.push_back(y);
 	_internals.push_back(a);
-	_internals.push_back(b);
 	_internals.push_back(flags);
 }
 
-void cpview::cpu::addUCode()
+void cpview::cpu::addUCode(const std::string json)
 {
-	_udecoder.addUcodeAddress(cpview::ucode_reset(), 0);
-	_udecoder.addUcodeAddress(cpview::ucode_irq(), 16);
-	_udecoder.addUcodeOpcode(cpview::ucode_nop(), 0x00);
-	_udecoder.addUcodeOpcode(cpview::ucode_see(), 0x01);
-	_udecoder.addUcodeOpcode(cpview::ucode_mov_sp_immediate(), 0x02);
-	_udecoder.addUcodeOpcode(cpview::ucode_rti(), 0x03);
-	_udecoder.addUcodeOpcode(cpview::ucode_cle(), 0x04);
-	_udecoder.addUcodeOpcode(cpview::ucode_jmp_absolute(), 0x05);
-	_udecoder.addUcodeOpcode(cpview::ucode_jr_relative(), 0x06);
+	UCodeParser parser;
+	if (!parser.parse(json))
+		throw std::runtime_error("failed to process ucode: " + parser.errormsg());
 
+	for (auto& fixed : parser.fixeducodes())
+	{
+		_udecoder.addUcodeAddress(fixed.ucode, (uint32_t)fixed.offset);
+	}
+
+	for (auto& instruction: parser.instructions())
+	{
+		_udecoder.addUcodeOpcode(instruction.ucode, instruction.opcode);
+	}
 }
-

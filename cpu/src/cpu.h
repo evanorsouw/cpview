@@ -3,6 +3,7 @@
 #define _CPU_H_
 
 #include <vector>
+#include <string>
 
 #include "bus.h"
 #include "part.h"
@@ -32,7 +33,6 @@ namespace cpview
 			X,
 			Y,
 			A,
-			B,
 			FLAGS
 		};
 	private:
@@ -42,16 +42,18 @@ namespace cpview
 		sim::wire _rd;
 		sim::wire _wr;
 		std::vector<sim::vector> _internals;
+		sim::wire _clk;
 
 	public:
 		cpu(const cpu& rhs) = default;
-		cpu(const sim::system& sys);
+		cpu(const sim::system& sys, const std::string ucode);
 
 		/* @brief connect the reset input */
 		cpu& reset(const sim::wire &reset) { _udecoder.setreset(reset); return *this; }
 
 		/* @brief connect the clk input */
-		cpu& clk(const sim::wire& clk) { _udecoder.setclk(clk); return *this; }
+		cpu& clk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
+		sim::wire clk() const { return _clk; }
 
 		/* @brief connect the irq input */
 		cpu& irq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
@@ -62,8 +64,8 @@ namespace cpview
 		sim::wire rd() const { return _rd; }
 		sim::wire wr() const { return _wr; }
 
-		//bool instructionstart() const { return _controlstore->clkload().state().isLogicHigh(); }
-		//uint32_t factualpc() const { return (uint32_t)((rd().state().isLogicHigh() && instructionstart()) ? address() : pc()).getvalue(); }
+		/* @returns the state of the load ucode signal */
+		bool load() const { return _udecoder.load().state().isLogicHigh(); }
 
 		sim::vector cycles() const { return _internals[internal::CYCLES]; }
 		sim::vector baseaddr() const { return _internals[internal::BASEADDR]; }
@@ -82,12 +84,11 @@ namespace cpview
 		sim::vector x() const { return _internals[internal::X]; }
 		sim::vector y() const { return _internals[internal::Y]; }
 		sim::vector a() const { return _internals[internal::A]; }
-		sim::vector b() const { return _internals[internal::B]; }
 		sim::vector flags() const { return _internals[internal::FLAGS]; }
 
 	private:
 		void buildCPULogic();
-		void addUCode();
+		void addUCode(const std::string json);
 	};
 }
 

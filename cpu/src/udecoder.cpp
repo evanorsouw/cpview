@@ -21,7 +21,7 @@ udecoder::udecoder(const sim::system& sys)
 	, _reset(sys)
 	, _clk(sys)
 	, _irq(sys)
-	, _cachedirq(sys)
+	, _isr(sys)
 	, _addrsel(sys, 2)
     , _addrmux(sys, "ADDRMUX", UCODEADDRESSLINES, 2)
 {
@@ -37,14 +37,16 @@ udecoder::udecoder(const sim::system& sys)
 	});
 
 	auto load = getUCodeWire("load");
-	auto flag_e = _flags[5];
-	auto addrsel1 = (flag_e & !_irq) | !_reset;
+	auto e = _flags[5];
+	auto irq = e & !_irq & load;
+	auto addrsel1 = !_reset | irq;
 	auto addrsel0 = load & !addrsel1;
 	_addrsel = addrsel0.append(addrsel1);
+	_isr = addrsel1;
 
 	sim::mux hwvectormux("HWVECTORMUX", sim::vector(_reset),
-		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, 0),
-		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, 16));
+		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, VECTOR_RESET),
+		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, VECTOR_IRQ));
 
 	_addrmux.setsel(_addrsel);
 	_addrmux.setin({
@@ -65,6 +67,10 @@ udecoder::udecoder(const sim::system& sys)
 	_ucodestore.setwe(high());
 	_ucodestore.setaddress(_uaddr);
 
+	for (int i = 0; i < 256; ++i)
+	{
+		_ucodeaddrstore.setword(i, VECTOR_ILLEGAL);
+	}
 }
 
 sim::vector udecoder::getUCodeVector(const char *field) const

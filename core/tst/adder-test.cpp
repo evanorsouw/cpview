@@ -94,7 +94,9 @@ TEST(adder_test, process_signed)
     verifyProcessOk(30, -20, 0, 10, 1, 0);
 }
 
-static void verifyProcessUndefined(int bita0, int bitb0, int cin, int expectedout, int expectedcout)
+static void verifyProcessUndefined(
+    int bita0, int bitb0, int cin, 
+    std::optional<sim::uint128_t> expectedout, int expectedcout)
 {
     // arrange
     sim::system sys;
@@ -116,7 +118,8 @@ static void verifyProcessUndefined(int bita0, int bitb0, int cin, int expectedou
 
 TEST(adder_test, process_undefined)
 {
-    verifyProcessUndefined(-1, 0, 0, -1, -1);
-    verifyProcessUndefined(0, -1, 0, -1, -1);
-    verifyProcessUndefined(0, 0, -1, -1, -1);
+    std::optional<sim::uint128_t> undef;
+    verifyProcessUndefined(-1, 0, 0, undef, -1);
+    verifyProcessUndefined(0, -1, 0, undef, -1);
+    verifyProcessUndefined(0, 0, -1, undef, -1);
 }

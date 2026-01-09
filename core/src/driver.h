@@ -20,7 +20,7 @@ namespace sim
 	{
 	public:
 		struct driverdata : public componentdata {
-			outputtype type;
+			outputtype type = outputtype::PullUp;
 		};
 
 	public:

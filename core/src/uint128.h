@@ -46,6 +46,7 @@ namespace sim
 
         explicit operator bool() const { return _w1 != 0 || _w0 != 0; }
         explicit operator uint64_t() const { return _w0; }
+        explicit operator int64_t() const { return _w0; }
         explicit operator uint32_t() const { return static_cast<uint32_t>(_w0); }
         explicit operator uint16_t() const { return static_cast<uint16_t>(_w0); }
         explicit operator uint8_t() const { return static_cast<uint8_t>(_w0); }
