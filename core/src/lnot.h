@@ -2,47 +2,54 @@
 #ifndef _LNOT_H_
 #define _LNOT_H_
 
-#include <iostream>
-#include <memory>
 #include <string>
 
-#include "component.h"
+#include "element.h"
 #include "gate.h"
-#include "system.h"
-#include "wallclock.h"
+#include "systemstate.h"
 
 namespace sim
 {
-	/* @brief logical NOT operation on a wire.
-	 */
+	/* @brief logical NOT operation on a wire.*/
 	class lnot : public gate
 	{
 	public:
 		lnot(const lnot& rhs) = default;
-		lnot(const wire &w) : lnot("", w) {}
-		lnot(const std::string &name, const wire& w) 
-			: gate(w.getsystem(), name, 1, 0, 1, false, process()) { addinputs({ w }); }
+
+		/* @brief construct an instance
+		 * @param w the wire to invert
+		 */
+		lnot(const wire& w) : lnot("", w) { }
+
+		/* @brief construct an instance with a name
+		 * @param name the symbolic name for diagnostic purposes.
+		 * @param w the wire to invert
+		 */
+		lnot(const std::string& name, const wire& w);
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
-		{
-			return [](systemstate* sys, const componentstate* comp)
-			{
-				auto newstate = sys->wirestates[comp->inputs[0]].get().inverted();
-				auto state = sys->wirestates[comp->outputs[0]];
-				if (state.get().transitionCleared() != newstate.transitionCleared())
-				{
-					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
-					state.set(newstate, nextstable);
-				}
-			};
-		}
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::lnot& rhs)
+inline sim::lnot::lnot(const std::string &name, const wire& w)
+	: gate(w.system(), name, 1, 1, 1, false, process()) 
+{ 
+	_setinputs({ w }); 
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lnot::process()
 {
-	return s << rhs.q();
+	return [](systemstate* sys, const elementstate* element)
+	{
+		auto newstate = sys->getwirestate(element->inputs[0]).inverted();
+		auto state = sys->getwirestate(element->outputs[0]);
+		if (state.transitionCleared() != newstate.transitionCleared())
+		{
+			auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+			sys->setwirestate(element->outputs[0], newstate, nextstable);
+		}
+	};
 }
 
 #endif

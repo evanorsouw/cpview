@@ -2,7 +2,10 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
-#include "digitalsim.h"
+
+#include "adder.h"
+#include "input.h"
+#include "extensions.h"
 
 TEST(adder_test, construct)
 {
@@ -23,30 +26,30 @@ TEST(adder_test, construct)
 
     // assert
     ASSERT_THAT(a1.name(), testing::StartsWith("unnamed"));
-    ASSERT_EQ(a1.geta().getvalue(), 19);
-    ASSERT_EQ(a1.getb().getvalue(), 62);
-    ASSERT_EQ(a1.getcin().state().logicstate(), 0);
+    ASSERT_EQ(a1.a().getvalue(), 19);
+    ASSERT_EQ(a1.b().getvalue(), 62);
+    ASSERT_EQ(a1.cin().state().logicstate(), 0);
     ASSERT_EQ(a1.getninputs(), 13);
     ASSERT_EQ(a1.getnoutputs(), 8);
 
     ASSERT_EQ(a2.name(), "aap1");
-    ASSERT_EQ(a2.geta().getvalue(), 62);
-    ASSERT_EQ(a2.getb().getvalue(), 19);
-    ASSERT_EQ(a2.getcin().state().logicstate(), 0);
+    ASSERT_EQ(a2.a().getvalue(), 62);
+    ASSERT_EQ(a2.b().getvalue(), 19);
+    ASSERT_EQ(a2.cin().state().logicstate(), 0);
     ASSERT_EQ(a2.getninputs(), 13);
     ASSERT_EQ(a2.getnoutputs(), 8);
 
     ASSERT_THAT(a3.name(), testing::StartsWith("unnamed"));
-    ASSERT_EQ(a3.geta().getvalue(), 19);
-    ASSERT_EQ(a3.getb().getvalue(), 62);
-    ASSERT_EQ(a3.getcin().state().logicstate(), 0);
+    ASSERT_EQ(a3.a().getvalue(), 19);
+    ASSERT_EQ(a3.b().getvalue(), 62);
+    ASSERT_EQ(a3.cin().state().logicstate(), 0);
     ASSERT_EQ(a3.getninputs(), 13);
     ASSERT_EQ(a3.getnoutputs(), 8);
 
     ASSERT_EQ(a4.name(), "aap2");
-    ASSERT_EQ(a4.geta().getvalue(), 19);
-    ASSERT_EQ(a4.getb().getvalue(), 19);
-    ASSERT_EQ(a4.getcin().state().logicstate(), 1);
+    ASSERT_EQ(a4.a().getvalue(), 19);
+    ASSERT_EQ(a4.b().getvalue(), 19);
+    ASSERT_EQ(a4.cin().state().logicstate(), 1);
     ASSERT_EQ(a4.getninputs(), 13);
     ASSERT_EQ(a4.getnoutputs(), 8);
 }
@@ -100,10 +103,8 @@ static void verifyProcessUndefined(
 {
     // arrange
     sim::system sys;
-    auto v1 = sim::vector::fromLiteral(sys, 6, 0);
-    v1[0] = sys.createwire(sim::wirestate::logicstate(bita0));
-    auto v2 = sim::vector::fromLiteral(sys, 6, 0);
-    v2[0] = sys.createwire(sim::wirestate::logicstate(bitb0));
+    auto v1 = sys.createwire(sim::wirestate::logicstate(bita0)).extend(6);
+    auto v2 = sys.createwire(sim::wirestate::logicstate(bitb0)).extend(6);
     sim::input c(sys, sim::wirestate::logicstate(cin));
 
     auto add = sim::adder(v1, v2, c);

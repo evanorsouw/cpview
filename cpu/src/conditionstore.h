@@ -39,7 +39,7 @@ namespace cpview
 
     public:
         conditionstore(const sim::system& sys)
-            : part(sys, "", "cond-store")
+            : part(sys.state(), "", "cond-store")
             ,  _flags(sys, 8)
             , _ucond(sys, 4)
             , _condition(_ucond, 1)

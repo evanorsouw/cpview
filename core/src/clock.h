@@ -2,10 +2,10 @@
 #ifndef _CLOCK_H_
 #define _CLOCK_H_
 
-#include <iostream>
+#include <cstdint>
 #include <string>
 
-#include "component.h"
+#include "element.h"
 
 namespace sim
 {
@@ -17,7 +17,7 @@ namespace sim
 	 * An uneven clock count with result in high state that is
 	 * 1 tick longer than the low state.
 	 */
-	class clock : public component
+	class clock : public element
 	{
 	public:
 		/* @brief copy constructor */
@@ -27,52 +27,44 @@ namespace sim
 		 * @param sys the system this device is part of
 		 * @param interval the nmber of clock ticks per clock cycle.
 		 */
-		clock(system &sys, uint32_t interval) : clock(sys, "", interval) {}
+		clock(sim::system &sys, uint32_t interval) : clock(sys, "", interval) {}
 
 		/* @brief construct instance for a system and interval with a name
 		 * @param sys the system this device is part of
 		 * @param name the symbolic name of this instance for reporting purposes
 		 * @param interval the nmber of clock ticks per clock cycle.
 		 */
-		clock(system &sys, const std::string &name, uint32_t interval);
-
-		/* @brief create a wire that represent the AND of the clock output
-		 * and an aribtrary signal. Can conveniently be used to create and
-		 * gated clock.
-		 * @param rhs the signal to AND the clock with
-		 * @returns the ANDed output
-		 */
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return out() & rhs; }
-
-		/* @brief create a wire that represent the OR of the clock output
-		 * and an aribtrary signal.
-		 * @param rhs the signal to OR the clock with
-		 * @returns the ORed output
-		 */
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return out() | rhs; }
-
-		/* @brief create a wire that represent the XOR of the clock output
-		 * and an aribtrary signal.
-		 * @param rhs the signal to XOR the clock with
-		 * @returns the XORed output
-		 */
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return out() ^ rhs; }
-		wire operator!() const { return !out(); }
-
+		clock(sim::system& sys, const std::string& name, uint32_t interval);
+		
 		/* @return the clock output */
-		operator wire() const { return out(); }
-
-		wire out() const { return getoutput(0); }
+		operator wire() const { return q(); }
+		wire q() const { return _getoutput(0); }
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process();
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::clock& rhs)
+inline sim::clock::clock(sim::system& sys, const std::string& name, std::uint32_t interval)
+	: element(sys.state(), name, std::max(2u, interval), 0, 1, true, process())
 {
-	s << rhs.out().state();
-	return s;
+	sys.setwirestate(_getoutput(0), wirestate::low());
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clock::process()
+{
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto ticksinside = sys->now().ticks() % element->latency;
+			auto phase = (ticksinside >= (element->latency / 2));
+			auto nextstate = phase ? wirestate::low() : wirestate::high();
+			auto state = sys->getwirestate(element->outputs[0]);
+			if (state.logicstate() != nextstate.logicstate())
+			{
+				auto nextstable = (sys->now() - ticksinside) + (phase ? element->latency : element->latency / 2);
+				sys->setwirestate(element->outputs[0], nextstate, nextstable);
+			}
+		};
 }
 
 #endif

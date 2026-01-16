@@ -2,23 +2,21 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include "driver.h"
-#include "input.h"
 
 using namespace sim;
 
 void verifyDriverState(wire w, outputtype type, wirestate oestate, wirestate expectedDriverState)
 {
 	// arrange
-	auto sys = w.getsystem();
+	auto sys = sim::system(w.system());
 	driver drv(w, type);
-	input inp(sys, oestate);
-	drv.setoe(inp);
+	drv.setoe(sys.createwire(oestate));
 
 	// act
 	sys.stepTillStable();
 
 	// assert
-	ASSERT_EQ(drv.outputs()[0].state(), expectedDriverState);
+	ASSERT_EQ(drv[0].state(), expectedDriverState);
 }
 
 TEST(driver_tests, out)

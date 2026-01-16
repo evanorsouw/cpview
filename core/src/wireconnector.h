@@ -2,7 +2,8 @@
 #ifndef _WIRECONNECTOR_H_
 #define _WIRECONNECTOR_H_
 
-#include "component.h"
+#include "element.h"
+#include "gate.h"
 #include "system.h"
 #include "vector.h"
 #include "wirestate.h"
@@ -24,43 +25,40 @@ namespace sim
 		 * @param sys the clock system to use
 		 * @param width the number of bits on this connector.
 		 */
-		wireconnector(const system &sys) : wireconnector(sys, "") {}
+		wireconnector(const sim::system &sys) : wireconnector(sys, "") {}
 
 		/* @brief construct a wireconnector instance for N bits with a name.
 		 * @param sys the clock system to use
 		 * @param name the symbolic name of this instance for reporting purposes.
 		 * @param width the number of bits on this connector.
 		 */
-		wireconnector(const system &sys, const std::string &name)
-			: gate(sys.state(), name, 0, 1, 1, false, process()) { }
+		wireconnector(const sim::system &sys, const std::string &name) : gate(sys.state(), name, 0, 1, 1, false, process()) { }
 
 		/* @brief connect a source wire to this connector. Any previous source
 		 * is disconnected.
 		 * @param source the wire to connect
 		 * @returns this
 		 */
-		wireconnector& connect(const wire& w) { setinput(0, w); return *this; }
+		wireconnector& connect(const wire& w) { _setinput(0, w); return *this; }
+
+		/* @return the wire used as input */
+		wire in() const { return _getinput(0); }
 
 		/* @brief convenience method to connect a wire as source */
 		wireconnector& operator=(const wire& w) { connect(w); return *this; }
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
-		{
-			return [](systemstate* sys, const componentstate* comp)
-				{
-					auto newstable = sys->now + comp->latency + rand() % sys->fluctuation;
-					sys->wirestates[comp->outputs[0]]
-						.set(sys->wirestates[comp->inputs[0]].get(), newstable);
-				};
-		}
+		std::function<void(sim::systemstate*, const sim::elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::wireconnector& rhs)
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::wireconnector::process()
 {
-	s << rhs.q().state();
-	return s;
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
+			sys->setwirestate(element->outputs[0], sys->getwirestate(element->inputs[0]), newstable);
+		};
 }
 
 #endif

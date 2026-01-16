@@ -3,81 +3,77 @@
 #define _WIRE_H_
 
 #include <cstdint>
+#include <iomanip>
+#include <memory>
+#include <optional>
+#include <vector>
 
+#include "extensions.h"
+#include "systemstate.h"
+#include "uint128.h"
 #include "wirestate.h"
 
 namespace sim
 {
-	class systemstate;
-	class system;
-	class vector;
+    class vector;
 
-	/* @brief Class representing a wire, or connection between an input and an output.
-	 * An output can have multiple wires connected to it.
-	 * An input has only 1 wire connected to it.,
-	 */
-	class wire
-	{
-	private:
-		std::shared_ptr<systemstate> _systemstate;
-		uint32_t _id;
+    /* @brief Class representing a wire, or connection between an input and an output.
+     * An output can have multiple wires connected to it.
+     * An input has only 1 wire connected to it.
+     */
+    class wire
+    {
+        friend class system;
+        friend class vector;
+        friend class element;
 
-	public:
-		wire(const system& sys);
-		wire(const system& sys, uint32_t id);
-		wire(const wire& rhs) = default;
-		wire& operator=(const wire& rhs) = default;
+    private:
+        std::uint32_t _id;
+        std::shared_ptr<systemstate> _systemstate;
 
-		/* @brief logical AND this wire with another wire. 
-		 * @returns a new wire that represents the output wire of the AND gate
-		 */
-		wire operator &(const wire& rhs) const;
+        wire(std::shared_ptr<systemstate> sys) : _systemstate(sys), _id(_systemstate->createwire(wirestate::undefined())) {}
+        wire(std::shared_ptr<systemstate>sys, std::uint32_t id) : _systemstate(sys), _id(id) {}
 
-		/* @brief logical OR this wire with another wire.
-		 * @returns a new wire that represents the output wire of the OR gate
-		 */
-		wire operator |(const wire& rhs) const;
+    public:
+        wire(const wire& rhs) = default;
 
-		/* @brief logical-XOR this wire with another wire.
-		 * @returns a new wire that represents the output wire of the XOR gate
-		 */
-		wire operator ^(const wire& rhs) const;
+        /* @brief make this wire identical to another wire.
+         * @param wire the wire to copy from.
+         */
+        wire& operator=(const wire& rhs) = default;
 
-		/* @brief logical-negate this wire.
-		 * @returns a new wire that represents the output wire of the invert gate
-		 */
-		wire operator !() const;
+        /* @returns true when both wires refer to the same id, to compare their values, compare state() */
+        bool operator==(const wire& rhs) const { return _id == rhs._id; }
 
-		/** @return the id assocaated with this wire */
-		uint32_t id() const { return _id; }
+        /* @returns the system used by this wire.*/
+        system system() const;
 
-		/** @return the state of the wire */
-		wirestate state() const;
+        /* @return the id associated with this wire */
+        std::uint32_t id() const { return _id; }
 
-		/** set state of the wire */
-		wire &state(wirestate s);
+        /** @return the state of the wire */
+        wirestate state() const { return _systemstate->getwirestate(_id); }
 
-		/* returns a vector with an appended msb
-		 * @param w the wire to add
-		 * @return a new concatenated vector
-		 */
-		vector append(const wire& msb) const;
+        /* @brief set state of the wire 
+         * @param s the new state for this wire.
+         * @return this for chaining.
+         */
+        wire &state(wirestate s) { _systemstate->setwirestate(_id, s); return *this; }
 
-		/* returns a vector with an appended msb
-		 * @param v the vector to add
-		 * @returns a new concatenated vector
-		 */
-		vector append(const vector& msb) const;
+        wire q() const { return *this; }
 
-		system getsystem() const;
-	};
+        WIRE_EXTENSIONS_DECL()
+    };
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::wire& rhs)
+#include "system.h"
+#include "vector.h"
+
+inline sim::system sim::wire::system() const
 {
-	s << rhs.state();
-	return s;
+    return sim::system(_systemstate);
 }
 
+WIRE_EXTENSIONS_IMPL(sim::wire)
 
 #endif

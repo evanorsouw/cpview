@@ -13,25 +13,25 @@ namespace sim
 	class wirestate
 	{
 	private:
-		uint32_t _state;
+		std::uint32_t _state;
 
-		static const uint32_t _stateMask = 0b00111;
-		static const uint32_t _zero = 0b00001;
-		static const uint32_t _one = 0b00010;
-		static const uint32_t _short = 0b00011;
-		static const uint32_t _open = 0b00000;
-		static const uint32_t _undefined = 0b00100;
-		static const uint32_t _active = 0b01000;
-		static const uint32_t _transition = 0b10000;
+		static const std::uint32_t _stateMask = 0b00111;
+		static const std::uint32_t _zero = 0b00001;
+		static const std::uint32_t _one = 0b00010;
+		static const std::uint32_t _short = 0b00011;
+		static const std::uint32_t _open = 0b00000;
+		static const std::uint32_t _undefined = 0b00100;
+		static const std::uint32_t _active = 0b01000;
+		static const std::uint32_t _transition = 0b10000;
 
 	private:
-		explicit wirestate(uint32_t state) : _state(state) {}
+		explicit wirestate(std::uint32_t state) : _state(state) {}
 
 	public:
 		explicit wirestate(bool state = false) { _state = state ? high() : low(); }
 		wirestate(const wirestate& rhs) : _state(rhs._state) {}
 
-		operator uint32_t () { return _state; }
+		operator std::uint32_t () { return _state; }
 		bool operator ==(const wirestate& rhs) const { return _state == rhs._state; }
 		bool operator !=(const wirestate& rhs) const { return _state != rhs._state; }
 
@@ -42,7 +42,8 @@ namespace sim
 		 * @param rhs the value to assign to this instance.
 		 * @return this
 		 */
-		wirestate& operator=(const wirestate& rhs) {
+		wirestate& operator=(const wirestate& rhs) 
+		{
 			if ((isLogicHigh() && rhs.isLogicLow()) || (isLogicLow() && rhs.isLogicHigh())) {
 				_state = rhs._state | _transition;
 			} else {
@@ -213,10 +214,9 @@ namespace sim
 		/** @returns an open state wire without any active or passive connections */
 		static wirestate open() { return wirestate(_open); }
 	};
-
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::wirestate &rhs)
+inline std::ostream& operator <<(std::ostream& s, const sim::wirestate& rhs)
 {
 	if (rhs.isLogicHigh())
 		s << "1";

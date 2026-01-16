@@ -2,7 +2,7 @@
 #ifndef _BUS_H_
 #define _BUS_H_
 
-#include "component.h"
+#include "element.h"
 #include "system.h"
 #include "vector.h"
 #include "wirestate.h"
@@ -17,7 +17,7 @@ namespace sim
 	 * Wires connected to a bus typically need a driver in between to selectively
 	 * enable only 1 of them.
 	 */
-	class bus : public component
+	class bus : public element
 	{
 	public:
 		bus(const bus& rhs) = default;
@@ -26,77 +26,72 @@ namespace sim
 		 * @param sys the clock system to use
 		 * @param width the number of bits on this bus.
 		 */
-		bus(const system &sys, uint32_t width) : bus(sys, "", width) {}
+		bus(const sim::system &sys, uint32_t width) : bus(sys, "", width) {}
 
 		/* @brief construct a bus instance for N bits with a name.
 		 * @param sys the clock system to use
 		 * @param name the symbolic name of this instance for reporting purposes.
 		 * @param width the number of bits on this bus.
 		 */
-		bus(const system &sys, const std::string &name, uint32_t width)
-			: component(sys.state(), name, 0, 0, width, false, process()) { }
+		bus(const sim::system &sys, const std::string &name, uint32_t width) : element(sys.state(), name, 0, 0, width, false, process()) {}
 
 		/* @brief connect a vector to this bus. 
 		 * @param source the vector to connect
 		 * @returns this
 		 */
-		bus& connect(const vector &source)
-		{
-			if (source.size() != getnoutputs())
-				throw std::invalid_argument("vector width='" + std::to_string(source.size()) + "' does not match bus width='" + std::to_string(getnoutputs()) + "'");
-
-			addinputs(source);
-			return *this;
-		}
+		bus& connect(const vector& source);
 
 		/* @brief cast-way of getting to the output */
-		vector q() const { return getoutputvector(0, getnoutputs()); }
+		vector q() const { return _getoutputvector(0, getnoutputs()); }
 
 		/* @brief cast-way of getting to the output */
 		operator vector() const { return q(); }
 
+		/* @returns the number of wires on this bus */
+		std::uint32_t size() const { return getnoutputs(); }
+
 		/* @param idx 0-based index of the wire of this bus to retrieve
 		 * @returns the wire representing the combined state of the nth bit
 		 */
-		wire operator[](uint32_t idx) const
-		{
-			if (idx >= getnoutputs())
-				throw std::invalid_argument("bus index out of range");
-			return getoutput(idx);
-		}
+		wire operator[](uint32_t idx) const;
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
+		std::function<void(systemstate*, const elementstate*)> process()
 		{
-			return [](systemstate* sys, const componentstate* comp)
+			return [](systemstate* sys, const elementstate* element)
 				{
-					if (comp->inputs.size() == 0)
+					if (element->inputs.size() == 0)
 						return;
 
-					auto newstable = sys->now + comp->latency + rand() % sys->fluctuation;
-					for (auto i = 0u; i < comp->outputs.size(); ++i)
+					auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
+					for (auto i = 0u; i < element->outputs.size(); ++i)
 					{
-						auto nextstate = sys->wirestates[comp->inputs[i]].get();
-						for (auto j = i + comp->outputs.size(); j < comp->inputs.size(); j += comp->outputs.size())
+						auto nextstate = sys->getwirestate(element->inputs[i]);
+						for (auto j = i + element->outputs.size(); j < element->inputs.size(); j += element->outputs.size())
 						{
-							nextstate = nextstate.combine(sys->wirestates[comp->inputs[j]].get());
+							nextstate = nextstate.combine(sys->getwirestate(element->inputs[j]));
 						}
-						auto& wire = sys->wirestates[comp->outputs[i]];
-						wire.set(nextstate, newstable);
+						sys->setwirestate(element->outputs[i], nextstate, newstable);
 					}
 				};
 		}
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::bus& rhs)
+inline sim::bus& sim::bus::connect(const vector& source)
 {
-	auto vec = rhs.q();
-	for (const auto& i : vec)
-	{
-		s << i.state();
-	}
-	return s;
+	if (source.size() != getnoutputs())
+		throw std::invalid_argument("vector width='" + std::to_string(source.size()) + "' does not match bus width='" + std::to_string(getnoutputs()) + "'");
+
+	_addinputs(source);
+	return *this;
+}
+
+inline sim::wire sim::bus::operator[](uint32_t idx) const
+{
+	if (idx >= getnoutputs())
+		throw std::invalid_argument("bus index out of range");
+	return _getoutput(idx);
 }
 
 #endif

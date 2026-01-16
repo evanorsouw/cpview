@@ -25,30 +25,30 @@ TEST(memory_tests, construct)
     ASSERT_THAT(m1.name(), testing::StartsWith("unnamed"));
     ASSERT_EQ(m1.addresslines(), 2);
     ASSERT_EQ(m1.wordsize(), 3);
-    ASSERT_EQ(m1.getoe().id(), sys.undefined().id());
-    ASSERT_EQ(m1.getwe().id(), sys.undefined().id());
-    ASSERT_EQ(m1.getcs().id(), sys.undefined().id());
+    ASSERT_EQ(m1.oe().id(), sys.undefined().id());
+    ASSERT_EQ(m1.we().id(), sys.undefined().id());
+    ASSERT_EQ(m1.cs().id(), sys.undefined().id());
 
     ASSERT_EQ(m2.name(), "aap");
     ASSERT_EQ(m2.addresslines(), 3);
     ASSERT_EQ(m2.wordsize(), 4);
-    ASSERT_EQ(m2.getoe().id(), sys.undefined().id());
-    ASSERT_EQ(m2.getwe().id(), sys.undefined().id());
-    ASSERT_EQ(m2.getcs().id(), sys.undefined().id());
+    ASSERT_EQ(m2.oe().id(), sys.undefined().id());
+    ASSERT_EQ(m2.we().id(), sys.undefined().id());
+    ASSERT_EQ(m2.cs().id(), sys.undefined().id());
 
     ASSERT_THAT(m3.name(), testing::StartsWith("unnamed"));
     ASSERT_EQ(m3.addresslines(), 4);
     ASSERT_EQ(m3.wordsize(), 5);
-    ASSERT_EQ(m3.getoe().id(), sys.low().id());
-    ASSERT_EQ(m3.getwe().id(), sys.high().id());
-    ASSERT_EQ(m3.getcs().id(), sys.undefined().id());
+    ASSERT_EQ(m3.oe().id(), sys.low().id());
+    ASSERT_EQ(m3.we().id(), sys.high().id());
+    ASSERT_EQ(m3.cs().id(), sys.undefined().id());
 
     ASSERT_EQ(m4.name(), "aap2");
     ASSERT_EQ(m4.addresslines(), 5);
     ASSERT_EQ(m4.wordsize(), 6);
-    ASSERT_EQ(m4.getoe().id(), sys.high().id());
-    ASSERT_EQ(m4.getwe().id(), sys.undefined().id());
-    ASSERT_EQ(m4.getcs().id(), sys.low().id());
+    ASSERT_EQ(m4.oe().id(), sys.high().id());
+    ASSERT_EQ(m4.we().id(), sys.undefined().id());
+    ASSERT_EQ(m4.cs().id(), sys.low().id());
 }
 
 TEST(memory_tests, direct_memory_access1)
@@ -168,9 +168,9 @@ static void verifyProcessWrite(wirestate cs, wirestate oe, wirestate we, int add
     mem.setoe(sys.createwire(oe));
     mem.setwe(sys.createwire(we));
 
-    auto data = vector(sys, 3);
-    data.setvalue(mem.getword(address));
-    data[bit] = sys.createwire(bitstate);
+    // write the same value back with 1 bit changed
+    auto data = vector::fromLiteral(sys, 3, mem.getword(address));
+    data = data.sub(0, bit).append(sys.createwire(bitstate)).append(data.sub(bit + 1, data.size() - bit - 1));
     mem.setdata(data);
 
     // act

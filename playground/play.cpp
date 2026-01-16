@@ -22,7 +22,7 @@ std::string ashex(sim::vector v)
 	auto nibble = (v.size() + 3) / 4;
 	while (nibble-- > 0)
 	{
-		auto bits = std::min(4u, v.size() - nibble * 4);
+		auto bits = std::min(4u, (unsigned)(v.size() - nibble * 4));
 		auto value = v.sub(nibble * 4, bits).getvalue();
 		if (value.has_value())
 		{
@@ -93,8 +93,8 @@ int main()
 	for (;;)
 	{
 		std::cout
-			<< std::setw(6) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " << reset
-			<< irq
+			<< std::setw(6) << std::setfill(' ') << sys.now() << " " << ashex(cpu.cycles()) << " " 
+			<< reset << irq
 			<< " bus@" << ashex(cpu.addrbus()) << ":" << ashex(cpu.databus()) << " rw:" << cpu.rd() << cpu.wr()
 			<< " |"
 			<< " pc:" << ashex(cpu.pc())
@@ -113,7 +113,7 @@ int main()
 			<< " |"
 			<< " ALU:" << ashex(cpu.cin()) << "|" << ashex(cpu.alu()) << "|" << ashex(cpu.cout())
 			<< " ucode@" << ashex(cpu.udecoder().uaddr()) << "=>@" << ashex(cpu.udecoder().uaddrnext())
-			<< " " << cpu.udecoder()._addrmux.getsel()
+			<< " " << cpu.udecoder()._addrmux.selector()
 			<< std::endl;
 		irq = wirestate::high();
 		if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)

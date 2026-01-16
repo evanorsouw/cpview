@@ -31,26 +31,27 @@ TEST(mux_tests, construct_count)
 static void mux_select(sim::mux mux, std::vector<int> values, sim::vector selector, std::string expected)
 {
     // arrange
+    auto sys = mux.system();
     for (auto i = 0u; i < values.size(); ++i)
     {
         auto value = values[i];
         auto mask = 1u;
-        sim::vector v(mux.getsystem(), mux.q().size());
+        sim::vector v(sys, 0);
         for (auto j = mux.q().size(); j-->0; )
         {
-            v[j] = sim::input(mux.getsystem(), (value & mask) ? wirestate::high() : wirestate::low());
+            v = v.append((value & mask) ? sys.high() : sys.low());
             mask <<= 1;
         }
         mux.setin(i, v);
     }
-    mux.setsel(selector);
+    mux.setselector(selector);
 
     // act
-    mux.getsystem().step(2);
+    sys.stepTillStable();
 
     // assert
     std::vector<wirestate> states;
-    for (auto i = 0u; i < mux.q().size(); ++i)
+    for (auto i = 0u; i<mux.q().size(); i++)
     {
         states.push_back(mux.q()[i].state());
     }
@@ -90,11 +91,11 @@ TEST(mux_tests, select_input_undefined)
     mux.setin(1, stringToVector(sys, "hllh"));
 
     // act
-    mux.setsel(sim::stringToVector(sys, "l"));
+    mux.setselector(sim::stringToVector(sys, "l"));
     sys.step(2);
     auto v0 = vectorToString(mux.q());
 
-    mux.setsel(sim::stringToVector(sys, "h"));
+    mux.setselector(sim::stringToVector(sys, "h"));
     sys.step(2);
     auto v1 = vectorToString(mux.q());
 
@@ -112,7 +113,7 @@ TEST(mux_tests, stream_out)
     sim::mux m(sys, 3, 1);
     m.setin(0, sim::vector(sys.low(), sys.low(), sys.low()));
     m.setin(1, sim::vector(sys.high(), sys.high(), sys.high()));
-    m.setsel(sim::vector(i));
+    m.setselector(sim::vector(i));
 
     // act
     ss << m;
@@ -127,6 +128,6 @@ TEST(mux_tests, stream_out)
     ss << m;
 
     // assert
-    ASSERT_EQ(ss.str(), "??????000111");
+    ASSERT_EQ(ss.str(), "???(?)???(?)000(0)111(7)");
 }
 

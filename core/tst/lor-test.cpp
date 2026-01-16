@@ -3,6 +3,7 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include "input.h"
+#include "logic_operators.h"
 #include "lor.h"
 #include "system.h"
 #include "vector.h"

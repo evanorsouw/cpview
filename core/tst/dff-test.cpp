@@ -38,11 +38,11 @@ static void verifyProcess(wirestate ffinitstate, wirestate dstate, std::string e
 TEST(dff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::low(), wirestate::high(), "llHhhhhh");
-    verifyProcess(wirestate::high(), wirestate::low(), "hhLlllll");
+    verifyProcess(wirestate::low(), wirestate::high(), "hhhhhHll");
+    verifyProcess(wirestate::high(), wirestate::low(), "lllllLhh");
     verifyProcess(wirestate::high(), wirestate::high(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), "ll??????");
-    verifyProcess(wirestate::high(), wirestate::undefined(), "hh??????");
+    verifyProcess(wirestate::low(), wirestate::undefined(), "??????ll");
+    verifyProcess(wirestate::high(), wirestate::undefined(), "??????hh");
 }
 
 TEST(dff_tests, toggle)
@@ -62,7 +62,7 @@ TEST(dff_tests, toggle)
     }
 
     // assert
-    EXPECT_THAT(wirestateToString(states), testing::Eq("llHhhLllHhhLllHhhLll"));
+    EXPECT_THAT(wirestateToString(states), testing::Eq("llLhhHllLhhHllLhhHll"));
 }
 
 TEST(dff_tests, stream_out)

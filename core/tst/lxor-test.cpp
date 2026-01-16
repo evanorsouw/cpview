@@ -4,6 +4,7 @@
 #include "gmock/gmock.h"
 #include "input.h"
 #include "lxor.h"
+#include "logic_operators.h"
 #include "system.h"
 
 using namespace sim;
@@ -239,7 +240,6 @@ TEST(lxor_tests, operator_xor)
     verifyOperatorXor(wirestate::low(), wirestate::high(), wirestate::high(), wirestate::low());
     verifyOperatorXor(wirestate::high(), wirestate::high(), wirestate::high(), wirestate::high());
 }
-
 
 TEST(lxor_tests, stream_out)
 {

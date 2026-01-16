@@ -1,6 +1,9 @@
 
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+#include "extensions.h"
+#include "logic_operators.h"
+#include "testhelper.h"
 #include "vector.h"
 
 TEST(vector_tests, construct)
@@ -16,21 +19,21 @@ TEST(vector_tests, construct)
     auto v4 = sim::vector::fromLiteral(sys, 8, 129);
 
     // assert
-    ASSERT_EQ(v1.getsystem(), sys);
+    ASSERT_EQ(v1.system(), sys);
     ASSERT_EQ(v1.size(), 8);
-    ASSERT_EQ(v1.getvalue(), std::optional<sim::uint128_t>());
+    ASSERT_EQ(v1.getvalue<sim::uint128_t>(), std::optional<sim::uint128_t>());
 
-    ASSERT_EQ(v2.getsystem(), sys);
+    ASSERT_EQ(v2.system(), sys);
     ASSERT_EQ(v2.size(), 2);
-    ASSERT_EQ(v2.getvalue(), std::optional<sim::uint128_t>(1));
+    ASSERT_EQ(v2.getvalue<sim::uint128_t>(), std::optional<sim::uint128_t>(1));
 
-    ASSERT_EQ(v3.getsystem(), sys);
+    ASSERT_EQ(v3.system(), sys);
     ASSERT_EQ(v3.size(), 2);
-    ASSERT_EQ(v3.getvalue(), std::optional<sim::uint128_t>());
+    ASSERT_EQ(v3.getvalue<sim::uint128_t>(), std::optional<sim::uint128_t>());
 
-    ASSERT_EQ(v4.getsystem(), sys);
+    ASSERT_EQ(v4.system(), sys);
     ASSERT_EQ(v4.size(), 8);
-    ASSERT_EQ(v4.getvalue(), std::optional<sim::uint128_t>(129));
+    ASSERT_EQ(v4.getvalue<sim::uint128_t>(), std::optional<sim::uint128_t>(129));
 }
 
 static void verifyVectorAnd(uint64_t v1, uint64_t v2, uint64_t expectedvalue)
@@ -41,7 +44,7 @@ static void verifyVectorAnd(uint64_t v1, uint64_t v2, uint64_t expectedvalue)
 
     // act
     auto vec3 = vec1 & vec2;
-    sys.step(2);
+    auto n = sys.stepTillStable();
 
     // assert
     ASSERT_EQ(vec3.getvalue(), expectedvalue);
@@ -126,7 +129,7 @@ TEST(vector_tests, append_wire)
 {
     // arrange
     sim::system sys;
-    auto v1 = sim::vector(sys, 2).setvalue(3);
+    auto v1 = sim::vector::fromLiteral(sys, 2, 3);
     sys.step(1);
 
     // act
@@ -134,17 +137,17 @@ TEST(vector_tests, append_wire)
     auto v3 = v1.append(sys.high());
 
     // assert
-    ASSERT_EQ(v2.getvalue(), 0b011);
-    ASSERT_EQ(v3.getvalue(), 0b111);
+    ASSERT_EQ(vectorToString(v2), "LHH");
+    ASSERT_EQ(vectorToString(v3), "HHH");
 }
 
 TEST(vector_tests, append_vector)
 {
     // arrange
     sim::system sys;
-    auto v = sim::vector(sys, 2).setvalue(3);
-    auto va = sim::vector(sys, 3).setvalue(2);
-    auto vb = sim::vector(sys, 3).setvalue(5);
+    auto v =  sim::vector::fromLiteral(sys, 2, 3);
+    auto va = sim::vector::fromLiteral(sys, 3, 2);
+    auto vb = sim::vector::fromLiteral(sys, 3, 5);
     sys.step(1);
 
     // act
@@ -152,15 +155,15 @@ TEST(vector_tests, append_vector)
     auto v2 = v.append(vb);
 
     // assert
-    ASSERT_EQ(v1.getvalue(), 0b01011);
-    ASSERT_EQ(v2.getvalue(), 0b10111);
+    ASSERT_EQ(vectorToString(v1), "LHLHH");
+    ASSERT_EQ(vectorToString(v2), "HLHHH");
 }
 
 TEST(vector_tests, prepend_wire)
 {
     // arrange
     sim::system sys;
-    auto v1 = sim::vector(sys, 2).setvalue(3);
+    auto v1 = sim::vector::fromLiteral(sys, 2, 3);
     sys.step(1);
 
     // act
@@ -168,17 +171,17 @@ TEST(vector_tests, prepend_wire)
     auto v3 = v1.prepend(sys.high());
 
     // assert
-    ASSERT_EQ(v2.getvalue(), 0b110);
-    ASSERT_EQ(v3.getvalue(), 0b111);
+    ASSERT_EQ(vectorToString(v2), "HHL");
+    ASSERT_EQ(vectorToString(v3), "HHH");
 }
 
 TEST(vector_tests, prepend_vector)
 {
     // arrange
     sim::system sys;
-    auto v = sim::vector(sys, 2).setvalue(3);
-    auto va = sim::vector(sys, 3).setvalue(2);
-    auto vb = sim::vector(sys, 3).setvalue(5);
+    auto v =  sim::vector::fromLiteral(sys, 2, 0b11);
+    auto va = sim::vector::fromLiteral(sys, 3, 0b010);
+    auto vb = sim::vector::fromLiteral(sys, 3, 0b101);
     sys.step(1);
 
     // act
@@ -186,8 +189,21 @@ TEST(vector_tests, prepend_vector)
     auto v2 = v.prepend(vb);
 
     // assert
-    ASSERT_EQ(v1.getvalue(), 0b11010);
-    ASSERT_EQ(v2.getvalue(), 0b11101);
+    ASSERT_EQ(vectorToString(v1), "HHLHL");
+    ASSERT_EQ(vectorToString(v2), "HHHLH");
+}
+
+TEST(vector_tests, extend)
+{
+    // arrange
+    sim::system sys;
+    sys.step(1);
+
+    // act
+    auto v = sim::vector::fromLiteral(sys, 4, 1).extend(8);
+
+    // assert
+    ASSERT_EQ(vectorToString(v), "LLLLLLLH");
 }
 
 TEST(vector_tests, signextend)
@@ -197,17 +213,29 @@ TEST(vector_tests, signextend)
     sys.step(1);
 
     // act
-    auto v1 = sim::vector(sys, 4).setvalue(1).signextend(8);
-    auto v2 = sim::vector(sys, 4).setvalue(9).signextend(8);
-    auto v3 = sim::vector(sys, 5).setvalue(9).signextend(8);
-    auto v4 = sim::vector(sys, 1).setvalue(0).signextend(8);
-    auto v5 = sim::vector(sys, 1).setvalue(1).signextend(8);
+    auto v1 = sim::vector::fromLiteral(sys, 4, 1).signextend(8);
+    auto v2 = sim::vector::fromLiteral(sys, 4, 9).signextend(8);
+    auto v3 = sim::vector::fromLiteral(sys, 5, 9).signextend(8);
+    auto v4 = sim::vector::fromLiteral(sys, 1, 0).signextend(8);
+    auto v5 = sim::vector::fromLiteral(sys, 1, 1).signextend(8);
 
     // assert
-    ASSERT_EQ(v1.getvalue(), 0b00000001);
-    ASSERT_EQ(v2.getvalue(), 0b11111001);
-    ASSERT_EQ(v3.getvalue(), 0b00001001);
-    ASSERT_EQ(v4.getvalue(), 0b00000000);
-    ASSERT_EQ(v5.getvalue(), 0b11111111);
+    ASSERT_EQ(vectorToString(v1), "LLLLLLLH");
+    ASSERT_EQ(vectorToString(v2), "HHHHHLLH");
+    ASSERT_EQ(vectorToString(v3), "LLLLHLLH");
+    ASSERT_EQ(vectorToString(v4), "LLLLLLLL");
+    ASSERT_EQ(vectorToString(v5), "HHHHHHHH");
 }
 
+TEST(vector_tests, sub)
+{
+    // arrange
+    sim::system sys;
+    sys.step(1);
+
+    // act
+    auto v = sim::vector::fromLiteral(sys, 6, 0b001011).sub(1,3);
+
+    // assert
+    ASSERT_EQ(vectorToString(v), "HLH");
+}

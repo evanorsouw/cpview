@@ -72,42 +72,69 @@ namespace sim
             std::streamsize width = s.width();
             char fill = s.fill();
 
-            std::ostringstream temp;
-            temp.flags(flags);
-
+            std::string text;
             if (flags & std::ios_base::hex) {
-                if (rhs._w1 != 0) {
-                    temp << std::hex << rhs._w1
-                        << std::setfill('0') << std::setw(16) << rhs._w0;
+                if (rhs == 0)
+                {
+                    text = "0";
                 }
-                else {
-                    temp << std::hex << rhs._w0;
-                }
-            }
-            else {
-                // Fallback to hex for simplicity
-                if (rhs._w1 != 0) {
-                    temp << "0x" << std::hex << rhs._w1
-                        << std::setfill('0') << std::setw(16) << rhs._w0;
-                }
-                else {
-                    temp << "0x" << std::hex << rhs._w0;
+                else
+                { 
+                    auto copy(rhs);
+                    do
+                    {
+                        int n = copy._w0 & 0xf;
+                        char c = n < 10 ? '0' + n : ((flags & std::ios_base::uppercase) ? 'A' : 'a') + n - 10;
+                        text = c + text;
+                        copy >>= 4;
+                    } while (copy != 0);
                 }
             }
+            else 
+            {
+                // assume decimal here
+                if (rhs._w0 == 0 && rhs._w1 == 0)
+                {
+                    text = "0";
+                }
+                else
+                {
+                    uint64_t high = rhs._w1;
+                    uint64_t low = rhs._w0;
+                    while (high != 0 || low != 0) 
+                    {
+                        // Divide 128-bit number by 10
+                        uint64_t remainder = high % 10;
+                        high /= 10;
 
-            std::string result = temp.str();
+                        uint64_t temp = (remainder << 32) | (low >> 32);
+                        uint64_t mid_quot = temp / 10;
+                        uint64_t mid_rem = temp % 10;
+
+                        temp = (mid_rem << 32) | (low & 0xFFFFFFFF);
+                        uint64_t low_quot = temp / 10;
+                        remainder = temp % 10;
+
+                        low = (mid_quot << 32) | low_quot;
+
+                        text = char('0' + remainder) + text;
+                    }
+                }
+            }
 
             // Apply width
-            if (width > static_cast<std::streamsize>(result.length())) {
-                if (flags & std::ios_base::left) {
-                    result.append(width - result.length(), fill);
+            if (width > static_cast<std::streamsize>(text.length())) {
+                if (flags & std::ios_base::left) 
+                {
+                    text.append(width - text.length(), fill);
                 }
-                else {
-                    result.insert(0, width - result.length(), fill);
+                else 
+                {
+                    text.insert(0, width - text.length(), fill);
                 }
             }
 
-            s << result;
+            s << text;
             s.width(0);
 
             return s;

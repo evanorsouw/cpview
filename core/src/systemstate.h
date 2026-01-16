@@ -5,29 +5,105 @@
 #include <memory>
 #include <vector>
 
+#include "elementstate.h"
 #include "timedwirestate.h"
 #include "wallclock.h"
+#include "wirestate.h"
 
-namespace sim 
+namespace sim
 {
-	class componentstate;
-
-	/// <summary>
-	/// Class representing the state 
-	/// </summary>
+	/* @brief representing the overal state of a digital system, that is all 
+	 * elements and wires involved in it.
+	 */
 	class systemstate
 	{
-	public:
-		static const int id_low = 0;
-		static const int id_high = 1;
-		static const int id_undefined = 2;
+	private:
+		std::uint32_t _idlow;
+		std::uint32_t _idhigh;
+		std::uint32_t _idundefined;
+
+		std::vector<std::shared_ptr<elementstate>> _elements;
+		std::vector<timedwirestate> _wirestates;
+		wallclock _now;
+		std::uint32_t _fluctuation = 1;
 
 	public:
-		std::vector<std::shared_ptr<componentstate>> components;
-		std::vector<timedwirestate> wirestates;
-		wallclock now;
-		uint32_t fluctuation = 1;
+		systemstate();
+
+		/* @returns A shared wire that always has state undefined */
+		std::uint32_t undefinedwire() const { return _idundefined; }
+
+		/* @returns A shared wire that always has state low */
+		std::uint32_t lowwire() const { return _idlow; }
+
+		/* @returns A shared wire that always has state high */
+		std::uint32_t highwire() const { return _idhigh; }
+
+		wallclock now() const { return _now; }
+		void now(wallclock when) { _now = when; }
+
+		std::uint32_t fluctuation() const { return _fluctuation; }
+
+		/* @brief create a unique new wire
+		 * @param initialstate the initial state of the new wire
+		 * @returns a new unique wire id
+		 */
+		std::uint32_t createwire(const wirestate initialstate);
+
+		wirestate getwirestate(std::uint32_t id) const { return _wirestates[id].get(); }
+		void setwirestate(std::uint32_t id, wirestate state) { _wirestates[id].set(state); }
+		void setwirestate(std::uint32_t id, wirestate state, const wallclock& when) { _wirestates[id].set(state, when); }
+
+		const std::vector<std::shared_ptr<elementstate>>& elements() const { return _elements; }
+		std::vector<std::shared_ptr<elementstate>>& elements() { return _elements; }
+
+		const std::vector<timedwirestate>& wirestates() const { return _wirestates; }
+		std::vector<timedwirestate>& wirestates() { return _wirestates; }
+
+		void registerelement(std::shared_ptr<elementstate> element);
+		void verifySame(std::shared_ptr<systemstate> state);
 	};
+}
+
+inline sim::systemstate::systemstate()
+{
+	_idlow = createwire(wirestate::low());
+	_idhigh = createwire(wirestate::high());
+	_idundefined = createwire(wirestate::undefined());
+}
+
+inline std::uint32_t sim::systemstate::createwire(const wirestate initialstate)
+{
+	auto id = (uint32_t)_wirestates.size();
+	_wirestates.push_back(timedwirestate(initialstate));
+	return id;
+}
+
+inline void sim::systemstate::registerelement(std::shared_ptr<elementstate> element)
+{
+	element->id = (uint32_t)_elements.size();
+
+	if (element->name.empty() || element->name[0] == '/')
+	{
+		char tmp[20];
+		sprintf_s(tmp, sizeof(tmp), "unnamed%04d", element->id);
+		element->name = tmp;
+	}
+	else
+	{
+		for (auto i = 0u; i < _elements.size(); ++i)
+		{
+			if (_elements[i]->name == element->name)
+				throw std::invalid_argument("a element with name='" + element->name + "' already exists");
+		}
+	}
+	_elements.push_back(element);
+}
+
+inline void sim::systemstate::verifySame(std::shared_ptr<systemstate> state)
+{
+	if (state.get() != this)
+		throw std::invalid_argument("attempt to combine different systems");
 }
 
 #endif

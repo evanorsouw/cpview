@@ -2,11 +2,10 @@
 #ifndef _JKFF_H_
 #define _JKFF_H_
 
-#include <iostream>
 #include <memory>
 #include <string>
 
-#include "component.h"
+#include "element.h"
 
 namespace sim
 {
@@ -15,7 +14,7 @@ namespace sim
 	/* @brief class that represents a JK-flipflop.
 	 * https://en.wikipedia.org/wiki/Flip-flop_(electronics)
 	 */
-	class jkff : public component
+	class jkff : public element
 	{
 	public:
 		/* @brief copy constructor */
@@ -24,13 +23,13 @@ namespace sim
 		/* @brief construct instance for a system
 		 * @param sys the system this device is part of
 		 */
-		jkff(system& sys) : jkff(sys, "") {}
+		jkff(sim::system& sys) : jkff(sys, "") {}
 
 		/* @brief construct an instance for a clock system with a name
 		 * @param sys the system this device is part of
 		 * @param name the symbolic name of this instance for reporting purposes
 		 */
-		jkff(system sys, const std::string &name) : jkff("", sys.undefined(), sys.undefined(), sys.undefined()) {}
+		jkff(sim::system sys, const std::string &name) : jkff("", sys.undefined(), sys.undefined(), sys.undefined()) {}
 
 		/* @brief construct an instance from a clock input
 		 * @param clk the wire to use a clock signal
@@ -41,15 +40,14 @@ namespace sim
 		 * @param name the symbolic name of this instance for reporting purposes
 		 * @param clk the wire to use a clock signal
 		 */
-		jkff(const std::string& name, const wire& clk) : jkff(name, clk, clk.getsystem().undefined(), clk.getsystem().undefined()) {}
+		jkff(const std::string& name, const wire& clk) : jkff(name, clk, clk.system().undefined(), clk.system().undefined()) {}
 
 		/* @brief construct a named instance from a clock input
 		 * @param clk the wire to use a clock signal
 		 * @param j the wire representing the J signal
 		 * @param k the wire representing the K signal
 		 */
-		jkff(const wire& clk, const wire& j, const wire& k) : jkff("",
-			clk, j, k) {}
+		jkff(const wire& clk, const wire& j, const wire& k) : jkff("", clk, j, k) {}
 
 		/* @brief construct a named instance from a clock input
 		 * @param name the symbolic name of this instance for reporting purposes
@@ -62,45 +60,84 @@ namespace sim
 		/* @brief set the wire that is used as clock
 		 * @param clk the wire to use a clock signal
 		 */
-		jkff& setclk(const wire& clk) { setinput(0, clk); return *this; }
+		jkff& setclk(const wire& clk) { _setinput(0, clk); return *this; }
 
 		/* @return the wire used as clock signal */
-		wire getclk() { return getinput(0); }
+		wire clk() { return _getinput(0); }
 
 		/* @brief set the wire that is used as J input
 		 * @param j the wire to use a J signal
 		 */
-		jkff& setj(const wire& j) { setinput(1, j); return *this; }
+		jkff& setj(const wire& j) { _setinput(1, j); return *this; }
 
 		/* @return the wire used as J signal */
-		wire getj() { return getinput(1); }
+		wire j() { return _getinput(1); }
 
 		/* @brief set the wire that is used as K input
 		 * @param k the wire to use a K signal
 		 */
-		jkff& setk(const wire& k) { setinput(2, k); return *this; }
+		jkff& setk(const wire& k) { _setinput(2, k); return *this; }
 
 		/* @return the wire used as K signal */
-		wire getk() { return getinput(2); }
+		wire k() { return _getinput(2); }
 
 		/* @return the wire used as output */
-		wire q() const { return getoutput(0); }
+		wire q() const { return _getoutput(0); }
 
 		/* @return the wire used as inverted output */
-		wire nq() const { return getoutput(1); }
+		wire nq() const { return _getoutput(1); }
 
+		/* the cast-way to get the non inverted output of this flipflop */
 		operator wire() const { return q(); }
 
 	private:
-		std::function<void(systemstate *, const componentstate *)> process();
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
-
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::jkff& rhs)
+inline sim::jkff::jkff(const std::string& name, const wire& clk, const wire& j, const wire& k)
+	: element(clk.system().state(), name, 1, 3, 2, false, process())
 {
-	s << rhs.q();
-	return s;
+	_setinputs({ k,j,clk });
+	// because of the internal feedback when j=k=1, we cannot set the outputs to undefined.
+	// otherwise the ff will never come out of the undefined state
+	setwirestate(_getoutput(0), wirestate::low());
+	setwirestate(_getoutput(1), wirestate::high());
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::jkff::process()
+{
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto state = sys->getwirestate(element->outputs[0]);
+			auto clk = sys->getwirestate(element->inputs[0]);
+			if (clk.isRising())
+			{
+				auto j = sys->getwirestate(element->inputs[1]);
+				auto k = sys->getwirestate(element->inputs[2]);
+				wirestate nextstate = wirestate::undefined();
+				if (j.isLogicHigh())
+				{
+					if (k.isLogicHigh())
+						nextstate = state.inverted();
+					else if (k.isLogicLow())
+						nextstate = wirestate::high();
+				}
+				else if (j.isLogicLow())
+				{
+					if (k.isLogicHigh())
+						nextstate = wirestate::low();
+					else if (k.isLogicLow())
+						nextstate = state;
+				}
+				if (state.logicstate() != nextstate.logicstate())
+				{
+					auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+					sys->setwirestate(element->outputs[0], nextstate, nextstable);
+					sys->setwirestate(element->outputs[1], nextstate.inverted(), nextstable);
+				}
+			}
+		};
 }
 
 #endif

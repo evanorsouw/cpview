@@ -2,43 +2,49 @@
 #ifndef _GATE_H_
 #define _GATE_H_
 
-#include "component.h"
+#include "element.h"
+#include "system.h"
+#include "extensions.h"
 
 namespace sim
 {
-	class system;
-
-	class gate : public component
+	/* @brief baseclass for gate elements, i.e. elements with multiple inputs and 1 output. 
+	 * This one output is exposed as q().
+	 */
+	class gate : public element
 	{
 	protected:
-		gate(const sim::system& sys, const std::string& name, uint32_t latency,
+		gate(sim::system sys, 
+			const std::string& name, 
+			uint32_t latency,
 			uint32_t ninputs, uint32_t noutputs, bool is_clock,
-			std::function<void(systemstate*, const componentstate*)> process)
-			: component(sys, name, latency, ninputs, noutputs, is_clock, process) {}
+			std::function<void(systemstate*, const elementstate*)> process);
 
 	public:
-		wire operator&(const wire& rhs) const { verifySameSystem(rhs); return q() & rhs; }
-		wire operator|(const wire& rhs) const { verifySameSystem(rhs); return q() | rhs; }
-		wire operator^(const wire& rhs) const { verifySameSystem(rhs); return q() ^ rhs; }
-		wire operator!() const { return !q(); }
+
+		/* @brief get the wire connected to an inpout of this gtate 
+		 * @param idx index of input
+		 * @returns the input wire
+		 */
+		wire getinput(uint32_t idx) const { return this->_getinput(idx); }
 
 		/* @returns the output of this element */
-		wire q() const { return getoutput(0); }
+		wire q() const { return _getoutput(0); }
 
-		/* @brief append another wire to form a 2 bit vector 
-		 * @param rhs the wire to append as MSB
-		 * @return the newly created vector
-		 */
-		vector append(const wire rhs) const { return vector(*this, rhs); }
-
-		/* @brief append a vector to form a new vector 1 bit longer
-		 * @param rhs the vector to append as MSB
-		 * @return the newly created vector
-		 */
-		vector append(const vector rhs) const { return rhs.prepend(*this); }
-
+		/* cast-way to get the output wire */
 		operator wire() const { return q(); }
+
+		WIRE_EXTENSIONS_DECL()
 	};
 }
+
+inline sim::gate::gate(sim::system sys, const std::string& name, uint32_t latency,
+		uint32_t ninputs, uint32_t noutputs, bool is_clock,
+		std::function<void(systemstate*, const elementstate*)> process)
+	: element(sys.state(), name, latency, ninputs, noutputs, is_clock, process)
+{
+}
+
+WIRE_EXTENSIONS_IMPL(sim::gate)
 
 #endif

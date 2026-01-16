@@ -3,9 +3,9 @@
 #define _DRIVER_H_
 
 #include <memory>
-#include "component.h"
+
+#include "element.h"
 #include "outputtype.h"
-#include "system.h"
 #include "vector.h"
 
 namespace sim 
@@ -16,10 +16,10 @@ namespace sim
 	 * output is 'open'.
 	 * The output of a driver can be PushPull, PullUp or PullDown.
 	 */ 
-	class driver : public component
+	class driver : public element
 	{
 	public:
-		struct driverdata : public componentdata {
+		struct driverdata : public elementdata {
 			outputtype type = outputtype::PullUp;
 		};
 
@@ -30,90 +30,101 @@ namespace sim
 		 * @param input the input to buffer
 		 * @param type the driver output type
 		 */
-		driver(const wire input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
+		driver(const wire &input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
 
 		/* @brief Construct a driver for a single wire with a name
 		 * @param name the name of this instance for reporting purposes
 		 * @param input the input to buffer
 		 * @param type the driver output type
 		 */
-		driver(const std::string name, const wire input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
+		driver(const std::string &name, const wire &input, outputtype type = outputtype::PushPull) : driver(name, vector({ input }), type) {}
 
 		/* @brief Construct a driver for a vector
 		 * @param input the input vector to buffer
 		 * @param type the driver output type
 		 */
-		driver(const vector input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
+		driver(const vector &input, outputtype type = outputtype::PushPull) : driver("", input, type) {}
 
 		/* @brief Construct a driver for a vector with a name
 		 * @param name the name of this instance for reporting purposes
 		 * @param input the input vector buffer
 		 * @param type the driver output type
 		 */
-		driver(const std::string name, const vector inputs, outputtype type = outputtype::PushPull)
-			: component(getSystemAndThrowIfEmpty(inputs), name, 0, 1, inputs.size(), false, process())
-		{
-			addinputs(inputs);
-			auto data = new driverdata();
-			data->type = type;
-			setcompdata(data);
-		}
+		driver(const std::string &name, const vector &inputs, outputtype type = outputtype::PushPull);
 
 		/* @brief control the output state of this driver.
 		 * @param oe the wire that controls the output state of this driver
 		 * @returns this
 		 */
-		driver& setoe(const wire oe) { setinput(0, oe); return *this; }
+		driver &setoe(const wire &oe) { _setinput(0, oe); return *this; }
 
 		/* @returns the OE wire that controls if the driver output is active or open. */
-		wire getoe() const { return getinput(0); }
+		wire oe() const { return _getinput(0); }
 
-		/* @returns the output vector of this driver */
-		const vector outputs() const { return getoutputvector(0, getnoutputs()); }
+		/* @brief get the output of this latch as a vector. */
+		vector q() const { return _getoutputvector(0, getnoutputs()); }
 
-		operator vector() const { return outputs(); }
+		/* @returns the number of bits in this driver */
+		operator vector() const { return q(); }
+
+		/* @returns the number of inputs on this driver */
+		std::uint32_t size() const { return getnoutputs(); }
+
+		/* @param idx 0-based index of the output
+		 * @returns the wire representing the selected output of this driver
+		 */
+		wire operator[](int idx) const { return _getoutput(idx); }
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
-		{
-			return [](systemstate* sys, const componentstate* comp)
-			{
-				auto oe = sys->wirestates[comp->inputs[0]].get();
-				auto data = (driverdata*)(comp->data);
-				auto newstable = sys->now + comp->latency + rand() % sys->fluctuation;
-				for (int i = 0; i < comp->outputs.size(); ++i)
-				{
-					auto nextstate = wirestate::undefined();
-					if (oe.isLogicHigh())
-					{
-						nextstate = sys->wirestates[comp->inputs[i + 1]].get();
-						if (data->type == outputtype::PullDown && nextstate.isLogicLow())
-						{
-							nextstate = wirestate::low(false);
-						}
-						else if (data->type == outputtype::PullUp && nextstate.isLogicHigh())
-						{
-							nextstate = wirestate::high(false);
-						}
-					}
-					else if (oe.isLogicLow())
-					{
-						nextstate = wirestate::open();
-					}
-					auto& wire = sys->wirestates[comp->outputs[i]];
-					wire.set(nextstate, newstable);
-				}
-			};
-		}
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
+}
+
+inline sim::driver::driver(const std::string &name, const vector &inputs, outputtype type)
+	: element(inputs.system().state(), name, 0, inputs.size() + 1, inputs.size(), false, process())
+{
+	_setinputs(1, inputs);
+	auto data = new driverdata();
+	data->type = type;
+	setelementdata(data);
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::driver::process()
+{
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto oe = sys->getwirestate(element->inputs[0]);
+			auto data = (driverdata*)(element->data);
+			auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
+			for (int i = 0; i < element->outputs.size(); ++i)
+			{
+				auto nextstate = wirestate::undefined();
+				if (oe.isLogicHigh())
+				{
+					nextstate = sys->getwirestate(element->inputs[i + 1]);
+					if (data->type == outputtype::PullDown && nextstate.isLogicLow())
+					{
+						nextstate = wirestate::low(false);
+					}
+					else if (data->type == outputtype::PullUp && nextstate.isLogicHigh())
+					{
+						nextstate = wirestate::high(false);
+					}
+				}
+				else if (oe.isLogicLow())
+				{
+					nextstate = wirestate::open();
+				}
+				sys->setwirestate(element->outputs[i], nextstate, newstable);
+			}
+		};
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::driver& rhs)
 {
-	auto vec = rhs.outputs();
-	for (auto i = 0u; i < vec.size(); ++i)
+	for (auto i = rhs.size(); i-- > 0; )
 	{
-		s << vec[i].state();
+		s << rhs[i].state();
 	}
 	return s;
 }

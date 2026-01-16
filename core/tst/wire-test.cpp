@@ -1,6 +1,7 @@
 
 #include "gtest/gtest.h"
 #include "input.h"
+#include "logic_operators.h"
 #include "system.h"
 #include "wire.h"
 

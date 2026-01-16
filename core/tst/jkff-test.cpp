@@ -39,16 +39,16 @@ TEST(jkff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), wirestate::low(), "llllllll");
     verifyProcess(wirestate::high(), wirestate::low(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "llHhhhhh");
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "hhhhhHll");
     verifyProcess(wirestate::high(), wirestate::high(), wirestate::low(), "hhhhhhhh");
     verifyProcess(wirestate::low(), wirestate::low(), wirestate::high(), "llllllll");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "hhLlllll");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llHhhLll");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhLllHhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "ll??????");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "ll??????");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(),  "hh??????");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "hh??????");
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "lllllLhh");
+    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llLhhHll");
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhHllLhh");
+    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "??????ll");
+    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "??????ll");
+    verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(),  "??????hh");
+    verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "??????hh");
 }
 
 TEST(jkff_tests, stream_out)

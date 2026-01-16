@@ -11,7 +11,7 @@ using namespace sim;
 using namespace cpview;  
 
 udecoder::udecoder(const sim::system& sys)
-	: part(sys, "", "udecoder")
+	: part(sys.state(), "", "udecoder")
 	, _condstore(sys)
 	, _ucodeaddrstore(sys, "UCODEADDRSTORE", 8, UCODEADDRESSLINES)
 	, _ucodestore(sys, "UCODESTORE", UCODEADDRESSLINES, ucode::ucodesize())
@@ -48,7 +48,7 @@ udecoder::udecoder(const sim::system& sys)
 		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, VECTOR_RESET),
 		sim::vector::fromLiteral(sys, UCODEADDRESSLINES, VECTOR_IRQ));
 
-	_addrmux.setsel(_addrsel);
+	_addrmux.setselector(_addrsel);
 	_addrmux.setin({
 		adder("UADDR", _uaddr, jmpmux.q().signextend(UCODEADDRESSLINES)).q(),
 		_ucodeaddrstore.q(),

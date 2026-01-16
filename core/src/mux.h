@@ -5,37 +5,39 @@
 #include <iostream>
 #include <string>
 
-#include "component.h"
+#include "element.h"
+#include "systemstate.h"
+#include "extensions.h"
 
 namespace sim
 {
 	class system;
 
-	class mux : public component
+	class mux : public element
 	{
 	public:
-		struct muxdata : public componentdata {
+		struct muxdata : public elementdata {
 			uint32_t nselector = 0;
 		};
 	public:
 		mux(const mux& rhs) = default;
 
-		/* @brief Construct a multiplexer instance with a specified number of 
+		/* @brief Construct a multiplexer instance with a specified number of
 		 * input and outputs.
 		 * @param sys the clock system to use
 		 * @param n number of input bits
 		 * @param nselector number of selector bits
 		 */
-		mux(const system& sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
+		mux(const sim::system& sys, uint32_t n, uint32_t nselector) : mux(sys, "", n, nselector) {}
 
-		/* @brief Construct a multiplexer instance with a specified number of 
+		/* @brief Construct a multiplexer instance with a specified number of
 		 * input and outputs and a name.
 		 * @param sys the clock system to use
 		 * @param name the symbolic name for this instance for reporting purposes
 		 * @param n number of input bits
 		 * @param nselector number of selector bits
 		 */
-		mux(const system& sys, const std::string& name, uint32_t n, uint32_t nselector);
+		mux(const sim::system& sys, const std::string& name, uint32_t n, uint32_t nselector);
 
 		/* @brief Construct a multiplexer instance with a selector and a specified width.
 		 * @param selector the selector vector to use.
@@ -71,6 +73,7 @@ namespace sim
 		 */
 		mux& setin(std::initializer_list<vector> inputs);
 
+
 		/* @brief Connect an input vector to 1 multiplexer input
 		 * @param idx the multiplexer input to assign
 		 * @param inputs the input vector to connect to this input.
@@ -83,41 +86,144 @@ namespace sim
 		 * @return the connected input vector.
 		 */
 		vector getin(uint32_t idx) const;
-		
+
 		/* @brief Set the selector vector to us
 		 * @param selector the vector used for input selection
 		 * @return this
 		 */
-		mux& setsel(const vector& selector);
-		
+		mux& setselector(const vector& selector);
+
 		/* @brief Set the selector vector to us
 		 * @param selector the vector used for input selection
 		 * @return this
 		 */
-		vector getsel() const { return getinputvector(0, getcompdata<muxdata>()->nselector); }
+		vector selector() const { return _getinputvector(0, getelementdata<muxdata>()->nselector); }
 
 		/* @return The output vector of this multiplexer. */
-		vector q() const { return getoutputvector(0, getnoutputs()); }
+		vector q() const { return _getoutputvector(0, getnoutputs()); }
 
-		/* @return the output of this latch appended with another vector */
-		vector append(const vector& rhs) { return q().append(rhs); }
-
+		/* @brief cast-way to get the output of this mux */
 		operator vector() const { return q(); }
 
+		/* @returns the size of the mux */
+		std::uint32_t size() const { return getnoutputs(); }
+
+		/* @param idx 0-based index of the output
+		 * @returns the wire representing the selected outout of this mux
+		 */
+		wire operator[](int idx) const { return _getoutput(idx); }
+
+		VECTOR_EXTENSIONS_DECL();
+
 	private:
-		std::function<void(systemstate*, const componentstate*)> process();
-		uint32_t getMuxWidth(const std::initializer_list<vector>& inputs);
+		std::function<void(systemstate*, const elementstate*)> process() override;
+		std::uint32_t getMuxWidth(const std::initializer_list<vector>& inputs);
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::mux & rhs)
+inline sim::mux::mux(const sim::system& sys, const std::string& name, uint32_t n, uint32_t nselector)
+	: element(sys.state(), name, 1, nselector + (n << nselector), n, false, process())
 {
-	auto q = rhs.q();
-	for (auto i = rhs.getnoutputs(); i-->0; )
+	auto data = new muxdata();
+	data->nselector = nselector;
+	setelementdata(data);
+}
+
+inline sim::mux::mux(const std::string& name, const vector& selector, uint32_t n)
+	: element(selector.system().state(), name, 1, (selector.size() + (n << selector.size())), n, false, process())
+{
+	auto data = new muxdata();
+	data->nselector = selector.size();
+	setelementdata(data);
+	setselector(selector);
+}
+
+inline sim::mux::mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs)
+	: element(selector.system().state(), name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), false, process())
+{
+	auto data = new muxdata();
+	data->nselector = selector.size();
+	setelementdata(data);
+	setselector(selector);
+	setin(inputs);
+}
+
+inline sim::mux &sim::mux::setin(std::initializer_list<vector> inputs)
+{
+	auto i = 0;
+	for (auto vec : inputs)
 	{
-		s << q[i];
+		setin(i++, vec);
 	}
-	return s;
+	return *this;
+}
+
+
+inline sim::mux& sim::mux::setin(uint32_t idx, const vector& inputs)
+{
+	if (inputs.size() != getnoutputs())
+		throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
+	auto data = getelementdata<muxdata>();
+	for (auto i = 0u; i < getnoutputs(); ++i)
+	{
+		_setinput(data->nselector + idx * getnoutputs() + i, inputs[i]);
+	}
+	return *this;
+}
+
+inline sim::vector sim::mux::getin(uint32_t idx) const
+{
+	auto data = getelementdata<muxdata>();
+	return _getinputvector(data->nselector + idx * getnoutputs(), getnoutputs());
+}
+
+inline sim::mux& sim::mux::setselector(const vector& selector)
+{
+	auto data = getelementdata<muxdata>();
+	if (selector.size() != data->nselector)
+		throw std::invalid_argument("selector size='" + std::to_string(selector.size()) + "' does not match excepted size='" + std::to_string(data->nselector) + "'");
+	for (auto i = 0u; i < data->nselector; ++i)
+	{
+		_setinput(i, selector[i]);
+	}
+	return *this;
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mux::process()
+{
+	return [](systemstate* sys, const elementstate* element)
+		{
+			uint32_t sel = 0;
+			auto data = (muxdata *)(element->data);
+			for (auto i = data->nselector; i-- > 0;)
+			{
+				auto state = sys->getwirestate(element->inputs[i]).logicstate();
+				if (state == -1)
+				{
+					sel = -1;
+					break;
+				}
+				sel = (sel << 1) | state;
+			}
+			auto idx = data->nselector + sel * element->outputs.size();
+			auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+			for (auto i = element->outputs.size(); i-- > 0; )
+			{
+				auto nextstate = sel == -1 ? wirestate::undefined() : sys->getwirestate(element->inputs[idx + i]);
+				auto state = sys->getwirestate(element->outputs[i]);
+				if (state.logicstate() != nextstate.logicstate())
+				{
+					sys->setwirestate(element->outputs[i], nextstate, nextstable);
+				}
+			}
+		};
+}
+
+inline std::uint32_t sim::mux::getMuxWidth(const std::initializer_list<vector>& inputs)
+{
+	if (inputs.size() == 0)
+		throw std::invalid_argument("inputs may not be an empty list");
+	return inputs.begin()->size();
 }
 
 #endif

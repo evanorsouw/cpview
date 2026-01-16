@@ -17,8 +17,8 @@ static void verifyProcess(wirestate ffinitstate, wirestate tstate, std::string e
     sim::system sys;
     sim::clock clk(sys, 3);
     sim::tff ff(clk, sys.createwire(tstate));
-    sys.setwirestate(ff.q(), ffinitstate, 0);
-    sys.setwirestate(ff.nq(), ffinitstate.inverted(), 0);
+    sys.setwirestate(ff.q(), ffinitstate);
+    sys.setwirestate(ff.nq(), ffinitstate.inverted());
 
     // act
     std::vector<wirestate> qStates;
@@ -38,11 +38,11 @@ static void verifyProcess(wirestate ffinitstate, wirestate tstate, std::string e
 TEST(tff_tests, process)
 {
     verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::low(), wirestate::high(), "llHhhLll");
+    verifyProcess(wirestate::low(), wirestate::high(), "llLhhHll");
     verifyProcess(wirestate::high(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::high(), wirestate::high(), "hhLllHhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(),  "ll??????");
-    verifyProcess(wirestate::high(), wirestate::undefined(), "hh??????");
+    verifyProcess(wirestate::high(), wirestate::high(), "hhHllLhh");
+    verifyProcess(wirestate::low(), wirestate::undefined(),  "??????ll");
+    verifyProcess(wirestate::high(), wirestate::undefined(), "??????hh");
 }
 
 TEST(tff_tests, stream_out)
@@ -63,5 +63,5 @@ TEST(tff_tests, stream_out)
     sys.step(2);
 
     // assert
-    ASSERT_EQ(ss.str(), "?010");
+    ASSERT_EQ(ss.str(), "0010");
 }

@@ -33,59 +33,59 @@ TEST(gatedlatch_tests, construct)
     ASSERT_THAT(lat1.name(), testing::StartsWith("unnamed"));
     ASSERT_EQ(lat1.getnoutputs(), 2);
     ASSERT_EQ(lat1.getninputs(), 4);
-    ASSERT_EQ(lat1.getenable().id(), sys.undefined().id());
-    ASSERT_EQ(lat1.getreset().id(), sys.undefined().id());
+    ASSERT_EQ(lat1.enable().id(), sys.undefined().id());
+    ASSERT_EQ(lat1.reset().id(), sys.undefined().id());
 
     ASSERT_EQ(lat2.name(), "a1");
     ASSERT_EQ(lat2.getnoutputs(), 3);
     ASSERT_EQ(lat2.getninputs(), 5);
-    ASSERT_EQ(lat2.getenable().id(), sys.undefined().id());
-    ASSERT_EQ(lat2.getreset().id(), sys.undefined().id());
-    ASSERT_EQ(lat2.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat2.enable().id(), sys.undefined().id());
+    ASSERT_EQ(lat2.reset().id(), sys.undefined().id());
+    ASSERT_EQ(lat2.in()[0].id(), sys.undefined().id());
 
     ASSERT_THAT(lat3.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat3.getnoutputs(), 4);
     ASSERT_EQ(lat3.getninputs(), 6);
-    ASSERT_EQ(lat3.getenable().id(), enable.q().id());
-    ASSERT_EQ(lat3.getreset().id(), reset.q().id());
-    ASSERT_EQ(lat3.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat3.enable().id(), enable.q().id());
+    ASSERT_EQ(lat3.reset().id(), reset.q().id());
+    ASSERT_EQ(lat3.in()[0].id(), sys.undefined().id());
 
     ASSERT_EQ(lat4.name(), "a2");
     ASSERT_EQ(lat4.getnoutputs(), 5);
     ASSERT_EQ(lat4.getninputs(), 7);
-    ASSERT_EQ(lat4.getenable().id(), enable.q().id());
-    ASSERT_EQ(lat4.getreset().id(), reset.q().id());
-    ASSERT_EQ(lat4.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat4.enable().id(), enable.q().id());
+    ASSERT_EQ(lat4.reset().id(), reset.q().id());
+    ASSERT_EQ(lat4.in()[0].id(), sys.undefined().id());
 
     ASSERT_THAT(lat5.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat5.getnoutputs(), 3);
     ASSERT_EQ(lat5.getninputs(), 5);
-    ASSERT_EQ(lat5.getenable().id(), sys.undefined().id());
-    ASSERT_EQ(lat5.getreset().id(), sys.undefined().id());
-    ASSERT_EQ(lat5.getin()[0].id(), sys.high().id());
-    ASSERT_EQ(lat5.getin()[1].id(), sys.low().id());
-    ASSERT_EQ(lat5.getin()[2].id(), sys.low().id());
+    ASSERT_EQ(lat5.enable().id(), sys.undefined().id());
+    ASSERT_EQ(lat5.reset().id(), sys.undefined().id());
+    ASSERT_EQ(lat5.in()[0].id(), sys.high().id());
+    ASSERT_EQ(lat5.in()[1].id(), sys.low().id());
+    ASSERT_EQ(lat5.in()[2].id(), sys.low().id());
 
     ASSERT_EQ(lat6.name(), "a3");
     ASSERT_EQ(lat6.getnoutputs(), 3);
     ASSERT_EQ(lat6.getninputs(), 5);
-    ASSERT_EQ(lat6.getenable().id(), sys.undefined().id());
-    ASSERT_EQ(lat6.getreset().id(), sys.undefined().id());
-    ASSERT_EQ(lat6.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat6.enable().id(), sys.undefined().id());
+    ASSERT_EQ(lat6.reset().id(), sys.undefined().id());
+    ASSERT_EQ(lat6.in()[0].id(), sys.high().id());
 
     ASSERT_THAT(lat7.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat7.getnoutputs(), 3);
     ASSERT_EQ(lat7.getninputs(), 5);
-    ASSERT_EQ(lat7.getenable().id(), enable.q().id());
-    ASSERT_EQ(lat7.getreset().id(), reset.q().id());
-    ASSERT_EQ(lat7.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat7.enable().id(), enable.q().id());
+    ASSERT_EQ(lat7.reset().id(), reset.q().id());
+    ASSERT_EQ(lat7.in()[0].id(), sys.high().id());
 
     ASSERT_EQ(lat8.name(), "a4");
     ASSERT_EQ(lat8.getnoutputs(), 3);
     ASSERT_EQ(lat8.getninputs(), 5);
-    ASSERT_EQ(lat8.getenable().id(), enable.q().id());
-    ASSERT_EQ(lat8.getreset().id(), reset.q().id());
-    ASSERT_EQ(lat8.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat8.enable().id(), enable.q().id());
+    ASSERT_EQ(lat8.reset().id(), reset.q().id());
+    ASSERT_EQ(lat8.in()[0].id(), sys.high().id());
 }
 
 TEST(gatedlatch_tests, enable)

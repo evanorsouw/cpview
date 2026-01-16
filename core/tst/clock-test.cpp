@@ -19,7 +19,7 @@ static void verifyProcess(uint32_t interval, std::string expected)
     for (auto i = 0u; i < interval * 4; ++i)
     {
         sys.step(1);
-        states.push_back(clk.out().state());
+        states.push_back(clk.q().state());
     }
 
     // assert
@@ -28,10 +28,10 @@ static void verifyProcess(uint32_t interval, std::string expected)
 
 TEST(clock_tests, process)
 {
-    verifyProcess(2, "lHLHLHLH");
-    verifyProcess(3, "lHhLHhLHhLHh");
-    verifyProcess(4, "llHhLlHhLlHhLlHh");
-    verifyProcess(5, "llHhhLlHhhLlHhhLlHhh");
+    verifyProcess(2, "HLHLHLHl");
+    verifyProcess(3, "hHLhHLhHLhHl");
+    verifyProcess(4, "hHlLhHlLhHlLhHll");
+    verifyProcess(5, "hhHlLhhHlLhhHlLhhHll");
 }
 
 TEST(clock_tests, stream_out)

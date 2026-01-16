@@ -2,21 +2,22 @@
 #ifndef _CLOCKEDLATCH_H_
 #define _CLOCKEDLATCH_H_
 
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <string>
 
-#include "component.h"
+#include "element.h"
+#include "extensions.h"
 
 namespace sim
 {
-	class system;
 
 	/* @brief a latch memory element that takes over its inputs as outputs
 	 * on a rising clock edge. A latch has a fixed size after
 	 * construction.
 	 */
-	class clockedlatch : public component
+	class clockedlatch : public element
 	{
 	public:
 		/* @brief copy constructor */
@@ -26,27 +27,27 @@ namespace sim
 		 * @param sys the system this device is part of
 		 * @param n the number of bits in this latch
 		 */
-		clockedlatch(const system& sys, uint32_t n) : clockedlatch(sys, "", n) {}
+		clockedlatch(const sim::system& sys, std::uint32_t n) : clockedlatch(sys, "", n) {}
 
 		/* @brief construct instance for a system of given size.
 		 * @param sys the system this device is part of
 		 * @param name the symbolic name of this instance for reporting purposes
 		 * @param n the number of bits in this latch
 		 */
-		clockedlatch(const system& sys, const std::string& name, uint32_t n) : clockedlatch(name, n, sys.undefined()) {}
+		clockedlatch(const sim::system& sys, const std::string& name, std::uint32_t n) : clockedlatch(name, n, sys.undefined()) {}
 
 		/* @brief construct instance for a system of given size.
 		 * @param n the number of bits in this latch
 		 * @param clk the wire used as clock input
 		 */
-		clockedlatch(uint32_t n, const wire& clk) : clockedlatch("", n, clk) {}
+		clockedlatch(std::uint32_t n, const wire& clk) : clockedlatch("", n, clk) {}
 
 		/* @brief construct instance for a system of given size.
 		 * @param name the symbolic name of this instance for reporting purposes
 		 * @param n the number of bits in this latch
 		 * @param clk the wire used as clock input
 		 */
-		clockedlatch(const std::string& name, uint32_t n, const wire& clk) : clockedlatch(name, sim::vector(clk.getsystem(), n), clk) {}
+		clockedlatch(const std::string& name, std::uint32_t n, const wire& clk) : clockedlatch(name, sim::vector(clk.system(), n), clk) {}
 
 		/* @brief construct instance from a vector.
 		 * @param inputs the vector to use as input.
@@ -57,7 +58,7 @@ namespace sim
 		 * @param name the symbolic name of this instance for reporting purposes
 		 * @param inputs the vector to use as input.
 		 */
-		clockedlatch(const std::string& name, const vector& inputs) : clockedlatch(name, inputs, inputs.getsystem().undefined()) {}
+		clockedlatch(const std::string& name, const vector& inputs) : clockedlatch(name, inputs, inputs.system().undefined()) {}
 
 		/* @brief construct instance for a system of given size.
 		 * @param inputs the vector to use as input.
@@ -73,42 +74,87 @@ namespace sim
 		clockedlatch(const std::string& name, const vector& inputs, const wire& clk);
 
 		/* @brief Assign a vector as inputs for this latch
-		 * @param rhs the vevtor to use as inputs
+		 * @param rhs the vector to use as inputs
 		 */
-		clockedlatch& operator =(const vector& rhs) { return setin(rhs); };
+		clockedlatch& operator =(const vector& rhs) { return setin(rhs); }
 
 		/* @brief Assign a vector as inputs for this latch
 		 * @param rhs the vector to use as inputs
 		 */
-		clockedlatch& setin(const vector& inputs) { setinputs(1, inputs); return *this; }
+		clockedlatch& setin(const vector& inputs);
 
 		/* @return the vector used as input */
-		vector getin() const { return getinputvector(1, getnoutputs()); }
+		vector in() const { return _getinputvector(1, getnoutputs()); }
 
 		/* @brief assign a wire used as clock
 		 * @param enable the wire used as clock input
 		 */
-		clockedlatch& setclk(const wire& clk) { setinput(0, clk); return *this; }
+		clockedlatch& setclk(const wire& clk);
 
 		/* @return the wire used as enable input */
-		wire getclock() const { return getinput(0); }
+		wire clk() const { return _getinput(0); }
 
-		/* @return the latched output vector. */
-		vector q() const { return getoutputvector(0, getnoutputs()); }
+		/* @brief get the output of this latch as a vector. */
+		vector q() const { return _getoutputvector(0, getnoutputs()); }
 
-		/* @return the output of this latch appended with another vector */
-		vector append(const vector& rhs) { return q().append(rhs); }
-
+		/* @brief cast-way of getting to the output */
 		operator vector() const { return q(); }
 
+		/* @returns the number of inputs on this latch */
+		std::uint32_t size() const { return getnoutputs(); }
+
+		/* @param idx 0-based index of the output
+		 * @returns the wire representing the selected outout of this latch
+		 */
+		wire operator[](int idx) const { return _getoutput(idx); }
+
+		VECTOR_EXTENSIONS_DECL()
+
 	private:
-		std::function<void(systemstate*, const componentstate*)> process();
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::clockedlatch& rhs)
+inline sim::clockedlatch::clockedlatch(const std::string& name, const vector& inputs, const wire& clk)
+	: element(clk.system().state(), name, 1, inputs.size() + 1, inputs.size(), false, process())
 {
-	return s << rhs.q();
+	getsystemstate()->verifySame(inputs.system().state());
+	setclk(clk);
+	setin(inputs);
 }
+
+inline sim::clockedlatch &sim::clockedlatch::setin(const vector & inputs)
+{ 
+	_setinputs(1, inputs); 
+	return *this; 
+}
+
+inline sim::clockedlatch& sim::clockedlatch::setclk(const wire& clk)
+{ 
+	_setinput(0, clk); 
+	return *this; 
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clockedlatch::process()
+{
+	return [](systemstate* sys, const elementstate* element)
+		{
+			if (sys->getwirestate(element->inputs[0]).isRising())
+			{
+				auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+				for (auto i = 0u; i < element->outputs.size(); i++)
+				{
+					auto state = sys->getwirestate(element->outputs[i]);
+					auto nextstate = sys->getwirestate(element->inputs[1 + i]);
+					if (state.logicstate() != nextstate.logicstate())
+					{
+						sys->setwirestate(element->outputs[i], nextstate, nextstable);
+					}
+				}
+			}
+		};
+}
+
+VECTOR_EXTENSIONS_IMPL(sim::clockedlatch)
 
 #endif

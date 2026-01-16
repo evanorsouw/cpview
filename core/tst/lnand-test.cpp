@@ -4,6 +4,7 @@
 #include "gmock/gmock.h"
 #include "input.h"
 #include "lnand.h"
+#include "logic_operators.h"
 #include "system.h"
 #include "vector.h"
 

@@ -11,7 +11,7 @@
 
 using namespace sim;
 
-TEST(clockedlatch, construct)
+TEST(clockedlatch_tests, construct)
 {
     // arrange
     sim::system sys;
@@ -33,70 +33,68 @@ TEST(clockedlatch, construct)
     ASSERT_THAT(lat1.name(), testing::StartsWith("unnamed"));
     ASSERT_EQ(lat1.getnoutputs(), 2);
     ASSERT_EQ(lat1.getninputs(), 3);
-    ASSERT_EQ(lat1.getclock().id(), sys.undefined().id());
+    ASSERT_EQ(lat1.clk().id(), sys.undefined().id());
 
     ASSERT_EQ(lat2.name(), "a1");
     ASSERT_EQ(lat2.getnoutputs(), 3);
     ASSERT_EQ(lat2.getninputs(), 4);
-    ASSERT_EQ(lat2.getclock().id(), sys.undefined().id());
-    ASSERT_EQ(lat2.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat2.clk().id(), sys.undefined().id());
+    ASSERT_EQ(lat2.in()[0].id(), sys.undefined().id());
 
     ASSERT_THAT(lat3.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat3.getnoutputs(), 4);
     ASSERT_EQ(lat3.getninputs(), 5);
-    ASSERT_EQ(lat3.getclock().id(), clk.q().id());
-    ASSERT_EQ(lat3.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat3.clk().id(), clk.q().id());
+    ASSERT_EQ(lat3.in()[0].id(), sys.undefined().id());
 
     ASSERT_EQ(lat4.name(), "a2");
     ASSERT_EQ(lat4.getnoutputs(), 5);
     ASSERT_EQ(lat4.getninputs(), 6);
-    ASSERT_EQ(lat4.getclock().id(), clk.q().id());
-    ASSERT_EQ(lat4.getin()[0].id(), sys.undefined().id());
+    ASSERT_EQ(lat4.clk().id(), clk.q().id());
+    ASSERT_EQ(lat4.in()[0].id(), sys.undefined().id());
 
     ASSERT_THAT(lat5.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat5.getnoutputs(), 3);
     ASSERT_EQ(lat5.getninputs(), 4);
-    ASSERT_EQ(lat5.getclock().id(), sys.undefined().id());
-    ASSERT_EQ(lat5.getin()[0].id(), sys.high().id());
-    ASSERT_EQ(lat5.getin()[1].id(), sys.low().id());
-    ASSERT_EQ(lat5.getin()[2].id(), sys.low().id());
+    ASSERT_EQ(lat5.clk().id(), sys.undefined().id());
+    ASSERT_EQ(lat5.in()[0].id(), sys.high().id());
+    ASSERT_EQ(lat5.in()[1].id(), sys.low().id());
+    ASSERT_EQ(lat5.in()[2].id(), sys.low().id());
 
     ASSERT_EQ(lat6.name(), "a3");
     ASSERT_EQ(lat6.getnoutputs(), 3);
     ASSERT_EQ(lat6.getninputs(), 4);
-    ASSERT_EQ(lat6.getclock().id(), sys.undefined().id());
-    ASSERT_EQ(lat6.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat6.clk().id(), sys.undefined().id());
+    ASSERT_EQ(lat6.in()[0].id(), sys.high().id());
 
     ASSERT_THAT(lat7.name(), testing::StartsWith("unname"));
     ASSERT_EQ(lat7.getnoutputs(), 3);
     ASSERT_EQ(lat7.getninputs(), 4);
-    ASSERT_EQ(lat7.getclock().id(), clk.q().id());
-    ASSERT_EQ(lat7.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat7.clk().id(), clk.q().id());
+    ASSERT_EQ(lat7.in()[0].id(), sys.high().id());
 
     ASSERT_EQ(lat8.name(), "a4");
     ASSERT_EQ(lat8.getnoutputs(), 3);
     ASSERT_EQ(lat8.getninputs(), 4);
-    ASSERT_EQ(lat8.getclock().id(), clk.q().id());
-    ASSERT_EQ(lat8.getin()[0].id(), sys.high().id());
+    ASSERT_EQ(lat8.clk().id(), clk.q().id());
+    ASSERT_EQ(lat8.in()[0].id(), sys.high().id());
 }
 
-TEST(clockedlatch, clock)
+TEST(clockedlatch_tests, clock)
 {
     // arrange
     std::stringstream ss;
     sim::system sys;
     sim::clock clk(sys, 3);
-    sim::vector vec(sys, 4);
-    sim::clockedlatch lat(vec, clk);
+    sim::clockedlatch lat(4, clk);
 
     // act
     std::vector<int64_t> states;
     for (int i = 0; i < 16; ++i)
     {
-        vec.setvalue(i);
-        lat.setin(vec);
+        lat.setin(vector::fromLiteral(sys,4,i));
         sys.step(1);
-        auto v = lat.q().getvalue();
+        auto v = lat.q().getvalue<uint64_t>();
         states.push_back(v.has_value() ? (int64_t)(v.value()) : -1);
     }
 
@@ -104,12 +102,12 @@ TEST(clockedlatch, clock)
     ASSERT_THAT(states, testing::ElementsAreArray({-1,-1,1,1,1,4,4,4,7,7,7,10,10,10,13,13}));
 }
 
-TEST(clockedlatch, stream_out)
+TEST(clockedlatch_tests, stream_out)
 {
     // arrange
     std::stringstream ss;
     sim::system sys;
-    sim::clockedlatch latch(sim::vector(sys, 4).setvalue(13), sim::clock(sys, 2));
+    sim::clockedlatch latch(vector::fromLiteral(sys, 4, 13), sim::clock(sys, 2));
 
     sys.step(5);
 
@@ -117,5 +115,5 @@ TEST(clockedlatch, stream_out)
     ss << latch;
 
     // assert
-    ASSERT_EQ(ss.str(), "1101(D)");
+    ASSERT_EQ(ss.str(), "1101(13)");
 }

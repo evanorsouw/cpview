@@ -24,7 +24,7 @@ static std::string getCPUUCode()
 
 static cpu createCPUWithIRQ(const sim::wire irq)
 {
-    sim::system sys = irq.getsystem();
+    sim::system sys = irq.system();
     cpview::cpu cpu(sys, getCPUUCode());
 
     sim::clock clk(sys, 100);
@@ -77,7 +77,7 @@ void verifyRegisters(cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int 
 
 int executeTill(cpview::cpu& cpu, uint32_t startAddress, uint32_t endAddress)
 {
-    auto sys = cpu.getsystem();
+    auto sys = cpu.system();
     uint64_t cyclesStart = 0;
     uint64_t cycles = 0;
 
@@ -98,7 +98,7 @@ int executeTill(cpview::cpu& cpu, uint32_t startAddress, uint32_t endAddress)
 
 int executeTillEnd(cpview::cpu& cpu, sim::memory& ram, std::string assembly)
 {
-    auto sys = cpu.getsystem();
+    auto sys = cpu.system();
 
     ram.setaddress(cpu.addrbus());
     ram.setdata(cpu.databus());

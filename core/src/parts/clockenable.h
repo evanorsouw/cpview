@@ -18,17 +18,42 @@ namespace sim
 	class clockenable : public part
 	{
 	private:
-		sim::wire _q;
+		wire _q;
 
 	public:
 		clockenable(const clockenable& rhs) = default;
+
+		/* @brief creates a gated clock instance
+		 * @param clk the wire that repr5esent the clock signal
+		 * @param enable the wire that acts as clock enabler.
+		 */
 		clockenable(const sim::wire& clk, const sim::wire& enable) : clockenable("", clk, enable) {}
+
+		/* @brief creates a gated clock instance
+		 * @param name the symbolic name used for diagnostic purposes.
+		 * @param clk the wire that represent the clock signal
+		 * @param enable the wire that acts as clock enabler.
+		 */
 		clockenable(const std::string& name, const sim::wire& clk, const sim::wire& enable);
 
+		/* @returns the gated clocksignal */
+		wire q() const { return _q; }
+
+		/* @returns the gated clocksignal */
 		operator wire() const { return _q; }
 
-		wire out() const { return _q; }
+		WIRE_EXTENSIONS_DECL()
 	};
 }
+
+inline sim::clockenable::clockenable(const std::string& name, const sim::wire& clk, const sim::wire& enable)
+	: part(clk.system().state(), "clockenable", name)
+	, _q(clk.system().createwire())
+{
+	auto lat = gatedlatch(vector(enable), lnot(clk), low());
+	_q = lat.q()[0] & clk;
+}
+
+WIRE_EXTENSIONS_IMPL(sim::clockenable)
 
 #endif

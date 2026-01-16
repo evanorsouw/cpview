@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-#include "component.h"
+#include "element.h"
 #include "gate.h"
 #include "wallclock.h"
 
@@ -14,53 +14,120 @@ namespace sim
 {
 	class system;
 
-	class nor : public gate
+	/* @brief logical OR operation on a vector or 2 or more wires. */
+	class lnor : public gate
 	{
 	public:
-		nor(const nor& rhs) = default;
+		lnor(const lnor& rhs) = default;
 
-		nor(const wire& c1, const wire& c2) : nor("", { c2, c1 }) {}
-		nor(const std::string& name, const wire& c1, const wire& c2) : nor(name, { c2, c1 }) {}
-		nor(const wire& c1, const wire& c2, const wire& c3) : nor("", { c3, c2, c1 }) {}
-		nor(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : nor(name, { c3, c2, c1 }) {}
-		nor(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : nor("", { c4, c3, c2, c1 }) {}
-		nor(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : nor(name, { c4, c3, c2, c1 }) {}
-		nor(system& sys, uint32_t ninputs) : nor(sys, "", ninputs) {}
-		nor(system& sys, const std::string& name, uint32_t ninputs) : nor(name, sim::vector(sys, ninputs)) {}
-		nor(const std::initializer_list<wire>& inputs) : nor("", inputs) {}
-		nor(const std::string& name, const std::initializer_list<wire>& inputs) : nor(name, sim::vector(inputs)) {}
-		nor(const vector& inputs) : nor("", inputs) {}
-		nor(const std::string& name, const vector& inputs) 
-			: gate(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
-		{
-			addinputs(inputs);
-		}
+		/* @brief construct an OR on 2 wires
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 */
+		lnor(const wire& c1, const wire& c2) : lnor("", { c2, c1 }) {}
+
+		/* @brief construct an OR on 2 wires with a name
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 */
+		lnor(const std::string& name, const wire& c1, const wire& c2) : lnor(name, { c2, c1 }) {}
+
+		/* @brief construct an OR on 3 wires
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 * @param c3 wire3
+		 */
+		lnor(const wire& c1, const wire& c2, const wire& c3) : lnor("", { c3, c2, c1 }) {}
+
+		/* @brief construct an OR on 3 wires with a name
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 * @param c3 wire3
+		 */
+		lnor(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : lnor(name, { c3, c2, c1 }) {}
+
+		/* @brief construct an OR on 4 wires
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 * @param c3 wire3
+		 * @param c4 wire4
+		 */
+		lnor(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnor("", { c4, c3, c2, c1 }) {}
+
+		/* @brief construct an OR on 4 wires with a name
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param c1 wire1
+		 * @param c2 wire2
+		 * @param c3 wire3
+		 * @param c4 wire4
+		 */
+		lnor(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lnor(name, { c4, c3, c2, c1 }) {}
+
+		/* @brief construct an unconnected OR gate with N inputs.
+		 * @param sys the clock system to work in
+		 * @param ninputs the number of inputs for this OR gate
+		 */
+		lnor(sim::system& sys, uint32_t ninputs) : lnor(sys, "", ninputs) {}
+
+		/* @brief construct an unconnected OR gate with N inputs with a name.
+		 * @param sys the clock system to work in
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param ninputs the number of inputs for this OR gate
+		 */
+		lnor(sim::system& sys, const std::string& name, uint32_t ninputs) : lnor(name, sim::vector(sys, ninputs)) {}
+
+		/* @brief construct an OR gate for a list of wires.
+		 * @param inputs the wires to OR
+		 */
+		lnor(const std::initializer_list<wire>& inputs) : lnor("", inputs) {}
+
+		/* @brief construct an OR gate from a list of wires with a name.
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param ninputs the number of inputs for this OR gate
+		 */
+		lnor(const std::string& name, const std::initializer_list<wire>& inputs) : lnor(name, sim::vector(inputs)) {}
+
+		/* @brief construct an OR gate for a vector.
+		 * @param inputs the vector to OR
+		 */
+		lnor(const vector& inputs) : lnor("", inputs) {}
+
+		/* @brief construct an OR gate for a vector with a name.
+		 * @param name the symbolic name of this instance for reporting purposes
+		 * @param inputs the vector to OR
+		 */
+		lnor(const std::string& name, const vector& inputs);
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
-		{
-			return [](systemstate* sys, const componentstate* comp)
-			{
-				auto newstate = sys->wirestates[comp->inputs[0]].get();
-				for (auto i = 1u; i < comp->inputs.size(); i++)
-				{
-					newstate = newstate.ored(sys->wirestates[comp->inputs[i]].get());
-				}
-				newstate = newstate.inverted();
-				auto state = sys->wirestates[comp->outputs[0]];
-				if (state.get().transitionCleared() != newstate.transitionCleared())
-				{
-					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
-					state.set(newstate, nextstable);
-				}
-			};
-		}
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::nor& rhs)
+inline sim::lnor::lnor(const std::string& name, const vector& inputs)
+	: gate(inputs.system(), name, 1, inputs.size(), 1, false, process())
 {
-	return s << rhs.q();
+	_setinputs(inputs);
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lnor::process()
+{
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto newstate = sys->getwirestate(element->inputs[0]);
+			for (auto i = 1u; i < element->inputs.size(); i++)
+			{
+				newstate = newstate.ored(sys->getwirestate(element->inputs[i]));
+			}
+			newstate = newstate.inverted();
+			auto state = sys->getwirestate(element->outputs[0]);
+			if (state.transitionCleared() != newstate.transitionCleared())
+			{
+				auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+				sys->setwirestate(element->outputs[0], newstate, nextstable);
+			}
+		};
 }
 
 #endif

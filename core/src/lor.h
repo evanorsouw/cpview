@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-#include "component.h"
+#include "element.h"
 #include "gate.h"
 #include "wallclock.h"
 
@@ -25,41 +25,40 @@ namespace sim
 		lor(const std::string& name, const wire& c1, const wire& c2, const wire& c3) : lor(name, { c3, c2, c1 }) {}
 		lor(const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lor("", { c4, c3, c2, c1 }) {}
 		lor(const std::string& name, const wire& c1, const wire& c2, const wire& c3, const wire& c4) : lor(name, { c4, c3, c2, c1 }) {}
-		lor(system& sys, uint32_t ninputs) : lor(sys, "", ninputs) {}
-		lor(system& sys, const std::string& name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
+		lor(sim::system& sys, uint32_t ninputs) : lor(sys, "", ninputs) {}
+		lor(sim::system& sys, const std::string& name, uint32_t ninputs) : lor(name, sim::vector(sys, ninputs)) {}
 		lor(const std::initializer_list<wire>& inputs) : lor("", inputs) {}
 		lor(const std::string& name, const std::initializer_list<wire>& inputs) : lor(name, sim::vector(inputs)) {}
 		lor(const vector& inputs) : lor("", inputs) {}
-		lor(const std::string& name, const vector& inputs) 
-			: gate(getSystemAndThrowIfEmpty(inputs), name, 1, 0, 1, false, process())
-		{
-			addinputs(inputs);
-		}
+		lor(const std::string& name, const vector& inputs);
 
 	private:
-		std::function<void(systemstate*, const componentstate*)> process()
-		{
-			return [](systemstate* sys, const componentstate* comp)
-			{
-				auto newstate = sys->wirestates[comp->inputs[0]].get();
-				for (auto i = 1u; i < comp->inputs.size(); i++)
-				{
-					newstate = newstate.ored(sys->wirestates[comp->inputs[i]].get());
-				}
-				auto state = sys->wirestates[comp->outputs[0]];
-				if (state.get().transitionCleared() != newstate.transitionCleared())
-				{
-					auto nextstable = sys->now + comp->latency + rand() % sys->fluctuation;
-					state.set(newstate, nextstable);
-				}
-			};
-		}
+		std::function<void(systemstate*, const elementstate*)> process();
 	};
 }
 
-inline std::ostream& operator <<(std::ostream& s, const sim::lor& rhs)
+inline sim::lor::lor(const std::string& name, const vector& inputs)
+	: gate(inputs.system(), name, 1, inputs.size(), 1, false, process())
 {
-	return s << rhs.q();
+	_setinputs(inputs);
+}
+
+inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lor::process()
+{
+	return [](sim::systemstate* sys, const sim::elementstate* element)
+		{
+			auto newstate = sys->getwirestate(element->inputs[0]);
+			for (auto i = 1u; i < element->inputs.size(); i++)
+			{
+				newstate = newstate.ored(sys->getwirestate(element->inputs[i]));
+			}
+			auto state = sys->getwirestate(element->outputs[0]);
+			if (state.transitionCleared() != newstate.transitionCleared())
+			{
+				auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
+				sys->setwirestate(element->outputs[0], newstate, nextstable);
+			}
+		};
 }
 
 #endif

@@ -10,13 +10,13 @@
 using namespace sim;
 
 cpview::cpu::cpu(const sim::system& sys, const std::string ucode)
-	: part(sys, "", "cpu")
-	, _addrbus(sys)
+	: part(sys.state(), "", "cpu")
+	, _addrbus(sys, 0)
 	, _udecoder(sys)
 	, _databus(sys, "databus", 8)
-	, _rd(createwire())
-	, _wr(createwire())
-	, _clk(createwire())
+	, _rd(undefined())
+	, _wr(undefined())
+	, _clk(undefined())
 {
 	buildCPULogic();
 	addUCode(ucode);
@@ -29,13 +29,13 @@ void cpview::cpu::buildCPULogic()
 	auto reset = _udecoder.reset();
 	auto clk = _udecoder.clk();
 	auto irq = _udecoder.irq();
-	auto sys = getsystem();
+	auto sys = system();
 
 	_rd = _udecoder.busrd();
 	_wr = _udecoder.buswr();
 
 	clockedlatch cycles("CYCLES", vector(sys, 16), clk);
-	cycles.setin(mux("CYCLEMUX", reset, vector(sys, 16).setvalue(0), adder("CYCLEADD", cycles, vector(sys, 16).setvalue(1))));
+	cycles.setin(mux("CYCLEMUX", reset, vector::fromLiteral(sys, 16, 0), adder("CYCLEADD", cycles, vector::fromLiteral(sys, 16, 1))));
 
 	auto zero8 = sim::vector::fromLiteral(sys, 8, 0);
 
@@ -109,7 +109,7 @@ void cpview::cpu::buildCPULogic()
 		x,
 		y
 	});
-	mux baseaddr("BASEADDR", _udecoder.addr(), { vector::allLow(sys,16), pc, sp, x, y, t });
+	mux baseaddr("BASEADDR", _udecoder.addr(), { vector::fromLiteral(sys,16,0), pc, sp, x, y, t });
 	_addrbus = adder("ADDADR", baseaddr, addroff);
 	muxaddr.setin({ baseaddr, _addrbus });
 
@@ -129,7 +129,7 @@ void cpview::cpu::buildCPULogic()
 		.append(alu.q()[7])		// N
 		.append(alu.cout())		// C
 		.append(alu.vout())     // V
-		.extendlow(8);
+		.extend(8);
 	flagsmux.setin({ aluflags, _databus});
 
 	_internals.push_back(cycles);

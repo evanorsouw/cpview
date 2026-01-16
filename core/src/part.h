@@ -5,7 +5,7 @@
 #include <memory>
 #include <string>
 
-#include "componentstate.h" 
+#include "elementstate.h" 
 #include "system.h"
 #include "systemstate.h"
 #include "vector.h"
@@ -13,17 +13,17 @@
 
 namespace sim
 {
-	class componentstate;
+	class elementstate;
 
-	/* @brief a part is similar to a component but instead of reserving
-	 * inputs and allocating output, a part combines existing components
+	/* @brief a part is similar to a element but instead of reserving
+	 * inputs and allocating output, a part combines existing elements
 	 * into new functionality.
 	 */
 	class part
 	{
 	private:
 		std::shared_ptr<systemstate> _system;
-		std::shared_ptr<componentstate> _state;
+		std::shared_ptr<elementstate> _element;
 
 	protected:
 		/**
@@ -32,44 +32,41 @@ namespace sim
 		 * @param parttype the type of part e.g. '74181' if this part mimics a 74181 alu.
 		 * @param name the instance name of this part e.g. 'alulow'
 		 */
-		part(const system& sys, const std::string& parttype, const std::string& name)
+		part(const system &sys, const std::string& parttype, const std::string& name)
 		{
 			_system = sys.state();
-			_state = std::make_shared<componentstate>();
+			_element = std::make_shared<elementstate>();
 
-			_state->process = [](systemstate* sys, const componentstate* comp) {};
-			_state->name = name;
-			_state->parttype = parttype;
-			_state->latency = 1;
-			sys.registercomponent(_state);
+			_element->process = [](systemstate* sys, const elementstate* comp) {};
+			_element->name = name;
+			_element->parttype = parttype;
+			_element->latency = 1;
+			_system->registerelement(_element);
 		}
 
-		/* @brief helper method to check if a wire is on the same system as we are. */
-		void verifySameSystem(const wire& rhs) const { system::verifySame(_system, rhs.getsystem()); }
+		/* @brief convenience method, returns an always low wire */
+		wire low() const { return system().low(); }
 
-		/* @brief helper method to check if a vector is on the same system as we are. */
-		void verifySameSystem(const vector& rhs) const { system::verifySame(_system, rhs.getsystem().state()); }
+		/* @brief convenience method, returns an always high wire */
+		wire high() const { return system().high(); }
 
-		/* @brief convenience method returning an always-low wire. */
-		wire low() const { return getsystem().low(); }
+		/* @brief convenience method, returns an always undefined wire */
+		wire undefined() const { return system().undefined(); }
 
-		/* @brief convenience method returning an always-high wire. */
-		wire high() const { return getsystem().high(); }
-
-		/* @brief convenience method returning a new wire. */
-		wire createwire() const { return getsystem().createwire(); }
+		void verifySameSystem(const wire& w) { return _system->verifySame(w.system().state()); }
+		void verifySameSystem(const vector& v) { return _system->verifySame(v.system().state()); }
 
 	public:
 		virtual ~part() {}
 
-		/** Get the symbolic name for this part */
-		const std::string& parttype() const { return _state->parttype; }
+		/* @returns the system associated with this part */
+		sim::system system() const { return sim::system(_system); }
 
-		/** Get the symbolic name for this instance */
-		const std::string& name() const { return _state->name; }
+		/* @returns the arbitrary symbolic name for this part, e.g. '7400' or '6502' */
+		const std::string& parttype() const { return _element->parttype; }
 
-		/** @return the system associated with this component */
-		system getsystem() const { return { _system }; }
+		/** @returns the arbitrary symbolic name for this instance, e.g. 'IC1', 'MUX23', 'ADDRMUX' */
+		const std::string& name() const { return _element->name; }
 	};
 }
 

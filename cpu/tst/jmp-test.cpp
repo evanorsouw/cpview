@@ -13,7 +13,7 @@ TEST(jmp_tests, jmp_direct)
 {
 	  // arrange  
 	  auto cpu = createCPU();
-	  sim::memory ram(cpu.getsystem(), 16, 8);
+	  sim::memory ram(cpu.system(), 16, 8);
 
 	  // act
 	  auto cycles = executeTillEnd(cpu, ram,
@@ -33,7 +33,7 @@ TEST(jmp_tests, jmp_direct_nothing_touched)
 {
 	// arrange  
 	auto cpu = createCPU();
-	sim::memory ram(cpu.getsystem(), 16, 8);
+	sim::memory ram(cpu.system(), 16, 8);
 
 	// act
 	auto cycles = executeTillEnd(cpu, ram,
