@@ -38,7 +38,7 @@ namespace cpview
         sim::mux _condition;
 
     public:
-        conditionstore(const sim::system& sys)
+       conditionstore(const sim::system& sys)
             : part(sys.state(), "", "cond-store")
             ,  _flags(sys, 8)
             , _ucond(sys, 4)

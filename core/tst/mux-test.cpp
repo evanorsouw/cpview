@@ -12,122 +12,122 @@ using namespace sim;
 
 TEST(mux_tests, construct_count)
 {
-    // arrange
-    sim::system sys;
+   // arrange
+   sim::system sys;
 
-    // act
-    sim::mux mux1(sys, 8, 2);
-    sim::mux mux2(sys, "aap", 2, 8);
+   // act
+   sim::mux mux1(sys, 8, 2);
+   sim::mux mux2(sys, "aap", 2, 8);
 
-    // assert
-    ASSERT_EQ(mux1.name(), "unnamed0000");
-    ASSERT_EQ(mux1.getninputs(), 34u);
-    ASSERT_EQ(mux1.getnoutputs(), 8u);
-    ASSERT_EQ(mux2.name(), "aap");
-    ASSERT_EQ(mux2.getninputs(), 520u);
-    ASSERT_EQ(mux2.getnoutputs(), 2);
+   // assert
+   ASSERT_EQ(mux1.name(), "unnamed0000");
+   ASSERT_EQ(mux1.getninputs(), 34u);
+   ASSERT_EQ(mux1.getnoutputs(), 8u);
+   ASSERT_EQ(mux2.name(), "aap");
+   ASSERT_EQ(mux2.getninputs(), 520u);
+   ASSERT_EQ(mux2.getnoutputs(), 2);
 }
 
 static void mux_select(sim::mux mux, std::vector<int> values, sim::vector selector, std::string expected)
 {
-    // arrange
-    auto sys = mux.system();
-    for (auto i = 0u; i < values.size(); ++i)
-    {
-        auto value = values[i];
-        auto mask = 1u;
-        sim::vector v(sys, 0);
-        for (auto j = mux.q().size(); j-->0; )
-        {
-            v = v.append((value & mask) ? sys.high() : sys.low());
-            mask <<= 1;
-        }
-        mux.setin(i, v);
-    }
-    mux.setselector(selector);
+   // arrange
+   auto sys = mux.system();
+   for (auto i = 0u; i < values.size(); ++i)
+   {
+      auto value = values[i];
+      auto mask = 1u;
+      sim::vector v(sys, 0);
+      for (auto j = mux.q().size(); j-- > 0; )
+      {
+         v = v.append((value & mask) ? sys.high() : sys.low());
+         mask <<= 1;
+      }
+      mux.setin(i, v);
+   }
+   mux.setselector(selector);
 
-    // act
-    sys.stepTillStable();
+   // act
+   sys.stepTillStable();
 
-    // assert
-    std::vector<wirestate> states;
-    for (auto i = 0u; i<mux.q().size(); i++)
-    {
-        states.push_back(mux.q()[i].state());
-    }
-    EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
+   // assert
+   std::vector<wirestate> states;
+   for (auto i = 0u; i < mux.q().size(); i++)
+   {
+      states.push_back(mux.q()[i].state());
+   }
+   EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
 }
 
 TEST(mux_tests, select)
 {
-    sim::system sys;
+   sim::system sys;
 
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.low()), "lllh");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.high()), "llhl");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.low()), "llhh");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.high()), "lhll");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.low()), "lllh");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.high()), "llhl");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.low()), "llhh");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.high(), sys.high()), "lhll");
 
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.low()), "llllllll");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.high()), "hhhhhhhh");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.low()), "hhhhhlhl");
-    mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.high()), "llllhlhl");
+   mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.low()), "llllllll");
+   mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.low(), sys.high()), "hhhhhhhh");
+   mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.low()), "hhhhhlhl");
+   mux_select(sim::mux(sys, 8, 2), { 0x00,0xFF,0xFA,0x0A }, sim::vector(sys.high(), sys.high()), "llllhlhl");
 }
 
 TEST(mux_tests, select_selector_undefined)
 {
-    sim::system sys;
+   sim::system sys;
 
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "????");
-    mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "????");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "????");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "????");
 }
 
 TEST(mux_tests, select_input_undefined)
 {
-    // arrange
-    sim::system sys;
-    sim::mux mux(sys, 4, 1);
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 4, 1);
 
-    mux.setin(0, stringToVector(sys, "lxhl"));
-    mux.setin(1, stringToVector(sys, "hllh"));
+   mux.setin(0, stringToVector(sys, "lxhl"));
+   mux.setin(1, stringToVector(sys, "hllh"));
 
-    // act
-    mux.setselector(sim::stringToVector(sys, "l"));
-    sys.step(2);
-    auto v0 = vectorToString(mux.q());
+   // act
+   mux.setselector(sim::stringToVector(sys, "l"));
+   sys.step(2);
+   auto v0 = vectorToString(mux.q());
 
-    mux.setselector(sim::stringToVector(sys, "h"));
-    sys.step(2);
-    auto v1 = vectorToString(mux.q());
+   mux.setselector(sim::stringToVector(sys, "h"));
+   sys.step(2);
+   auto v1 = vectorToString(mux.q());
 
-    // assert
-    EXPECT_THAT(v0, "LxHL");
-    EXPECT_THAT(v1, "HLLH");
+   // assert
+   EXPECT_THAT(v0, "LxHL");
+   EXPECT_THAT(v1, "HLLH");
 }
 
 TEST(mux_tests, stream_out)
 {
-    // arrange
-    std::stringstream ss;
-    sim::system sys;
-    sim::input i(sys, wirestate::low());
-    sim::mux m(sys, 3, 1);
-    m.setin(0, sim::vector(sys.low(), sys.low(), sys.low()));
-    m.setin(1, sim::vector(sys.high(), sys.high(), sys.high()));
-    m.setselector(sim::vector(i));
+   // arrange
+   std::stringstream ss;
+   sim::system sys;
+   sim::input i(sys, wirestate::low());
+   sim::mux m(sys, 3, 1);
+   m.setin(0, sim::vector(sys.low(), sys.low(), sys.low()));
+   m.setin(1, sim::vector(sys.high(), sys.high(), sys.high()));
+   m.setselector(sim::vector(i));
 
-    // act
-    ss << m;
-    sys.step(1);
-    ss << m;
+   // act
+   ss << m;
+   sys.step(1);
+   ss << m;
 
-    i = wirestate::high();
-    sys.step(1);
-    ss << m;
+   i = wirestate::high();
+   sys.step(1);
+   ss << m;
 
-    sys.step(1);
-    ss << m;
+   sys.step(1);
+   ss << m;
 
-    // assert
-    ASSERT_EQ(ss.str(), "???(?)???(?)000(0)111(7)");
+   // assert
+   ASSERT_EQ(ss.str(), "???(?)???(?)000(0)111(7)");
 }
 

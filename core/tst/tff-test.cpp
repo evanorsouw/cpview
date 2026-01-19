@@ -13,55 +13,55 @@ using namespace sim;
 
 static void verifyProcess(wirestate ffinitstate, wirestate tstate, std::string expected)
 {
-    // arrange
-    sim::system sys;
-    sim::clock clk(sys, 3);
-    sim::tff ff(clk, sys.createwire(tstate));
-    sys.setwirestate(ff.q(), ffinitstate);
-    sys.setwirestate(ff.nq(), ffinitstate.inverted());
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 3);
+   sim::tff ff(clk, sys.createwire(tstate));
+   sys.setwirestate(ff.q(), ffinitstate);
+   sys.setwirestate(ff.nq(), ffinitstate.inverted());
 
-    // act
-    std::vector<wirestate> qStates;
-    std::vector<wirestate> nqStates;
-    for (int i = 0; i < 8; ++i)
-    {
-        sys.step(1);
-        qStates.push_back(ff.q().state());
-        nqStates.push_back(ff.nq().state());
-    }
+   // act
+   std::vector<wirestate> qStates;
+   std::vector<wirestate> nqStates;
+   for (int i = 0; i < 8; ++i)
+   {
+      sys.step(1);
+      qStates.push_back(ff.q().state());
+      nqStates.push_back(ff.nq().state());
+   }
 
-    // assert
-    EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
-    EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
+   // assert
+   EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
+   EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
 }
 
 TEST(tff_tests, process)
 {
-    verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::low(), wirestate::high(), "llLhhHll");
-    verifyProcess(wirestate::high(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::high(), wirestate::high(), "hhHllLhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(),  "??????ll");
-    verifyProcess(wirestate::high(), wirestate::undefined(), "??????hh");
+   verifyProcess(wirestate::low(), wirestate::low(), "llllllll");
+   verifyProcess(wirestate::low(), wirestate::high(), "llLhhHll");
+   verifyProcess(wirestate::high(), wirestate::low(), "hhhhhhhh");
+   verifyProcess(wirestate::high(), wirestate::high(), "hhHllLhh");
+   verifyProcess(wirestate::low(), wirestate::undefined(), "??????ll");
+   verifyProcess(wirestate::high(), wirestate::undefined(), "??????hh");
 }
 
 TEST(tff_tests, stream_out)
 {
-    // arrange
-    std::stringstream ss;
-    sim::system sys;
-    sim::tff ff(sim::clock(sys,2), sys.high());
+   // arrange
+   std::stringstream ss;
+   sim::system sys;
+   sim::tff ff(sim::clock(sys, 2), sys.high());
 
-    // act
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
+   // act
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
 
-    // assert
-    ASSERT_EQ(ss.str(), "0010");
+   // assert
+   ASSERT_EQ(ss.str(), "0010");
 }

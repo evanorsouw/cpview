@@ -1,34 +1,11 @@
 
-
-		.org 0xFFFA 
-		.byte 0x12, 0x00	; illegal instruction vector
-		.word 0x1100	; IRQ vector
-		.word 0x1000	; reset vector
-
-		.org 0x1000
-		
-		StackBase	= 0x800
-
-		MOV sp, #stackbase
-		mov A, #$23
-		mov A, #$9f
-		mov A, #$00
-		sei
-		nop
-		cli
-		sei
-loop:	jmp loop
-		
-		.org 0x1100
-		nop
-		mov A,#0xff
-		reti
-
-		.org 0x1200
-		nop
-		nop
-		nop
-		nop
-		jmp [0xFFFE]
-
-		
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$0102
+      mov x,#$0304
+      mov y,#$0506
+      mov a,#1
+      beq end
+      mov a,#5
+      end:

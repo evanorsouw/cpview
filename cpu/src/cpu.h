@@ -12,84 +12,84 @@
 
 namespace cpview
 {
-	class cpu : public sim::part
-	{
-	public:
-		enum internal {
-			CYCLES,
-			BASEADDR,
-			NEXTADD,
-			NEXTADDR,
-			ADDROFF,
-			ALUL,
-			ALUR,
-			ALU,
-			CIN,
-			COUT,
-			VOUT,
-			PC,
-			SP,
-			T,
-			X,
-			Y,
-			A,
-			FLAGS
-		};
-	private:
-		cpview::udecoder _udecoder;
-		sim::bus _databus;
-		sim::vector _addrbus;
-		sim::wire _rd;
-		sim::wire _wr;
-		std::vector<sim::vector> _internals;
-		sim::wire _clk;
+   class cpu : public sim::part
+   {
+   public:
+      enum internal {
+         CYCLES,
+         BASEADDR,
+         NEXTADD,
+         NEXTADDR,
+         ADDROFF,
+         ALUL,
+         ALUR,
+         ALU,
+         CIN,
+         COUT,
+         VOUT,
+         PC,
+         SP,
+         T,
+         X,
+         Y,
+         A,
+         FLAGS
+      };
+   private:
+      cpview::udecoder _udecoder;
+      sim::bus _databus;
+      sim::vector _addrbus;
+      sim::wire _rd;
+      sim::wire _wr;
+      std::vector<sim::vector> _internals;
+      sim::wire _clk;
 
-	public:
-		cpu(const cpu& rhs) = default;
-		cpu(const sim::system& sys, const std::string ucode);
+   public:
+      cpu(const cpu& rhs) = default;
+      cpu(const sim::system& sys, const std::string ucode);
 
-		/* @brief connect the reset input */
-		cpu& reset(const sim::wire &reset) { _udecoder.setreset(reset); return *this; }
+      /* @brief connect the reset input */
+      cpu& reset(const sim::wire& reset) { _udecoder.setreset(reset); return *this; }
 
-		/* @brief connect the clk input */
-		cpu& clk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
-		sim::wire clk() const { return _clk; }
+      /* @brief connect the clk input */
+      cpu& clk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
+      sim::wire clk() const { return _clk; }
 
-		/* @brief connect the irq input */
-		cpu& irq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
+      /* @brief connect the irq input */
+      cpu& irq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
 
-		const udecoder& udecoder() const { return _udecoder; }
-		sim::vector addrbus() const { return _addrbus; }
-		sim::bus databus() const { return _databus; }
-		sim::wire rd() const { return _rd; }
-		sim::wire wr() const { return _wr; }
+      const udecoder& udecoder() const { return _udecoder; }
+      sim::vector addrbus() const { return _addrbus; }
+      sim::bus databus() const { return _databus; }
+      sim::wire rd() const { return _rd; }
+      sim::wire wr() const { return _wr; }
 
-		/* @returns the state of the load ucode signal */
-		bool load() const { return _udecoder.load().state().isLogicHigh(); }
+      /* @returns the state of the load ucode signal */
+      bool load() const { return _udecoder.load().state().isLogicHigh(); }
 
-		sim::vector cycles() const { return _internals[internal::CYCLES]; }
-		sim::vector baseaddr() const { return _internals[internal::BASEADDR]; }
-		sim::vector nextadd() const { return _internals[internal::NEXTADD]; }
-		sim::vector nextaddr() const { return _internals[internal::NEXTADDR]; }
-		sim::vector addroff() const { return _internals[internal::ADDROFF]; }
-		sim::vector alul() const { return _internals[internal::ALUL]; }
-		sim::vector alur() const { return _internals[internal::ALUR]; }
-		sim::vector alu() const { return _internals[internal::ALU]; }
-		sim::vector cin() const { return _internals[internal::CIN]; }
-		sim::vector cout() const { return _internals[internal::COUT]; }
-		sim::vector vout() const { return _internals[internal::VOUT]; }
-		sim::vector pc() const { return _internals[internal::PC]; }
-		sim::vector sp() const { return _internals[internal::SP]; }
-		sim::vector t() const { return _internals[internal::T]; }
-		sim::vector x() const { return _internals[internal::X]; }
-		sim::vector y() const { return _internals[internal::Y]; }
-		sim::vector a() const { return _internals[internal::A]; }
-		sim::vector flags() const { return _internals[internal::FLAGS]; }
+      sim::vector cycles() const { return _internals[internal::CYCLES]; }
+      sim::vector baseaddr() const { return _internals[internal::BASEADDR]; }
+      sim::vector nextadd() const { return _internals[internal::NEXTADD]; }
+      sim::vector nextaddr() const { return _internals[internal::NEXTADDR]; }
+      sim::vector addroff() const { return _internals[internal::ADDROFF]; }
+      sim::vector alul() const { return _internals[internal::ALUL]; }
+      sim::vector alur() const { return _internals[internal::ALUR]; }
+      sim::vector alu() const { return _internals[internal::ALU]; }
+      sim::vector cin() const { return _internals[internal::CIN]; }
+      sim::vector cout() const { return _internals[internal::COUT]; }
+      sim::vector vout() const { return _internals[internal::VOUT]; }
+      sim::vector pc() const { return _internals[internal::PC]; }
+      sim::vector sp() const { return _internals[internal::SP]; }
+      sim::vector t() const { return _internals[internal::T]; }
+      sim::vector x() const { return _internals[internal::X]; }
+      sim::vector y() const { return _internals[internal::Y]; }
+      sim::vector a() const { return _internals[internal::A]; }
+      sim::vector flags() const { return _internals[internal::FLAGS]; }
 
-	private:
-		void buildCPULogic();
-		void addUCode(const std::string json);
-	};
+   private:
+      void buildCPULogic();
+      void addUCode(const std::string json);
+   };
 }
 
 #endif

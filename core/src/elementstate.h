@@ -11,47 +11,47 @@
 
 namespace sim
 {
-	class systemstate;
+   class systemstate;
 
-	/* @brief class to capture the state of an element. 
-	 * For most elements this state is enough to store all information.
-	 * Some elements may need to store more or different state. These
-	 * element can then use an additional elementdata instance.
-	 */
-	class elementstate
-	{
-	public:
-		~elementstate() { delete data; }
+   /* @brief class to capture the state of an element.
+    * For most elements this state is enough to store all information.
+    * Some elements may need to store more or different state. These
+    * element can then use an additional elementdata instance.
+    */
+   class elementstate
+   {
+   public:
+      ~elementstate() { delete data; }
 
-	public:
-		uint32_t id = -1;
+   public:
+      uint32_t id = -1;
 
-		/* @brief captures the symbolic name of this instance. */
-		std::string name;
+      /* @brief captures the symbolic name of this instance. */
+      std::string name;
 
-		std::string parttype;
+      std::string parttype;
 
-		/* @brief captures the latency of this element. Latency indicates how many 
-		 * clock cycles are needed before changes on the input become visible at the 
-		 * output. 
-		 */
-		uint32_t latency = 0;
+      /* @brief captures the latency of this element. Latency indicates how many
+       * clock cycles are needed before changes on the input become visible at the
+       * output.
+       */
+      uint32_t latency = 0;
 
-		/* @brief contains the ids of the input wires for this element. */
-		std::vector<uint32_t> inputs;
+      /* @brief contains the ids of the input wires for this element. */
+      std::vector<uint32_t> inputs;
 
-		/* @brief contains the ids of the output wires for this element. */
-		std::vector<uint32_t> outputs;
+      /* @brief contains the ids of the output wires for this element. */
+      std::vector<uint32_t> outputs;
 
-		/* @brief the lambda that is called to do processing from inputs to outputs. */
-		std::function<void(systemstate *sys, elementstate *elm)> process;
+      /* @brief the lambda that is called to do processing from inputs to outputs. */
+      std::function<void(systemstate* sys, elementstate* elm)> process;
 
-		/* @brief optional data */
-		elementdata *data = 0;
+      /* @brief optional data */
+      elementdata* data = 0;
 
-		/* @brief indication that this element represents a clock */
-		bool is_clock = false;
-	};
+      /* @brief indication that this element represents a clock */
+      bool is_clock = false;
+   };
 
 }
 

@@ -11,64 +11,64 @@
 
 using namespace sim;
 
-static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kstate, const std::string &expected)
+static void verifyProcess(wirestate ffinitstate, wirestate jstate, wirestate kstate, const std::string& expected)
 {
-    // arrange
-    sim::system sys;
-    sim::clock clk(sys, 3);
-    sim::jkff ff(clk, sys.createwire(jstate), sys.createwire(kstate));
-    sys.setwirestate(ff.q(), ffinitstate);
-    sys.setwirestate(ff.nq(), ffinitstate.inverted());
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 3);
+   sim::jkff ff(clk, sys.createwire(jstate), sys.createwire(kstate));
+   sys.setwirestate(ff.q(), ffinitstate);
+   sys.setwirestate(ff.nq(), ffinitstate.inverted());
 
-    // act
-    std::vector<wirestate> qStates;
-    std::vector<wirestate> nqStates;
-    for (int i = 0; i < 8; ++i)
-    {
-        sys.step(1);
-        qStates.push_back(ff.q().state());
-        nqStates.push_back(ff.nq().state());
-    }
+   // act
+   std::vector<wirestate> qStates;
+   std::vector<wirestate> nqStates;
+   for (int i = 0; i < 8; ++i)
+   {
+      sys.step(1);
+      qStates.push_back(ff.q().state());
+      nqStates.push_back(ff.nq().state());
+   }
 
-    // assert
-    EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
-    EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
+   // assert
+   EXPECT_THAT(wirestateToString(qStates), testing::Eq(expected));
+   EXPECT_THAT(wirestateToString(nqStates, true), testing::Eq(expected));
 }
 
 TEST(jkff_tests, process)
 {
-    verifyProcess(wirestate::low(), wirestate::low(), wirestate::low(), "llllllll");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "hhhhhHll");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::low(), "hhhhhhhh");
-    verifyProcess(wirestate::low(), wirestate::low(), wirestate::high(), "llllllll");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "lllllLhh");
-    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llLhhHll");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhHllLhh");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "??????ll");
-    verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "??????ll");
-    verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(),  "??????hh");
-    verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "??????hh");
+   verifyProcess(wirestate::low(), wirestate::low(), wirestate::low(), "llllllll");
+   verifyProcess(wirestate::high(), wirestate::low(), wirestate::low(), "hhhhhhhh");
+   verifyProcess(wirestate::low(), wirestate::high(), wirestate::low(), "hhhhhHll");
+   verifyProcess(wirestate::high(), wirestate::high(), wirestate::low(), "hhhhhhhh");
+   verifyProcess(wirestate::low(), wirestate::low(), wirestate::high(), "llllllll");
+   verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "lllllLhh");
+   verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llLhhHll");
+   verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhHllLhh");
+   verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "??????ll");
+   verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "??????ll");
+   verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(), "??????hh");
+   verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "??????hh");
 }
 
 TEST(jkff_tests, stream_out)
 {
-    // arrange
-    std::stringstream ss;
-    sim::system sys;
-    sim::jkff ff(sim::clock(sys, 2), sys.high(), sys.high());
+   // arrange
+   std::stringstream ss;
+   sim::system sys;
+   sim::jkff ff(sim::clock(sys, 2), sys.high(), sys.high());
 
-    // act
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
-    ss << ff;
-    sys.step(2);
+   // act
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
+   ss << ff;
+   sys.step(2);
 
-    // assert
-    ASSERT_EQ(ss.str(), "0010");
+   // assert
+   ASSERT_EQ(ss.str(), "0010");
 }
 

@@ -10,49 +10,49 @@ using namespace sim;
 
 static void verifyProcess(uint32_t interval, std::string expected)
 {
-    // arrange
-    sim::system sys;
-    sim::clock clk(sys, interval);
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, interval);
 
-    // act
-    std::vector<wirestate> states;
-    for (auto i = 0u; i < interval * 4; ++i)
-    {
-        sys.step(1);
-        states.push_back(clk.q().state());
-    }
+   // act
+   std::vector<wirestate> states;
+   for (auto i = 0u; i < interval * 4; ++i)
+   {
+      sys.step(1);
+      states.push_back(clk.q().state());
+   }
 
-    // assert
-    EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
+   // assert
+   EXPECT_THAT(wirestateToString(states), testing::Eq(expected));
 }
 
 TEST(clock_tests, process)
 {
-    verifyProcess(2, "HLHLHLHl");
-    verifyProcess(3, "hHLhHLhHLhHl");
-    verifyProcess(4, "hHlLhHlLhHlLhHll");
-    verifyProcess(5, "hhHlLhhHlLhhHlLhhHll");
+   verifyProcess(2, "HLHLHLHl");
+   verifyProcess(3, "hHLhHLhHLhHl");
+   verifyProcess(4, "hHlLhHlLhHlLhHll");
+   verifyProcess(5, "hhHlLhhHlLhhHlLhhHll");
 }
 
 TEST(clock_tests, stream_out)
 {
-    // arrange
-    std::stringstream ss;
-    sim::system sys;
-    sim::clock clk(sys, 4);
+   // arrange
+   std::stringstream ss;
+   sim::system sys;
+   sim::clock clk(sys, 4);
 
-    // act
-    sys.step(1);
-    ss << clk;
-    sys.step(1);
-    ss << clk;
-    sys.step(1);
-    ss << clk;
-    sys.step(1);
-    ss << clk;
-    sys.step(1);
-    ss << clk;
+   // act
+   sys.step(1);
+   ss << clk;
+   sys.step(1);
+   ss << clk;
+   sys.step(1);
+   ss << clk;
+   sys.step(1);
+   ss << clk;
+   sys.step(1);
+   ss << clk;
 
-    // assert
-    ASSERT_EQ(ss.str(), "00110");
+   // assert
+   ASSERT_EQ(ss.str(), "00110");
 }

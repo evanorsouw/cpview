@@ -4,11 +4,11 @@
 
 namespace sim
 {
-	/* @brief baseclass for element specific data */
-	struct elementdata
-	{
-		virtual ~elementdata() {}
-	};
+   /* @brief baseclass for element specific data */
+   struct elementdata
+   {
+      virtual ~elementdata() {}
+   };
 }
 
 #endif

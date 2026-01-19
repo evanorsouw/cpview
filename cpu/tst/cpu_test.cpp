@@ -84,14 +84,14 @@ int executeTill(cpview::cpu& cpu, uint32_t startAddress, uint32_t endAddress)
     auto clk = cpu.clk();
     sys.stepTillClockedCondition(clk, [&]()
         {
-            cycles = (uint64_t)(cpu.cycles().getvalue().value());
-            auto opc = cpu.pc().getvalue();
-            auto pc = (uint64_t)(opc.has_value() ? opc.value() : sim::uint128_t(-1));
+            cycles = cpu.cycles().getvalue(-1);
+            auto pc = cpu.pc().getvalue(-1);
+            auto load = cpu.load();
             if (pc == startAddress)
             {
                 cyclesStart = cycles;
             }
-            return (pc == endAddress && cpu.load()) || cycles > 1000;
+            return (pc >= endAddress && cpu.load()) || cycles > 1000;
         });
     return (int)(cycles - cyclesStart);
 }

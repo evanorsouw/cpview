@@ -9,196 +9,196 @@
 
 namespace sim
 {
-	class system;
+   class system;
 
-	/* @brief a latch memory element that takes over its inputs as outputs
-	 * while the enable is high. When enable is low, the changes in inputs 
-	 * have no effect of the output. A latch has a fixed size after 
-	 * construction. The latch can be reset (all bits cleared) by setting 
-	 * the reset input high. Reset takes precedence over enable.
-	 * Both enable and reset must be connected otherwise all outputs will
-	 * be undefined.
-	 */
-	class gatedlatch : public element
-	{
-	public:
-		/* @brief copy constructor */
-		gatedlatch(const gatedlatch& rhs) = default;
+   /* @brief a latch memory element that takes over its inputs as outputs
+    * while the enable is high. When enable is low, the changes in inputs
+    * have no effect of the output. A latch has a fixed size after
+    * construction. The latch can be reset (all bits cleared) by setting
+    * the reset input high. Reset takes precedence over enable.
+    * Both enable and reset must be connected otherwise all outputs will
+    * be undefined.
+    */
+   class gatedlatch : public element
+   {
+   public:
+      /* @brief copy constructor */
+      gatedlatch(const gatedlatch& rhs) = default;
 
-		/* @brief construct instance for a system of given size.
-		 * @param sys the system this device is part of
-		 * @param n the number of bits in this latch
-		 */
-		gatedlatch(const sim::system& sys, uint32_t n) : gatedlatch(sys, "", n) {}
+      /* @brief construct instance for a system of given size.
+       * @param sys the system this device is part of
+       * @param n the number of bits in this latch
+       */
+      gatedlatch(const sim::system& sys, uint32_t n) : gatedlatch(sys, "", n) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param sys the system this device is part of
-		 * @param name the symbolic name of this instance for reporting purposes
-		 * @param n the number of bits in this latch
-		 */
-		gatedlatch(const sim::system& sys, const std::string& name, uint32_t n) : gatedlatch(name, n, sys.undefined(), sys.undefined()) {}
+      /* @brief construct instance for a system of given size.
+       * @param sys the system this device is part of
+       * @param name the symbolic name of this instance for reporting purposes
+       * @param n the number of bits in this latch
+       */
+      gatedlatch(const sim::system& sys, const std::string& name, uint32_t n) : gatedlatch(name, n, sys.undefined(), sys.undefined()) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param n the number of bits in this latch
-		 * @param enable the wire used as enable input
-		 * @param reset the wire used as reset input
-		 */
-		gatedlatch(uint32_t n, const wire& enable, const wire& reset) : gatedlatch("", n, enable, reset) {}
+      /* @brief construct instance for a system of given size.
+       * @param n the number of bits in this latch
+       * @param enable the wire used as enable input
+       * @param reset the wire used as reset input
+       */
+      gatedlatch(uint32_t n, const wire& enable, const wire& reset) : gatedlatch("", n, enable, reset) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param name the symbolic name of this instance for reporting purposes
-		 * @param n the number of bits in this latch
-		 * @param enable the wire used as enable input
-		 * @param reset the wire used as reset input
-		 */
-		gatedlatch(const std::string& name, uint32_t n, const wire& enable, const wire& reset) : gatedlatch(name, sim::vector(enable.system(), n), enable, reset) {}
+      /* @brief construct instance for a system of given size.
+       * @param name the symbolic name of this instance for reporting purposes
+       * @param n the number of bits in this latch
+       * @param enable the wire used as enable input
+       * @param reset the wire used as reset input
+       */
+      gatedlatch(const std::string& name, uint32_t n, const wire& enable, const wire& reset) : gatedlatch(name, sim::vector(enable.system(), n), enable, reset) {}
 
-		/* @brief construct instance from a vector.
-		 * @param inputs the vector to use as input.
-		 */
-		gatedlatch(const vector& inputs) : gatedlatch("", inputs, inputs.system().undefined(), inputs.system().undefined()) {}
+      /* @brief construct instance from a vector.
+       * @param inputs the vector to use as input.
+       */
+      gatedlatch(const vector& inputs) : gatedlatch("", inputs, inputs.system().undefined(), inputs.system().undefined()) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param name the symbolic name of this instance for reporting purposes
-		 * @param inputs the vector to use as input.
-		 */
-		gatedlatch(const std::string& name, const vector& inputs) : gatedlatch(name, inputs, inputs.system().undefined(), inputs.system().undefined()) {}
+      /* @brief construct instance for a system of given size.
+       * @param name the symbolic name of this instance for reporting purposes
+       * @param inputs the vector to use as input.
+       */
+      gatedlatch(const std::string& name, const vector& inputs) : gatedlatch(name, inputs, inputs.system().undefined(), inputs.system().undefined()) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param inputs the vector to use as input.
-		 * @param enable the wire used as enable input
-		 * @param reset the wire used as reset input
-		 */
-		gatedlatch(const vector& inputs, const wire& enable, const wire& reset) : gatedlatch("", inputs, enable, reset) {}
+      /* @brief construct instance for a system of given size.
+       * @param inputs the vector to use as input.
+       * @param enable the wire used as enable input
+       * @param reset the wire used as reset input
+       */
+      gatedlatch(const vector& inputs, const wire& enable, const wire& reset) : gatedlatch("", inputs, enable, reset) {}
 
-		/* @brief construct instance for a system of given size.
-		 * @param name the symbolic name of this instance for reporting purposes
-		 * @param inputs the vector to use as input.
-		 * @param enable the wire used as enable input
-		 * @param reset the wire used as reset input
-		 */
-		gatedlatch(const std::string& name, const vector& inputs, const wire& enable, const wire& reset);
+      /* @brief construct instance for a system of given size.
+       * @param name the symbolic name of this instance for reporting purposes
+       * @param inputs the vector to use as input.
+       * @param enable the wire used as enable input
+       * @param reset the wire used as reset input
+       */
+      gatedlatch(const std::string& name, const vector& inputs, const wire& enable, const wire& reset);
 
-		/* @brief Assign a vector as inputs for this latch
-		 * @param rhs the vevtor to use as inputs
-		 */
-		gatedlatch& setin(const vector& inputs);
+      /* @brief Assign a vector as inputs for this latch
+       * @param rhs the vevtor to use as inputs
+       */
+      gatedlatch& setin(const vector& inputs);
 
-		/* @return the vector used as input */
-		vector in() const { return _getinputvector(2, getnoutputs()); }
+      /* @return the vector used as input */
+      vector in() const { return _getinputvector(2, getnoutputs()); }
 
-		/* @brief assign a wire used as enable
-		 * @param enable the wire used as enable input
-		 */
-		gatedlatch& setenable(const wire& enable);
+      /* @brief assign a wire used as enable
+       * @param enable the wire used as enable input
+       */
+      gatedlatch& setenable(const wire& enable);
 
-		/* @return the wire used as enable input */
-		wire enable() const { return _getinput(0); }
+      /* @return the wire used as enable input */
+      wire enable() const { return _getinput(0); }
 
-		/* @brief assign a wire used as reset
-		 * @param reset the wire used as reset input
-		 */
-		gatedlatch& setreset(const wire& reset);
+      /* @brief assign a wire used as reset
+       * @param reset the wire used as reset input
+       */
+      gatedlatch& setreset(const wire& reset);
 
-		/* @return the wire used as reset input */
-		wire reset() const { return _getinput(1); }
+      /* @return the wire used as reset input */
+      wire reset() const { return _getinput(1); }
 
-		/* @brief get the output of this latch as a vector. */
-		vector q() const { return _getoutputvector(0, getnoutputs()); }
+      /* @brief get the output of this latch as a vector. */
+      vector q() const { return _getoutputvector(0, getnoutputs()); }
 
-		/* @brief cast-way of getting to the output */
-		operator vector() const { return q(); }
+      /* @brief cast-way of getting to the output */
+      operator vector() const { return q(); }
 
-		/* @returns the number of inputs on this latch */
-		std::uint32_t size() const { return getnoutputs(); }
+      /* @returns the number of inputs on this latch */
+      std::uint32_t size() const { return getnoutputs(); }
 
-		/* @param idx 0-based index of the output
-		 * @returns the wire representing the selected outout of this latch
-		 */
-		wire operator[](int idx) const { return _getoutput(idx); }
+      /* @param idx 0-based index of the output
+       * @returns the wire representing the selected outout of this latch
+       */
+      wire operator[](int idx) const { return _getoutput(idx); }
 
-		VECTOR_EXTENSIONS_DECL()
+      VECTOR_EXTENSIONS_DECL()
 
-	private:
-		std::function<void(systemstate*, const elementstate*)> process();
-	};
+   private:
+      std::function<void(systemstate*, const elementstate*)> process();
+   };
 }
 
 inline sim::gatedlatch::gatedlatch(const std::string& name, const vector& inputs, const wire& enable, const wire& reset)
-	: element(enable.system().state(), name, 1, inputs.size() + 2, inputs.size(), false, process())
+   : element(enable.system().state(), name, 1, inputs.size() + 2, inputs.size(), false, process())
 {
-	setreset(reset);
-	setenable(enable);
-	setin(inputs);
+   setreset(reset);
+   setenable(enable);
+   setin(inputs);
 }
 
 inline sim::gatedlatch& sim::gatedlatch::setin(const sim::vector& inputs)
 {
-	if (inputs.size() != getnoutputs())
-		throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
-	for (auto i = 0u; i < inputs.size(); i++)
-	{
-		_setinput(i + 2, inputs[i]);
-	}
-	return *this;
+   if (inputs.size() != getnoutputs())
+      throw std::invalid_argument("input size='" + std::to_string(inputs.size()) + "' does not match excepted size='" + std::to_string(getnoutputs()) + "'");
+   for (auto i = 0u; i < inputs.size(); i++)
+   {
+      _setinput(i + 2, inputs[i]);
+   }
+   return *this;
 }
 
 inline sim::gatedlatch& sim::gatedlatch::setenable(const wire& enable)
 {
-	_setinput(0, enable);
-	return *this;
+   _setinput(0, enable);
+   return *this;
 }
 
 inline sim::gatedlatch& sim::gatedlatch::setreset(const wire& reset)
 {
-	_setinput(1, reset);
-	return *this;
+   _setinput(1, reset);
+   return *this;
 }
 
 inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::gatedlatch::process()
 {
-	return [](systemstate* sys, const elementstate* element)
-		{
-			auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
-			auto enable = sys->getwirestate(element->inputs[0]);
-			auto reset = sys->getwirestate(element->inputs[1]);
-			if (enable.isLogicUndefined() || reset.isLogicUndefined())
-			{
-				auto nextstate = wirestate::undefined();
-				for (auto i = 0u; i < element->outputs.size(); i++)
-				{
-					auto state = sys->getwirestate(element->outputs[i]);
-					if (state.logicstate() != nextstate.logicstate())
-					{
-						sys->setwirestate(element->outputs[i], nextstate, newstable);
-					}
-				}
-			}
-			else if (reset.isLogicHigh())
-			{
-				auto nextstate = wirestate::low();
-				for (auto i = 0u; i < element->outputs.size(); i++)
-				{
-					auto state = sys->getwirestate(element->outputs[i]);
-					if (state.logicstate() != nextstate.logicstate())
-					{
-						sys->setwirestate(element->outputs[i], nextstate, newstable);
-					}
-				}
-			}
-			else if (enable.isLogicHigh())
-			{
-				for (auto i = 0u; i < element->outputs.size(); i++)
-				{
-					auto state = sys->getwirestate(element->outputs[i]);
-					auto nextstate = sys->getwirestate(element->inputs[2 + i]);
-					if (state.logicstate() != nextstate.logicstate())
-					{
-						sys->setwirestate(element->outputs[i], nextstate, newstable);
-					}
-				}
-			}
-		};
+   return [](systemstate* sys, const elementstate* element)
+      {
+         auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
+         auto enable = sys->getwirestate(element->inputs[0]);
+         auto reset = sys->getwirestate(element->inputs[1]);
+         if (enable.isLogicUndefined() || reset.isLogicUndefined())
+         {
+            auto nextstate = wirestate::undefined();
+            for (auto i = 0u; i < element->outputs.size(); i++)
+            {
+               auto state = sys->getwirestate(element->outputs[i]);
+               if (state.logicstate() != nextstate.logicstate())
+               {
+                  sys->setwirestate(element->outputs[i], nextstate, newstable);
+               }
+            }
+         }
+         else if (reset.isLogicHigh())
+         {
+            auto nextstate = wirestate::low();
+            for (auto i = 0u; i < element->outputs.size(); i++)
+            {
+               auto state = sys->getwirestate(element->outputs[i]);
+               if (state.logicstate() != nextstate.logicstate())
+               {
+                  sys->setwirestate(element->outputs[i], nextstate, newstable);
+               }
+            }
+         }
+         else if (enable.isLogicHigh())
+         {
+            for (auto i = 0u; i < element->outputs.size(); i++)
+            {
+               auto state = sys->getwirestate(element->outputs[i]);
+               auto nextstate = sys->getwirestate(element->inputs[2 + i]);
+               if (state.logicstate() != nextstate.logicstate())
+               {
+                  sys->setwirestate(element->outputs[i], nextstate, newstable);
+               }
+            }
+         }
+      };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::gatedlatch)

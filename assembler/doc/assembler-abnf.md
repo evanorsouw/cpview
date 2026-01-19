@@ -11,7 +11,6 @@ operand                = immediate /            ; #$12,#$1234
                          direct /               ; $1234
                          stack-relative /       ; SP+$23
                          direct-indexed /       ; $1234+X
-                         pc-relative            ; PC+$23
                          indirect /             ; [$1234]
                          indexed-indirect /     ; [$1234+X]
                          register-indirect /    ; [X]
@@ -22,7 +21,7 @@ register               = "A" / "X" / "Y" / "F"
 direct                 = address-expr
 stack-relative         = "SP" "+" address-expr
 direct-indexed         = address-expr reg_offset
-pc-relative            = "PC" "+" address-expr
+pc-relative            = "PC" ( "+" / "-" ) address-expr
 indirect               = "[" address-expr "]"
 indexed-indirect       = "[" address-expr reg_offset "]"
 register-indirect      = "[" index-reg "]"

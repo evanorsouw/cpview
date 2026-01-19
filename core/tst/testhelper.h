@@ -11,13 +11,13 @@
 
 namespace sim {
 
-	std::vector<wirestate> stringToWirestate(std::string states, bool invert = false);
+   std::vector<wirestate> stringToWirestate(std::string states, bool invert = false);
 
-	std::string wirestateToString(std::vector<wirestate> wirestates, bool invert = false);
+   std::string wirestateToString(std::vector<wirestate> wirestates, bool invert = false);
 
-	vector stringToVector(sim::system sys, std::string wireStates);
+   vector stringToVector(sim::system sys, std::string wireStates);
 
-	std::string vectorToString(sim::vector v);
+   std::string vectorToString(sim::vector v);
 
 }
 

@@ -7,9 +7,9 @@
 
 TEST(clockenable_test, xxx)
 {
-    // arrange
+   // arrange
 
-    // act
-    
-    // assert
+   // act
+
+   // assert
 }
