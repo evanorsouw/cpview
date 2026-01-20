@@ -22,6 +22,13 @@ namespace shared
         return copy;
     }
 
+    inline std::string toupper(const std::string& s)
+    {
+        auto copy = s;
+        std::for_each(copy.begin(), copy.end(), [](char& c) { c = std::toupper(c); });
+        return copy;
+    }
+
 }
 
 #endif

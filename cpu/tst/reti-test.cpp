@@ -16,8 +16,8 @@ TEST(jmp_tests, reti_cycles)
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x7FF, FLAGS_NZ);  // F
-   ram.setword(0x7FE, 0x10);      // PCH
-   ram.setword(0x7FD, 0x04);      // PCL
+   ram.setword(0x7FE, 0x04);      // PCL
+   ram.setword(0x7FD, 0x10);      // PCH
 
    const int cycles_mov_sp = 3;
 
@@ -41,8 +41,8 @@ TEST(jmp_tests, reti)
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x7FF, FLAGS_NZ);  // F
-   ram.setword(0x7FE, 0x10);      // PCH
-   ram.setword(0x7FD, 0x04);      // PCL
+   ram.setword(0x7FE, 0x04);      // PCL
+   ram.setword(0x7FD, 0x10);      // PCH
 
    // act
    executeTillEnd(cpu, ram,
@@ -64,8 +64,8 @@ TEST(jmp_tests, reti_no_sideeffects)
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x7FF, FLAGS_NZ);  // F
-   ram.setword(0x7FE, 0x10);      // PCH
-   ram.setword(0x7FD, 0x0E);      // PCL
+   ram.setword(0x7FE, 0x0E);      // PCL
+   ram.setword(0x7FD, 0x10);      // PCH
 
    // act
    executeTillEnd(cpu, ram,

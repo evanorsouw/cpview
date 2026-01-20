@@ -42,6 +42,110 @@ bool Assembler::assemble(std::string assembly)
    return true;
 }
 
+uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t address, std::ostream& dst)
+{
+   auto relpc = address - section.offset();
+   auto opcode = section.data()[relpc];
+   auto it = std::find_if(_instructions.begin(), _instructions.end(), [&](const instruction& ins) {
+      return ins.opcode == opcode;
+      });
+   dst << std::hex << std::uppercase << std::setfill('0');
+   if (it == _instructions.end())
+   {
+      dst << "???";
+      return address + 1;
+   }
+   dst << shared::toupper(it->mnemonic);
+
+   auto o1 = section.data()[relpc + 1];
+   auto o2 = section.data()[relpc + 2];
+   if (!it->operand1.empty())
+   {
+      dst << " ";
+      disassemble(it->operand1, o1, o2, address + 1, dst);
+   }
+   if (!it->operand2.empty())
+   {
+      dst << ", ";
+      disassemble(it->operand2, o1, o2, address + 1, dst);
+   }
+   return address;
+}
+
+void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, uint64_t pc, std::ostream &dst)
+{
+   if (shared::iequals(operand, "x"))
+   {
+      dst << "X";
+      return;
+   }
+   if (shared::iequals(operand, "y"))
+   {
+      dst << "Y";
+      return;
+   }
+   if (shared::iequals(operand, "a"))
+   {
+      dst << "A";
+      return;
+   }
+   if (shared::iequals(operand, "sp"))
+   {
+      dst << "SP";
+      return;
+   }
+   if (shared::iequals(operand, "f"))
+   {
+      dst << "F";
+      return;
+   }
+   if (shared::iequals(operand, "all"))
+   {
+      dst << "ALL";
+      return;
+   }
+   if (operand== "#8")
+   {
+      dst << "#$" << std::setw(2) << (uint32_t)o1;
+      return;
+   }
+   if (operand== "#16")
+   {
+      dst << "#$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2;
+      return;
+   }
+   if (shared::iequals(operand, "16"))
+   {
+      dst << "$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2;
+      return;
+   }
+   if (shared::iequals(operand, "[16]"))
+   {
+      dst << "[$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "]";
+      return;
+   }
+   if (shared::iequals(operand, "pc+8"))
+   {
+      dst << "$" << std::setw(2) << pc + (int8_t)o1;
+      return;
+   }
+   if (shared::iequals(operand, "sp+8"))
+   {
+      dst << "SP+" << std::setw(2) << (int32_t)o1;
+      return;
+   }
+   if (shared::iequals(operand, "16+x"))
+   {
+      dst << "$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "+X";
+      return;
+   }
+   if (shared::iequals(operand, "16+y"))
+   {
+      dst << "$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "+Y";
+      return;
+   }
+}
+
 bool Assembler::error(std::string msg)
 {
    _errormsg = "@" + std::to_string(_tok->lineno()) + ":" + std::to_string(_tok->column()) + ": " + msg;
@@ -265,7 +369,7 @@ bool Assembler::parseOperand(operand& op)
    }
    if (_tok->match("SP"))
    {
-      if (!_tok->trymatch("+"))
+      if (!_tok->match("+"))
       {
          op.type = "SP";
          return true;
@@ -484,15 +588,15 @@ bool Assembler::parseAddressExpression(int64_t& value)
    if (!parsePrimaryAddress(value))
       return false;
 
-   if (_tok->trymatch("+") || _tok->trymatch("-"))
-   {
-      bool negate = _tok->trymatch("-");
-      _tok->advance();
-      int64_t offset;
-      if (!parsePrimaryAddress(offset))
-         return false;
-      value += negate ? (-offset) : offset;
-   }
+   //if (_tok->trymatch("+") || _tok->trymatch("-"))
+   //{
+   //   bool negate = _tok->trymatch("-");
+   //   _tok->advance();
+   //   int64_t offset;
+   //   if (!parsePrimaryAddress(offset))
+   //      return false;
+   //   value += negate ? (-offset) : offset;
+   //}
    return true;
 }
 

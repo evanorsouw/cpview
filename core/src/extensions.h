@@ -143,6 +143,25 @@ namespace sim
       return vector(v.system(), wireids);
    }
 
+   /* @brief create a new vector where the MSB is repeated to create a larger vector.
+    * @param n the total size of the new vector (must be >= than the size of the current vector).
+    * @returns a new sign-extended vector.
+    */
+   template<is_wire_like T>
+   vector signextend(const T& w, uint32_t n)
+   {
+      if (n < 1)
+         throw std::invalid_argument("cannot extend wire to less then 1");
+
+      std::vector<uint32_t> wireids;
+      wireids.push_back(w.q().id());
+      for (auto i = 1u; i < n; ++i)
+      {
+         wireids.push_back(w.q().id());
+      }
+      return vector(w.system(), wireids);
+   }
+
    /* @brief create a new vector from the subset of input. e.g. sub(2,3) returns a vector with bits [4,3,2]
     * @param start bit-index of first lsb bit
     * @param len number of bits to take.
@@ -213,11 +232,11 @@ namespace sim
     vector prepend(const vector& v) const; \
     vector prepend(const wire& w) const; \
     vector extend(uint32_t n) const; \
+    vector signextend(uint32_t n) const;
 
 /* @brief macro to be inserted into the class that behaves like a vector */
 #define VECTOR_EXTENSIONS_DECL() \
     WIRE_EXTENSIONS_DECL() \
-    vector signextend(uint32_t n) const; \
     vector sub(uint32_t offset, uint32_t len) const;
 
 /* @brief macro to be inserted behind the class definition for classes that have the WIRE_EXTENSIONS_DECL() included.
@@ -228,14 +247,14 @@ namespace sim
     inline sim::vector TYPE##::append(const sim::wire& w) const { return sim::append(w, *this); } \
     inline sim::vector TYPE##::prepend(const sim::vector& v) const { return sim::append(*this, v); } \
     inline sim::vector TYPE##::prepend(const sim::wire& w) const { return sim::append(*this, w); } \
-    inline sim::vector TYPE##::extend(uint32_t n) const { return sim::extend(*this, n); }
+    inline sim::vector TYPE##::extend(uint32_t n) const { return sim::extend(*this, n); } \
+    inline sim::vector TYPE##::signextend(uint32_t n) const { return sim::signextend(*this, n); } \
 
  /* @brief macro to be inserted behind the class definition for classes that have the VECTOR_EXTENSIONS_DECL() included.
   * @param TYPE the fully qualified name of the class
   */
 #define VECTOR_EXTENSIONS_IMPL(TYPE) \
     WIRE_EXTENSIONS_IMPL(TYPE) \
-    inline sim::vector TYPE##::signextend(uint32_t n) const { return sim::signextend(*this, n); } \
     inline sim::vector TYPE##::sub(uint32_t offset, uint32_t len) const { return sim::sub(*this, offset, len); }
 
 #endif

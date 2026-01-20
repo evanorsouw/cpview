@@ -9,7 +9,9 @@
 #include "part.h"
 #include "system.h"
 #include "vector.h"
+#include "vectorconnector.h"
 #include "wire.h"
+#include "wireconnector.h"
 
 namespace cpview
 {
@@ -32,19 +34,26 @@ namespace cpview
 		sim::mux _out;
 		sim::mux _cout;
 		sim::mux _vout;
+		sim::vectorconnector _left;
+		sim::vectorconnector _right;
+		sim::wireconnector _cin;
 
 	public:
 		alu(const alu& rhs) = default;
 		alu(const sim::system &sys, uint32_t width) : alu(sys, "", width) {}
 		alu(const sim::system &sys, const std::string &name, uint32_t width) : alu(name, sim::vector(sys, width), sim::vector(sys, width), sys.undefined(), sim::vector(sys, 4)) {}
 		alu(const sim::vector &l, const sim::vector &r, const sim::wire &cin, const sim::vector &func) : alu("", l, r, cin, func) {}
-		alu(const std::string &name, const sim::vector &a, const sim::vector &b, const sim::wire &cin, const sim::vector &func);
+		alu(const std::string &name, const sim::vector &l, const sim::vector &r, const sim::wire &cin, const sim::vector &func);
 
-		alu& setfunc(const sim::vector &func);
+		alu& setl(const sim::vector& l);
+		alu& setr(const sim::vector& r);
+		alu& setcin(const sim::wire& cin);
+		alu& setfunc(const sim::vector& func);
 
-		sim::vector q() const { return _out.q(); }
-		sim::wire cout() const { return _cout.q()[0]; }
-		sim::wire vout() const { return _vout.q()[0]; }
+		sim::vector q() const { return _out; }
+		sim::wire cout() const { return _cout[0]; }
+	
+		sim::wire vout() const { return _vout[0]; }
 
 		operator sim::vector() const { return q(); }
 	};

@@ -121,11 +121,11 @@ namespace cpview
       sim::vector func() const { return getUCodeVector("func"); }
       sim::wire aluoe() const { return getUCodeWire("aluoe"); }
       sim::vector alul() const { return getUCodeVector("alul"); }
-      sim::vector alur() const { return getUCodeVector("alur"); }
       sim::wire srce() const { return getUCodeWire("srce"); }
       sim::wire srcf() const { return getUCodeWire("srcf"); }
+      sim::vector srcz() const { return getUCodeVector("srcz"); }
       sim::wire load() const { return getUCodeWire("load"); }
-      sim::wire nexte() const { return getUCodeWire("nexte"); }
+      sim::wire nxte() const { return getUCodeWire("nxte"); }
       sim::vector ujmp() const { return getUCodeVector("ujmp"); }
 
       sim::wire enclkpch() const { return getUCodeWire("clkpch") & !_isr; }

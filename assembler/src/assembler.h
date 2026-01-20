@@ -5,6 +5,7 @@
 #include <vector>
 #include <map>
 
+#include <section.h>
 #include <tokenizer.h>
 #include <ucodeparser.h>
 
@@ -13,40 +14,13 @@ namespace assembler
 
    class Assembler
    {
+   public:
    private:
-      class Section
-      {
-      private:
-         uint64_t _offset;
-         std::vector<uint8_t> _data;
-
-      public:
-         Section(uint64_t offset) { _offset = offset; }
-
-         bool add(uint8_t b)
-         {
-            if (_offset + _data.size() >= 0x10000)
-               return false;
-            _data.push_back(b);
-            return true;
-         }
-
-         /* @returns the offset where this section starts */
-         uint64_t offset() const { return _offset; }
-
-         /* @returns the data placed at offset */
-         const std::vector<uint8_t>& data() const { return _data; }
-
-         /* @returns the next free addres in this section */
-         uint64_t address() const { return _offset + _data.size(); }
-      };
-
       struct operand
       {
          std::string type;
          uint16_t value = 0;
       };
-
 
    private:
       std::string _ucodespec;
@@ -66,6 +40,14 @@ namespace assembler
        * @returns true on success
        */
       bool assemble(std::string assembly);
+
+      /* @brief disassemble an instruction
+       * @param section the section that contains the data to disassemble
+       * @param address the address to disassemble
+       * @param dst disassemble to this stream
+       * @return the address of the next instruction
+       */
+      uint64_t disassemble(const Section& section, uint64_t address, std::ostream &dst);
 
       const std::vector<Section>& sections() const { return _sections; }
       const std::string& errormsg() const { return _errormsg; }
@@ -102,6 +84,7 @@ namespace assembler
       bool getIdentifier(const std::string& id, int64_t& value);
       bool inRange(int64_t v, int64_t min, int64_t max) { return v >= min && v <= max; }
       bool isMatchingOperand(const std::string& expected, const std::string& actual);
+      void disassemble(const std::string& operand, uint8_t hi, uint8_t lo, uint64_t pc, std::ostream& dst);
    };
 
 }

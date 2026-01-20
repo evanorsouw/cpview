@@ -119,6 +119,17 @@ int main()
          << " M:" << ashex(cpu.udecoder()._addrmux.selector()) << " C:" << cpu.udecoder().cond()
          << " base:" << ashex(cpu.baseaddr()) << " off:" << ashex(cpu.addroff()) << " add:" << ashex(cpu.nextadd()) << " next:" << ashex(cpu.nextaddr())
          << std::endl;
+      if (cpu.load())
+      {
+         auto pc = cpu.addrbus().getvalue(-1);
+         assembler::Section section(pc);
+         for (int i = 0; i < 3; ++i)
+         {
+            section.add((uint8_t)ram.getword(pc + i));
+         }
+         assembler.disassemble(section, pc, std::cout);
+         std::cout << "\n";
+      }
       irq = wirestate::high();
       if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
       {

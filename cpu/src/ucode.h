@@ -36,17 +36,17 @@ namespace cpview
          /* 13 */ { "srcxy",{"nxt","bus","alu"} },
          /* 15 */ { "srcat",{"nxt","bus","alu"} },
          /* 17 */ { "srcnext",{"nxt","ea"} },
-         /* 18 */ { "carry",{"0","1","flg"} },
+         /* 18 */ { "carry",{"0","1","c","n"} },
          /* 20 */ { "func",{"l","r","and","or","xor","not","adc","sbc","shl","shr"} },
          /* 24 */ { "aluoe",{"0","1"} },
-         /* 25 */ { "alul",{"pch","pcl","sph","spl","xh","xl","yh","yl","a","flg"} },
-         /* 29 */ { "alur",{"bus","0","1","-1"} },
+         /* 25 */ { "alul",{"pch","pcl","sph","spl","xh","xl","yh","yl","a","flg", "0", "-1"}},
          /* 31 */ { "srce",{"e","bus"} },
+         /* 42 */ { "nxte",{"0","1"} },
          /* 32 */ { "srcf",{"alu","bus"} },
+         /* 32 */ { "srcz",{"alu","bus", "xz", "yz"}},
          /* 33 */ { "ujmp",{"0","1","2","3","4","5","6","7","-8","-7","-6","-5","-4","-3","-2","-1"} },
          /* 37 */ { "ucond",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
          /* 41 */ { "load",{"0","1"} },
-         /* 42 */ { "nexte",{"0","1"} },
 
          /* 43 */ { "clkpch",{"0","1"} },
          /* 44 */ { "clkpcl",{"0","1"} },
@@ -108,13 +108,12 @@ namespace cpview
       ucode& func(const char* sel) { return addMaskToStep(getmask("func", sel)); }
       ucode& aluoe() { return addMaskToStep(getmask("aluoe", "1")); }
       ucode& alul(const char* sel) { return addMaskToStep(getmask("alul", sel)); }
-      ucode& alur(int value) { return alur(std::to_string(value).c_str()); }
-      ucode& alur(const char* sel) { return addMaskToStep(getmask("alur", sel)); }
       ucode& srce(const char* sel) { return addMaskToStep(getmask("srce", sel)); }
       ucode& srcf(const char* sel) { return addMaskToStep(getmask("srcf", sel)); }
+      ucode& srcz(const char* sel) { return addMaskToStep(getmask("srcz", sel)); }
       ucode& ujmp(int offset) { return addMaskToStep(getmask("ujmp", std::to_string(offset).c_str())); }
       ucode& load() { return addMaskToStep(getmask("load", "1")); }
-      ucode& nexte(int e) { return addMaskToStep(getmask("nexte", std::to_string(e).c_str())); }
+      ucode& nexte(int e) { return addMaskToStep(getmask("nxte", std::to_string(e).c_str())); }
 
       /* @brief enable 1 up to 5 clocks in this step
        * @param c1 name of clock to enable

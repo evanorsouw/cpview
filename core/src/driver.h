@@ -26,6 +26,21 @@ namespace sim
    public:
       driver(const driver& rhs) = default;
 
+      /* @brief Construct an unconnected driver with a specific size
+       * @param sys the system to attach to
+       * @param size the size of the driver in bits
+       * @param type the driver output type
+       */
+      driver(const sim::system &sys, uint32_t size, outputtype type = outputtype::PushPull) : driver(sys, "", size, type) {}
+
+      /* @brief Construct an unconnected driver with a specific size
+       * @param sys the system to attach to
+       * @param name the symbolic name for diagnostic purposes
+       * @param size the size of the driver in bits
+       * @param type the driver output type
+       */
+      driver(const sim::system &sys, const std::string &name, uint32_t size, outputtype type = outputtype::PushPull);
+
       /* @brief Construct a driver for a single wire
        * @param input the input to buffer
        * @param type the driver output type
@@ -78,6 +93,13 @@ namespace sim
    private:
       std::function<void(systemstate*, const elementstate*)> process();
    };
+}
+
+inline sim::driver::driver(const sim::system &sys, const std::string &name, uint32_t size, outputtype type)
+   : element(sys.state(), name, 0, size + 1, size, false, process())
+{
+   auto data = new driverdata();
+   data->type = type;
 }
 
 inline sim::driver::driver(const std::string& name, const vector& inputs, outputtype type)

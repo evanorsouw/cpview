@@ -73,7 +73,6 @@ namespace sim
        */
       mux& setin(std::initializer_list<vector> inputs);
 
-
       /* @brief Connect an input vector to 1 multiplexer input
        * @param idx the multiplexer input to assign
        * @param inputs the input vector to connect to this input.

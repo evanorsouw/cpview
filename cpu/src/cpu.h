@@ -22,7 +22,6 @@ namespace cpview
          NEXTADDR,
          ADDROFF,
          ALUL,
-         ALUR,
          ALU,
          CIN,
          COUT,
@@ -38,7 +37,7 @@ namespace cpview
    private:
       cpview::udecoder _udecoder;
       sim::bus _databus;
-      sim::vector _addrbus;
+      sim::driver _addrbus;
       sim::wire _rd;
       sim::wire _wr;
       std::vector<sim::vector> _internals;
@@ -73,7 +72,6 @@ namespace cpview
       sim::vector nextaddr() const { return _internals[internal::NEXTADDR]; }
       sim::vector addroff() const { return _internals[internal::ADDROFF]; }
       sim::vector alul() const { return _internals[internal::ALUL]; }
-      sim::vector alur() const { return _internals[internal::ALUR]; }
       sim::vector alu() const { return _internals[internal::ALU]; }
       sim::vector cin() const { return _internals[internal::CIN]; }
       sim::vector cout() const { return _internals[internal::COUT]; }

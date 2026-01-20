@@ -40,7 +40,7 @@ TEST(flag_tests, sei)
       ".org $1000\n"
       "mov a,#1\n"
       "sei\n"
-      "nop\n"     // sei being a 1-cycle instruction is only visible after an extra clock
+      "nop\n"     // sei combines final load with additional actions
    );
 
    // assert

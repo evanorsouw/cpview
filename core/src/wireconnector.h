@@ -34,6 +34,11 @@ namespace sim
        */
       wireconnector(const sim::system& sys, const std::string& name) : gate(sys.state(), name, 0, 1, 1, false, process()) {}
 
+      /* @brief construct a connector instance from a source.
+       * @param w the number wire to be used as input
+       */
+      wireconnector(const sim::wire& wire) : wireconnector(wire.system(), "") { connect(wire); }
+
       /* @brief connect a source wire to this connector. Any previous source
        * is disconnected.
        * @param source the wire to connect

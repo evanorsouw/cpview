@@ -80,6 +80,8 @@ namespace sim
       /* @brief cast-way to get non inverted the output */
       operator wire() const { return q(); }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(systemstate*, const elementstate*)> process();
    };
@@ -114,5 +116,6 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::dff
       };
 }
 
+WIRE_EXTENSIONS_IMPL(sim::dff)
 
 #endif

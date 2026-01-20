@@ -25,6 +25,11 @@ namespace sim
        */
       vectorconnector(const sim::system& sys, uint32_t width) : vectorconnector(sys, "", width) {}
 
+      /* @brief construct a connector instance from a source.
+       * @param v the vector to be used as input
+       */
+      vectorconnector(const sim::vector& v) : vectorconnector(v.system(), "", v.size()) { connect(v); }
+
       /* @brief construct a connector instance for N bits with a name.
        * @param sys the clock system to use
        * @param name the symbolic name of this instance for reporting purposes.
@@ -61,6 +66,8 @@ namespace sim
        */
       wire operator[](uint32_t idx) const;
 
+      VECTOR_EXTENSIONS_DECL();
+
    private:
       std::function<void(systemstate*, const elementstate*)> process();
    };
@@ -92,6 +99,8 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::vec
          }
       };
 }
+
+VECTOR_EXTENSIONS_IMPL(sim::vectorconnector);
 
 #endif
 
