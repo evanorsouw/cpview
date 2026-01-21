@@ -65,10 +65,10 @@ namespace sim
       /** Get the symbolic name for this element assigned during creation */
       const std::string& name() const;
 
-      /** @return the number of inputs for this element */
+      /** @return the total number of input bits for this element */
       uint32_t getninputs() const;
 
-      /** @return the number of outputs for this element */
+      /** @return the total number of output bits for this element */
       uint32_t getnoutputs() const;
 
       /* @brief convenience method, returns an always low wire */

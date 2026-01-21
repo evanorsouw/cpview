@@ -13,6 +13,11 @@ namespace sim
 {
    class system;
 
+   /* @brief element that multiplexes multiple input vectors onto 1 output vector. 
+    * Inputs are 2 or more input vectors with identical size. A selector input
+    * defines how many inputs are allowed (e.g. 2 bit selector = 4 inputs). The
+    * value of the selector states which input is passed on to the output.
+    */
    class mux : public element
    {
    public:
