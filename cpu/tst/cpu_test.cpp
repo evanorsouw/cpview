@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <fstream>
 #include <filesystem>
+#include <cstdlib>
 
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
@@ -14,12 +15,31 @@
 
 using namespace cpview;
 
+static std::string readFileToString(const std::filesystem::path& p)
+{
+    std::ifstream f(p);
+    if (!f)
+        return std::string();
+    return std::string((std::istreambuf_iterator<char>(f)), {});
+}
+
 static std::string getCPUUCode()
 {
-    auto pwd = std::filesystem::current_path();
-    std::string ucode_filename = "../../../../../cpu/ucode.json";
-    std::ifstream uf(ucode_filename);
-    return std::string((std::istreambuf_iterator<char>(uf)), {});
+    namespace fs = std::filesystem;
+    fs::path pwd = fs::current_path();
+
+    // Walk upwards and look for cpu/ucode.json relative to each ancestor
+    for (fs::path p = pwd; ; p = p.parent_path())
+    {
+        fs::path candidate = p / "cpu" / "ucode.json";
+        if (fs::exists(candidate))
+        {
+            auto s = readFileToString(candidate);
+            if (!s.empty()) return s;
+        }
+        if (p == p.root_path()) break;
+    }
+    return std::string();
 }
 
 static cpu createCPUWithIRQ(const sim::wire irq)

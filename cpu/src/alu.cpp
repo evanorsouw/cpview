@@ -1,5 +1,5 @@
 
-#include <digitalsim.h>
+#include "digitalsim.h"
 #include "alu.h"
 #include "adder.h"
 #include "extensions.h"

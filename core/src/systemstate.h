@@ -2,8 +2,10 @@
 #ifndef _SYSTEMSTATE_H_
 #define _SYSTEMSTATE_H_
 
+#include <iomanip>
 #include <memory>
 #include <random>
+#include <sstream>
 #include <vector>
 
 #include "elementstate.h"
@@ -94,9 +96,9 @@ inline void sim::systemstate::registerelement(std::shared_ptr<elementstate> elem
 
    if (element->name.empty() || element->name[0] == '/')
    {
-      char tmp[20];
-      sprintf_s(tmp, sizeof(tmp), "unnamed%04d", element->id);
-      element->name = tmp;
+      std::stringstream ss;
+      ss << "unnamed" << std::setfill('0') << std::setw(4) << element->id;
+      element->name = ss.str();
    }
    else
    {

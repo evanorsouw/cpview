@@ -23,6 +23,6 @@
 #include "vectorconnector.h"
 #include "wireconnector.h"
 
-#include "parts\clockenable.h"
+#include "parts/clockenable.h"
 
 #endif

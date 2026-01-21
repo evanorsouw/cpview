@@ -57,7 +57,7 @@ namespace cpview
       /* @brief connect the irq input */
       cpu& irq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
 
-      const udecoder& udecoder() const { return _udecoder; }
+      const cpview::udecoder& udecoder() const { return _udecoder; }
       sim::vector addrbus() const { return _addrbus; }
       sim::bus databus() const { return _databus; }
       sim::wire rd() const { return _rd; }

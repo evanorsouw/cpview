@@ -77,8 +77,8 @@ TEST(mux_tests, select_selector_undefined)
 {
    sim::system sys;
 
-   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "????");
-   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "????");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.undefined(), sys.low()), "....");
+   mux_select(sim::mux(sys, 4, 2), { 1,2,3,4 }, sim::vector(sys.low(), sys.undefined()), "....");
 }
 
 TEST(mux_tests, select_input_undefined)
@@ -128,6 +128,6 @@ TEST(mux_tests, stream_out)
    ss << m;
 
    // assert
-   ASSERT_EQ(ss.str(), "???(?)???(?)000(0)111(7)");
+   ASSERT_EQ(ss.str(), "...(?)...(?)000(0)111(7)");
 }
 

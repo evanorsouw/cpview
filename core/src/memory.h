@@ -2,8 +2,8 @@
 #ifndef _MEMORY_H_
 #define _MEMORY_H_
 
+#include <cstring>
 #include <iostream>
-#include <memory>
 #include <string>
 
 #include "element.h"

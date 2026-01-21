@@ -262,7 +262,7 @@ TEST(lor_tests, stream_out)
    ss << gate;
 
    // assert
-   ASSERT_EQ(ss.str(), "??01");
+   ASSERT_EQ(ss.str(), "..01");
 }
 
 

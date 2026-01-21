@@ -41,8 +41,8 @@ TEST(tff_tests, process)
    verifyProcess(wirestate::low(), wirestate::high(), "llLhhHll");
    verifyProcess(wirestate::high(), wirestate::low(), "hhhhhhhh");
    verifyProcess(wirestate::high(), wirestate::high(), "hhHllLhh");
-   verifyProcess(wirestate::low(), wirestate::undefined(), "??????ll");
-   verifyProcess(wirestate::high(), wirestate::undefined(), "??????hh");
+   verifyProcess(wirestate::low(), wirestate::undefined(), "......ll");
+   verifyProcess(wirestate::high(), wirestate::undefined(), "......hh");
 }
 
 TEST(tff_tests, stream_out)

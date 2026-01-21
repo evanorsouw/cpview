@@ -5,13 +5,7 @@
 #include <iostream>
 #include <string>
 
-#include "mux.h"
-#include "part.h"
-#include "system.h"
-#include "vector.h"
-#include "vectorconnector.h"
-#include "wire.h"
-#include "wireconnector.h"
+#include "digitalsim.h"
 
 namespace cpview
 {

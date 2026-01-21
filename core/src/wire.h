@@ -46,7 +46,7 @@ namespace sim
       bool operator==(const wire& rhs) const { return _id == rhs._id; }
 
       /* @returns the system used by this wire.*/
-      system system() const;
+      sim::system system() const;
 
       /* @return the id associated with this wire */
       std::uint32_t id() const { return _id; }
@@ -74,6 +74,7 @@ inline sim::system sim::wire::system() const
    return sim::system(_systemstate);
 }
 
+#include "extensions_impl.h"
 WIRE_EXTENSIONS_IMPL(sim::wire)
 
 #endif

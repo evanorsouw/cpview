@@ -21,7 +21,7 @@ TEST(vectorconnector_tests, construction_default)
    EXPECT_EQ(vc.name(), "unnamed0000");
    std::stringstream ss;
    ss << vc.q();
-   EXPECT_EQ(ss.str(), "???(?)");
+   EXPECT_EQ(ss.str(), "...(?)");
 }
 
 TEST(vectorconnector_tests, construction_with_name)

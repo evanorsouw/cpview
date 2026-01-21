@@ -2,39 +2,6 @@
 #include "testhelper.h"
 #include "wirestate.h"
 
-//std::vector<sim::wirestate> sim::stringToWirestate(std::string states, bool invert)
-//{
-//    std::vector<wirestate> expandedStates;
-//    for (auto it = states.begin(); it != states.end(); ++it)
-//    {
-//        switch (*it)
-//        {
-//        case '?':
-//            expandedStates.push_back(wirestate::undefined());
-//            break;
-//        case 'x':
-//            expandedStates.push_back(wirestate::shorted());
-//            break;
-//        case '-':
-//            expandedStates.push_back(wirestate::open());
-//            break;
-//        case 'l':
-//            expandedStates.push_back(invert ? wirestate::high() : wirestate::low());
-//            break;
-//        case 'h':
-//            expandedStates.push_back(invert ? wirestate::low() : wirestate::high());
-//            break;
-//        case 'L':
-//            expandedStates.push_back((invert ? wirestate::high() : wirestate::low()).transitionSet());
-//            break;
-//        case 'H':
-//            expandedStates.push_back((invert ? wirestate::low() : wirestate::high()).transitionSet());
-//            break;
-//        }
-//    }
-//    return expandedStates;
-//}
-
 std::string sim::wirestateToString(std::vector<sim::wirestate> wirestates, bool invert)
 {
    std::string states;
@@ -53,7 +20,7 @@ std::string sim::wirestateToString(std::vector<sim::wirestate> wirestates, bool 
       else if (it->isOpen())
          states += "-";
       else if (it->isLogicUndefined())
-         states += "?";
+         states += ".";
    }
    return states;
 }

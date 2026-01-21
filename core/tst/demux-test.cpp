@@ -66,9 +66,9 @@ TEST(demux_tests, select_selector_undefined)
    sim::system sys;
 
    demux_select(sim::demux(sys, 4, 2), sim::vector::fromLiteral(sys, 4, 0b1111), stringToVector(sys, "xl"),
-      "????????????????");
+      "................");
    demux_select(sim::demux(sys, 4, 2), sim::vector::fromLiteral(sys, 4, 0b1111), stringToVector(sys, "hx"),
-      "????????????????");
+      "................");
 }
 
 TEST(demux_tests, select_input_undefined)

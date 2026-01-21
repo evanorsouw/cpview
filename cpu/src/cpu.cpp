@@ -1,10 +1,9 @@
 
-#include <tokenizer.h>
+#include "tokenizer.h"
 
 #include "alu.h"
 #include "cpu.h"
 #include "digitalsim.h"
-#include "ucodeparser.h"
 #include "ucodeparser.h"
 
 using namespace sim;

@@ -52,7 +52,7 @@ uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t addr
    dst << std::hex << std::uppercase << std::setfill('0');
    if (it == _instructions.end())
    {
-      dst << "???";
+      dst << "...";
       return address + 1;
    }
    dst << shared::toupper(it->mnemonic);

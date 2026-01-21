@@ -266,6 +266,6 @@ TEST(land_tests, stream_out)
    ss << gate;
 
    // assert
-   ASSERT_EQ(ss.str(), "??101");
+   ASSERT_EQ(ss.str(), "..101");
 }
 

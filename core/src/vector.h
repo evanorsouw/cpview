@@ -9,9 +9,9 @@
 #include <vector>
 
 #include "elementdata.h"
+#include "extensions.h"
 #include "systemstate.h"
 #include "uint128.h"
-#include "extensions.h"
 
 namespace sim
 {
@@ -58,7 +58,7 @@ namespace sim
       vector(const std::initializer_list<wire>& inputs);
 
       /* @return the system associated with this element */
-      system system() const;
+      sim::system system() const;
 
       /* @retrun true if this vector is has the same set of wires as another vector */
       bool operator==(const vector& rhs) const { return _wireids == rhs._wireids; }
@@ -240,6 +240,7 @@ inline const sim::wire sim::vector::operator [](uint32_t idx) const
    return wire(_systemstate, _wireids[idx]);
 }
 
+#include "extensions_impl.h"
 VECTOR_EXTENSIONS_IMPL(sim::vector)
 
 #endif

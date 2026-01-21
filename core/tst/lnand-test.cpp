@@ -266,6 +266,6 @@ TEST(lnand_tests, stream_out)
    ss << gate;
 
    // assert
-   ASSERT_EQ(ss.str(), "??010");
+   ASSERT_EQ(ss.str(), "..010");
 }
 

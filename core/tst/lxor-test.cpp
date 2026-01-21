@@ -262,5 +262,5 @@ TEST(lxor_tests, stream_out)
    ss << gate;
 
    // assert
-   ASSERT_EQ(ss.str(), "??10");
+   ASSERT_EQ(ss.str(), "..10");
 }

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "digitalsim.h"
+#include "stringtool.h"
 
 namespace cpview
 {
@@ -205,13 +206,15 @@ namespace cpview
       }
       sim::uint128_t getmask(const char* field, const char* value) const
       {
-         auto itfield = std::find_if(_ucodefields.begin(), _ucodefields.end(), [&](ustepfield ip) {return !_strcmpi(ip.field, field); });
+         auto itfield = std::find_if(_ucodefields.begin(), _ucodefields.end(), [&](ustepfield ip) {
+            return shared::iequals(ip.field, field); 
+         });
          if (itfield == _ucodefields.end())
             throw std::runtime_error((std::string("step field='") + field + "' is unknown").c_str());
 
          for (auto i = 0; i < itfield->values.size(); ++i)
          {
-            if (!_strcmpi(itfield->values[i], value))
+            if (shared::iequals(itfield->values[i], value))
             {
                auto bits = (i & ~(~sim::uint128_t() << itfield->size)) << itfield->offset;
                return bits;
