@@ -1,4 +1,3 @@
-
 #include <memory>
 #include <string>
 #include "gtest/gtest.h"
@@ -8,6 +7,7 @@
 #include "jkff.h"
 #include "system.h"
 #include "testhelper.h"
+#include "vector.h"
 
 using namespace sim;
 
@@ -72,3 +72,86 @@ TEST(jkff_tests, stream_out)
    ASSERT_EQ(ss.str(), "0010");
 }
 
+TEST(jkff_tests, wire_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto ff0 = sim::jkff(sim::clock(sys, 2), sys.low(), sys.high()).setclk(clk);
+   auto ff1 = sim::jkff(sim::clock(sys, 2), sys.high(), sys.low()).setclk(clk);
+   sys.step(10);     // ff0.q => 0, ff1.q => 1
+
+   // act
+   auto v0 = ff0.extend(4);
+   auto v1 = ff1.extend(4);
+
+   // assert
+   EXPECT_EQ(v0.size(), 4u);
+   EXPECT_EQ(v0.getvalue().value(), 0);
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 1);
+}
+
+TEST(jkff_tests, wire_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto ff0 = sim::jkff(sim::clock(sys, 2), sys.low(), sys.high()).setclk(clk);
+   auto ff1 = sim::jkff(sim::clock(sys, 2), sys.high(), sys.low()).setclk(clk);
+   sys.step(10);     // ff0.q => 0, ff1.q => 1
+
+   // act
+   auto v0 = ff0.signextend(4);
+   auto v1 = ff1.signextend(4);
+
+   // assert
+   EXPECT_EQ(v0.size(), 4u);
+   EXPECT_EQ(v0.getvalue().value(), 0b0000);
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b1111);
+}
+
+TEST(jkff_tests, wire_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto ff0 = sim::jkff(sim::clock(sys, 2), sys.low(), sys.high()).setclk(clk);
+   auto ff1 = sim::jkff(sim::clock(sys, 2), sys.high(), sys.low()).setclk(clk);
+   sys.step(10);     // ff0.q => 0, ff1.q => 1
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v0 = ff0.append(va);
+   auto v1 = ff1.append(va);
+
+   // assert
+   EXPECT_EQ(v0.size(), 5u);
+   EXPECT_EQ(v0.getvalue().value(), 0b11010);
+   EXPECT_EQ(v1.size(), 5u);
+   EXPECT_EQ(v1.getvalue().value(), 0b11011);
+}
+
+TEST(jkff_tests, wire_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto ff0 = sim::jkff(sim::clock(sys, 2), sys.low(), sys.high()).setclk(clk);
+   auto ff1 = sim::jkff(sim::clock(sys, 2), sys.high(), sys.low()).setclk(clk);
+   sys.step(10);     // ff0.q => 0, ff1.q => 1
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v0 = ff0.prepend(vp);
+   auto v1 = ff1.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v0.size(), 5u);
+   EXPECT_EQ(v0.getvalue().value(), 0b01101);
+   EXPECT_EQ(v1.size(), 5u);
+   EXPECT_EQ(v1.getvalue().value(), 0b11101);
+}

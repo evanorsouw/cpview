@@ -73,6 +73,8 @@ namespace sim
 
       operator wire() const { return q(); }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(systemstate*, const elementstate*)> process();
    };
@@ -113,5 +115,7 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::tff
          }
       };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::tff)
 
 #endif

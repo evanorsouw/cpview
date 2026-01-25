@@ -90,6 +90,8 @@ namespace sim
       /* the cast-way to get the non inverted output of this flipflop */
       operator wire() const { return q(); }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(systemstate*, const elementstate*)> process();
    };
@@ -139,5 +141,7 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::jkf
          }
       };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::jkff)
 
 #endif
