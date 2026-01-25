@@ -63,6 +63,8 @@ namespace sim
       void stepTillClockedCondition(const wire& clk, std::function<bool()> condition);
       std::shared_ptr<systemstate> state() const;
 
+      void generateC(std::ostream& s) const;
+
    private:
       void processAllElements();
       void updateWireStatesForTime();
@@ -206,6 +208,12 @@ inline void sim::system::stepTillClockedCondition(const wire& clk, std::function
 inline std::shared_ptr<sim::systemstate> sim::system::state() const
 {
    return _state;
+}
+
+inline void sim::system::generateC(std::ostream& dst) const
+{
+   auto indent = 0;
+   dst << "";
 }
 
 inline void sim::system::processAllElements()

@@ -149,6 +149,8 @@ namespace sim
        * element
        */
       virtual std::function<void(systemstate*, const elementstate*)> process();
+
+      virtual void generateC(std::ostream& dst) const {}
    };
 }
 

@@ -1,5 +1,6 @@
 
 #include <filesystem>
+#include <functional>
 #include <iostream>
 #include <iomanip>
 #include <iterator>
@@ -47,7 +48,7 @@ std::string asbin(sim::vector v)
    return ss.str();
 }
 
-int main()
+void runCPU()
 {
    auto ucode_filename = "../../../../cpu/ucode.json";
    std::ifstream uf(ucode_filename);
@@ -139,3 +140,45 @@ int main()
       //sys.step(1);
    }
 }
+
+extern void step();
+extern void init(std::function<bool()> clk_getter);
+
+int main()
+{
+   //runCPU();
+
+   int steps = 0;
+   std::function<bool()> clock = [&]() { 
+      return (steps++ %10) >= 5; 
+   };
+   
+   init(clock);
+   while (true)
+   {
+      step();
+   }
+
+   sim::system sys;
+   sim::clock clk(sys, 20);
+
+   jkff f1(clk, sys.high(), sys.high());
+   jkff f2(clk, f1, f1);
+   auto jk3 = f1 & f2;
+   jkff f3(clk, jk3, jk3);
+   auto jk4 = jk3 & f3;
+   jkff f4(clk, jk4, jk4);
+
+   auto count = vector(f4, f3, f2, f1);
+   for (int i=0; i< 100; ++i)
+   {
+      std::cout << count << "\n";
+
+      sys.stepRisingEdges(clk);
+   }
+
+
+
+
+}
+
