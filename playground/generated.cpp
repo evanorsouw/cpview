@@ -1,96 +1,86 @@
 
-#include <cstdint>
-#include <cstring>
-#include <functional>
-#include <iostream>
+#include <string>
 
-#define OLD2MSK    0xC0
-#define CUR2MSK	   0x30
-#define LOGIC2     0x20
-#define CUR2TMSK   0xA0
-#define CUR2RISE   0x20
-#define CUR2FALL   0x80
-#define OLD1MSK    0x0C
-#define CUR1MSK	   0x03
-#define LOGIC1     0x02
-#define CUR1TMSK   0x0A
-#define CUR1RISE   0x02
-#define CUR1FALL   0x08
+uint8_t wires1[7];
+uint8_t wires2[7];
+uint8_t* wiresnow = wires1;
+uint8_t* wiresnxt = wires2;
+static bool stable;
 
-#define LOG0       0b01
-#define LOG1       0b10
-#define LOGX       0b11
-#define LOG_       0b00
-
-#define NWIRES     30
-
-uint8_t wires1[NWIRES/2];
-uint8_t wires2[NWIRES/2];
-uint8_t* now = wires1;
-uint8_t* nxt = wires2;
-bool stable;
-
-inline bool get(uint16_t idx)
+static inline int get(uint16_t idx)
 {
-   auto wires = now[idx / 2];
-   return (idx & 1) ? (wires & LOGIC2) : (wires & LOGIC1);
+   auto wires = wiresnow[idx / 2];
+   if (idx & 1)
+      return (wires & 0x20) ? 1 : 0;
+   return (wires & 0x02) ? 1 : 0;
 }
 
-inline bool rising(uint16_t idx)
+static inline int isrising(uint16_t idx)
 {
-   auto wires = now[idx / 2];
-   return (idx & 1) ? ((wires & CUR2TMSK) == CUR2RISE) : ((wires & CUR1TMSK) == CUR1RISE);
+   auto wires = wiresnow[idx / 2];
+   if (idx & 1)
+      return ((wires & 0xA0) == 0x20) ? 1 : 0;
+   return ((wires & 0x0A) == 0x02) ? 1 : 0;
 }
 
-inline void set(uint8_t *store, uint16_t idx, bool state)
+static inline int isfalling(uint16_t idx)
 {
-   uint8_t wires = nxt[idx / 2];
+   auto wires = wiresnow[idx / 2];
+   if (idx & 1)
+      return ((wires & 0xA0) == 0x80) ? 1 : 0;
+   return ((wires & 0x0A) == 0x08) ? 1 : 0;
+}
+
+static inline void set(uint8_t *wirestore, uint16_t idx, int state)
+{
+   uint8_t wires = wirestore[idx / 2];
    uint8_t wires2;
    if (idx & 1)
    {
-      wires2 = (wires & (~CUR2MSK)) | (state ? LOGIC2 : 0);
+      wires2 = (wires & (~0x30)) | (state ? 0x20 : 0);
    }
    else
    {
-      wires2 = (wires & (~CUR1MSK)) | (state ? LOGIC1 : 0);
+      wires2 = (wires & (~0x03)) | (state ? 0x02 : 0);
    }
    if (wires2 != wires)
    {
       stable = false;
-      store[idx / 2] = wires2;
+      wirestore[idx / 2] = wires2;
    }
 }
 
-inline void set(uint16_t idx, bool state)
+static inline void set(uint16_t idx, int state)
 {
-   return set(nxt, idx, state);
+   return set(wiresnxt, idx, state);
 }
 
-inline void set(uint16_t idx, uint8_t state)
+static inline void setstate(uint16_t idx, uint8_t state)
 {
    if (idx & 1)
-      nxt[idx] = (nxt[idx] & (~CUR1MSK)) | (state << 4);
+   {
+      wiresnxt[idx] = (wiresnxt[idx] & (~0x03)) | (state << 4);
+   }
    else
-      nxt[idx] = (nxt[idx] & (~CUR2MSK)) | state;
+   {
+      wiresnxt[idx] = (wiresnxt[idx] & (~0x30)) | state;
+   }
 }
 
-inline void jkff(uint16_t clk, uint16_t j, uint16_t k, uint16_t q, uint16_t nq)
+static inline void jkff_unclocked(uint16_t j, uint16_t k, uint16_t q, uint16_t nq)
 {
-   if (!rising(clk))
-      return;
-
    auto s = get(q);
    if (get(j))
    {
       if (get(k))
       {
-	 set(q, !s);
-	 set(nq, s);
+         set(q, !s);
+         set(nq, s);
       }
       else
       {
-	 set(q, true);
-	 set(nq, false);
+         set(q, true);
+         set(nq, false);
       }
    }
    else if (get(k))
@@ -100,111 +90,55 @@ inline void jkff(uint16_t clk, uint16_t j, uint16_t k, uint16_t q, uint16_t nq)
    }
 }
 
-inline void land(uint16_t in1, uint16_t in2, uint16_t out)
+static void ds_step()
 {
-   auto sin1 = get(in1);
-   auto sin2 = get(in2);
-   set(out, (bool)(sin1 & sin2));
+   set(8,get(4)&get(6));
+   set(11,get(8)&get(9));
+   if (isrising(3))
+   {
+      jkff_unclocked(1,1,4,5);
+      jkff_unclocked(4,4,6,7);
+      jkff_unclocked(8,8,9,10);
+      jkff_unclocked(11,11,12,13);
+   }
 }
 
-#define WLOW     0
-#define WHIGH    1
-#define WCLK     2
-#define WF1_Q    3
-#define WF1_NQ   4
-#define WF2_Q    5
-#define WF2_NQ   6
-#define WF3_Q    7
-#define WF3_NQ   8
-#define WF4_Q    9
-#define WF4_NQ   10
-#define WAND1    11
-#define WAND2    12
-
-std::function<bool()> clk_getter;
-
-void init(std::function<bool()> clock_getter)
+static uint32_t ds_step_till_stable()
 {
-   clk_getter = clock_getter;
-   now = wires1;
-   nxt = wires2;
-   memset(wires1, 0, sizeof(wires1));
-   set(now, 0, false);
-   set(now,1, true);
-}
-
-void step()
-{
+   uint32_t n = 0;     
    do
    {
       stable = true;
-      for (auto i = 0u; i < NWIRES / 2; ++i)
+      for (auto i = sizeof(wires1); i-- > 0; )
       {
-	 auto cur = now[i] & (CUR1MSK | CUR2MSK);
-	 nxt[i] = (cur << 2) | cur;
+         auto cur = wiresnow[i] & 0x33;
+         wiresnxt[i] = (cur << 2) | cur;
       }
-      set(WCLK, clk_getter());
-      std::cout << "0x" << std::hex << (int)(now[WCLK / 2] & 0x0F);
-
-      jkff(WCLK, WHIGH, WHIGH, WF1_Q, WF1_NQ);
-      jkff(WCLK, WF1_Q, WF1_Q, WF2_Q, WF2_NQ);
-      jkff(WCLK, WAND1, WAND1, WF3_Q, WF3_NQ);
-      jkff(WCLK, WAND2, WAND2, WF4_Q, WF4_NQ);
-      land(WF1_Q, WF2_Q, WAND1);
-      land(WAND1, WF3_Q, WAND2);
-
-      std::cout << " " << get(WF4_Q) << get(WF3_Q) << get(WF2_Q) << get(WF1_Q) << "\n";
-      now = nxt;
-      nxt = (nxt == wires1) ? wires2 : wires1;
-   }
+      ds_step();
+      auto tmp = wiresnow;
+      wiresnow = wiresnxt;
+      wiresnxt = tmp;
+      n++;
+   } 
    while (!stable);
+   return n;  
 }
 
+uint32_t ds_clock()
+{
+   set(wiresnow, 3, 0);
+   auto n = ds_step_till_stable();
+   set(wiresnow, 3, 1);
+   n += ds_step_till_stable();
+   return n;
+}
 
+void ds_init()
+{
+   wiresnow = wires1;
+   wiresnxt = wires2;
+   memset(wires1, 0, sizeof(wires1));
+   set(wiresnow, 0, 0);
+   set(wiresnow, 1, 1);
+}
 
-
-
-
-
-
-
-/*
--------------------------------------------
-loop
-  logic(set1) => set2
-  logic(set2) => set1
-logic must assure that all values are updated
-
--------------------------------------------
-logic
-00 => 0 (open driver output, when combined interpreted as low 01)
-01 => 0
-10 => 1
-11 => 1(short, only possible when combining 2 drivers - when combined interpreted as high 10)
-
-- and -
-01 & xx => 01
-10 & 00 => 10 & 01 => 01
-10 & 10 => 10
-10 & 11 => 10 & 10 => 10
-
-- or -
-01 | 00 => 01 | 01 => 01
-01 | 01 => 01
-01 | 11 => 01 | 10 => 10
-10 | xx => 10 | 10 => 10
-
-- xor -
-01 ^ 00 => 01 ^ 01 => 01
-01 ^ 01 => 01
-01 ^ 10 => 10
-01 ^ 11 => 01 ^ 10 => 10
-10 ^ 10 => 01
-11 ^ 11 => 10 ^ 10 => 01
-
-bitstore => 4 bits per wire
-bit3  => previous logic value
-bit2  => current logic value
-bit10 => current bit state
-
-*/

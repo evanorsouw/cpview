@@ -141,44 +141,35 @@ void runCPU()
    }
 }
 
-extern void step();
-extern void init(std::function<bool()> clk_getter);
+extern void ds_init();
+extern uint32_t ds_clock();
 
 int main()
 {
    //runCPU();
 
-   int steps = 0;
-   std::function<bool()> clock = [&]() { 
-      return (steps++ %10) >= 5; 
-   };
-   
-   init(clock);
-   while (true)
-   {
-      step();
-   }
-
    sim::system sys;
    sim::clock clk(sys, 20);
 
-   jkff f1(clk, sys.high(), sys.high());
-   jkff f2(clk, f1, f1);
+   jkff f1("CNT0", clk, sys.high(), sys.high());
+   jkff f2("CNT1", clk, f1, f1);
    auto jk3 = f1 & f2;
-   jkff f3(clk, jk3, jk3);
+   jkff f3("CNT2", clk, jk3, jk3);
    auto jk4 = jk3 & f3;
-   jkff f4(clk, jk4, jk4);
+   jkff f4("CNT3", clk, jk4, jk4);
 
-   auto count = vector(f4, f3, f2, f1);
-   for (int i=0; i< 100; ++i)
+#if 1
+   std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
+   sys.generateC(gen, clk);
+   gen.close();
+#else
+   ds_init();
+   for (;;)
    {
-      std::cout << count << "\n";
-
-      sys.stepRisingEdges(clk);
+      auto n = ds_clock();
+      std::cout << n << std::endl;
    }
-
-
-
-
+#endif
 }
+
 

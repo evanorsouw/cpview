@@ -14,6 +14,13 @@ message("configuring ${PROJECT_NAME} - ${CMAKE_BUILD_TYPE} (${CMAKE_ROOT})")
 message("setting std=c++20 for all targets")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 set(CMAKE_CXX_STANDARD 20)
+
+# Treat "not all control paths return a value" as error
+if(MSVC)
+    add_compile_options(/we4715)
+else()
+    add_compile_options(-Werror=return-type)
+endif()
 set(gtest_force_shared_crt ON)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)

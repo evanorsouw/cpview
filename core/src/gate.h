@@ -17,8 +17,9 @@ namespace sim
       gate(sim::system sys,
          const std::string& name,
          uint32_t latency,
-         uint32_t ninputs, uint32_t noutputs, bool is_clock,
-         std::function<void(systemstate*, const elementstate*)> process);
+         uint32_t ninputs, uint32_t noutputs, const std::string& type,
+         std::function<void(systemstate*, const elementstate*)> process,
+         std::function<std::optional<int>(const elementstate*,std::string &)> generateC);
 
    public:
 
@@ -39,9 +40,10 @@ namespace sim
 }
 
 inline sim::gate::gate(sim::system sys, const std::string& name, uint32_t latency,
-   uint32_t ninputs, uint32_t noutputs, bool is_clock,
-   std::function<void(systemstate*, const elementstate*)> process)
-   : element(sys.state(), name, latency, ninputs, noutputs, is_clock, process)
+   uint32_t ninputs, uint32_t noutputs, const std::string& type,
+   std::function<void(systemstate*, const elementstate*)> process,
+   std::function<std::optional<int>(const elementstate*, std::string &)> generateC)
+   : element(sys.state(), name, latency, ninputs, noutputs, type, process, generateC)
 {
 }
 

@@ -102,11 +102,12 @@ namespace sim
 
    private:
       std::function<void(systemstate*, const elementstate*)> process();
+      std::function<std::optional<int>(const sim::elementstate*, std::string& source)> generateC();
    };
 }
 
 inline sim::lxor::lxor(const std::string& name, const vector& inputs)
-   : gate(inputs.system(), name, 1, inputs.size(), 1, false, process())
+   : gate(inputs.system(), name, 1, inputs.size(), 1, "xor", process(), generateC())
 {
    _setinputs(inputs);
 }
@@ -126,6 +127,26 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lxo
             auto nextstable = sys->now() + element->latency + rand() % sys->fluctuation();
             sys->setwirestate(element->outputs[0], newstate, nextstable);
          }
+      };
+}
+
+inline std::function<std::optional<int>(const sim::elementstate*, std::string&)> sim::lxor::generateC()
+{
+   return [](const sim::elementstate* element, std::string& source) {
+      if (element)
+      {
+         source = "set(" + std::to_string(element->outputs[0]) + ",";
+         for (auto i = 0u; i < element->inputs.size(); ++i)
+         {
+            if (i > 0)
+            {
+               source += "^";
+            }
+            source += "get(" + std::to_string(element->inputs[i]) + ")";
+         }
+         source += ");";
+      }
+      return std::optional<int>();
       };
 }
 

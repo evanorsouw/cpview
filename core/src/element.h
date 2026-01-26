@@ -42,14 +42,17 @@ namespace sim
        * @param latency the latency of this element in ticks
        * @param ninputs the number of inputs for this element
        * @param noutput the number of outputs for this element
-       * @is_clock indication that this is a clock elements
+       * @param type the type of this element (e.g., "clock", "and", "mux")
        * @process a lambda that is called to process this element
        * to the next state
+       * @param generateC a lambda that is called when C code for this
+       * element is needed.
        */
       element(
          std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
-         uint32_t ninputs, uint32_t noutputs, bool is_clock,
-         std::function<void(systemstate*, const elementstate*)> process);
+         uint32_t ninputs, uint32_t noutputs, const std::string& type,
+         std::function<void(systemstate*, const elementstate*)> process,
+         std::function<std::optional<int>(const elementstate*, std::string &)> generateC);
 
    public:
       virtual ~element() {}
@@ -150,7 +153,13 @@ namespace sim
        */
       virtual std::function<void(systemstate*, const elementstate*)> process();
 
-      virtual void generateC(std::ostream& dst) const {}
+      /* @brief placeholder to be specified by the derived element.
+       * This method gerenates the C code for a standalone C implementation.
+       * @param src is updated to the generated sourcecode.
+       * @return the wire index to conditionally call this line, 
+       * typically the clock element. when -1 code is called unconditionally.
+       */
+      virtual std::function<std::optional<int>(const sim::elementstate*, std::string&)> generateC();
    };
 }
 
@@ -159,13 +168,15 @@ namespace sim
 
 inline sim::element::element(
    std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
-   uint32_t ninputs, uint32_t noutputs, bool is_clock,
-   std::function<void(systemstate*, const elementstate*)> process)
+   uint32_t ninputs, uint32_t noutputs, const std::string& type,
+   std::function<void(systemstate*, const elementstate*)> process,
+   std::function<std::optional<int>(const elementstate*, std::string &)> generateC)
 {
    _systemstate = sys;
    _elementstate = std::make_shared<elementstate>();
 
    _elementstate->process = process;
+   _elementstate->generateC = generateC;
    _elementstate->name = name;
    setlatency(latency);
 
@@ -178,7 +189,7 @@ inline sim::element::element(
    {
       _elementstate->outputs.push_back(sys->createwire(wirestate::undefined()));
    }
-   _elementstate->is_clock = is_clock;
+   _elementstate->type = type;
 }
 
 inline void sim::element::setlatency(uint32_t latency)
@@ -340,6 +351,11 @@ inline void sim::element::setwirestate(const wire& wire, wirestate state, uint32
 inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::element::process()
 {
    return [](sim::systemstate* sys, const sim::elementstate* element) {};
+}
+
+inline std::function<std::optional<int>(const sim::elementstate*, std::string &) > sim::element::generateC()
+{
+   return [](const sim::elementstate*, std::string& source) { return std::optional<int>(); };
 }
 
 #endif

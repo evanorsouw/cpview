@@ -116,7 +116,7 @@ namespace sim
 }
 
 inline sim::clockedlatch::clockedlatch(const std::string& name, const vector& inputs, const wire& clk)
-   : element(clk.system().state(), name, 1, inputs.size() + 1, inputs.size(), false, process())
+   : element(clk.system().state(), name, 1, inputs.size() + 1, inputs.size(), "clockedlatch", process(), generateC())
 {
    getsystemstate()->verifySame(inputs.system().state());
    setclk(clk);

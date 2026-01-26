@@ -37,7 +37,7 @@ namespace sim
 }
 
 inline sim::reset::reset(sim::system& sys, const std::string& name, uint32_t delay)
-   : element(sys.state(), name, delay, 0, 1, false, process())
+   : element(sys.state(), name, delay, 0, 1, "reset", process(), generateC())
 {
    auto out = _getoutput(0);
    setwirestate(out, wirestate::low());

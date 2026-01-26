@@ -33,7 +33,7 @@ namespace sim
        * @param name the symbolic name of this instance for reporting purposes.
        * @param width the number of bits on this bus.
        */
-      bus(const sim::system& sys, const std::string& name, uint32_t width) : element(sys.state(), name, 0, 0, width, false, process()) {}
+      bus(const sim::system& sys, const std::string& name, uint32_t width) : element(sys.state(), name, 0, 0, width, "bus", process(), generateC()) {}
 
       /* @brief connect a vector to this bus.
        * @param source the vector to connect

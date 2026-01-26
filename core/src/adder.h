@@ -90,7 +90,7 @@ namespace sim
 }
 
 inline sim::adder::adder(const std::string& name, const vector& a, const vector& b, const wire& carryin)
-   : element(a.system().state(), name, 1, 1 + a.size() * 2, 2 + a.size(), false, process())
+   : element(a.system().state(), name, 1, 1 + a.size() * 2, 2 + a.size(), "adder", process(), generateC())
 {
    if (a.size() != b.size())
       throw std::runtime_error("operand for add must be same size");

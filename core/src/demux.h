@@ -93,7 +93,7 @@ namespace sim
 }
 
 inline sim::demux::demux(const sim::system& sys, const std::string& name, uint32_t n, uint32_t nselector)
-   : element(sys.state(), name, 1, nselector + n, (n << nselector), false, process())
+   : element(sys.state(), name, 1, nselector + n, (n << nselector), "demux", process(), generateC())
 {
    auto data = new muxdata();
    data->nselector = nselector;
@@ -101,7 +101,7 @@ inline sim::demux::demux(const sim::system& sys, const std::string& name, uint32
 }
 
 inline sim::demux::demux(const std::string& name, const vector& selector,uint32_t n)
-   : element(selector.system().state(), name, 1, selector.size() + n, (n << selector.size()), false, process())
+   : element(selector.system().state(), name, 1, selector.size() + n, (n << selector.size()), "demux", process(), generateC())
 {
    auto data = new muxdata();
    data->nselector = selector.size();

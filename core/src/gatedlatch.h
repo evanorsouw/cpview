@@ -125,7 +125,7 @@ namespace sim
 }
 
 inline sim::gatedlatch::gatedlatch(const std::string& name, const vector& inputs, const wire& enable, const wire& reset)
-   : element(enable.system().state(), name, 1, inputs.size() + 2, inputs.size(), false, process())
+   : element(enable.system().state(), name, 1, inputs.size() + 2, inputs.size(), "gatedlatch", process(), generateC())
 {
    setreset(reset);
    setenable(enable);

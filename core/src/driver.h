@@ -96,14 +96,14 @@ namespace sim
 }
 
 inline sim::driver::driver(const sim::system &sys, const std::string &name, uint32_t size, outputtype type)
-   : element(sys.state(), name, 0, size + 1, size, false, process())
+   : element(sys.state(), name, 0, size + 1, size, "driver", process(), generateC())
 {
    auto data = new driverdata();
    data->type = type;
 }
 
 inline sim::driver::driver(const std::string& name, const vector& inputs, outputtype type)
-   : element(inputs.system().state(), name, 0, inputs.size() + 1, inputs.size(), false, process())
+   : element(inputs.system().state(), name, 0, inputs.size() + 1, inputs.size(), "driver", process(), generateC())
 {
    _setinputs(1, inputs);
    auto data = new driverdata();

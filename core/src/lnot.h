@@ -33,7 +33,7 @@ namespace sim
 }
 
 inline sim::lnot::lnot(const std::string& name, const wire& w)
-   : gate(w.system(), name, 1, 1, 1, false, process())
+   : gate(w.system(), name, 1, 1, 1, "not", process(), generateC())
 {
    _setinputs({ w });
 }

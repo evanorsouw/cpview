@@ -94,11 +94,12 @@ namespace sim
 
    private:
       std::function<void(systemstate*, const elementstate*)> process();
+      std::function<std::optional<int>(const sim::elementstate*, std::string& source)> generateC() const;
    };
 }
 
 inline sim::jkff::jkff(const std::string& name, const wire& clk, const wire& j, const wire& k)
-   : element(clk.system().state(), name, 1, 3, 2, false, process())
+   : element(clk.system().state(), name, 1, 3, 2, "jkff", process(), generateC())
 {
    _setinputs({ k,j,clk });
    // because of the internal feedback when j=k=1, we cannot set the outputs to undefined.
@@ -139,6 +140,49 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::jkf
                sys->setwirestate(element->outputs[1], nextstate.inverted(), nextstable);
             }
          }
+      };
+}
+
+inline std::function<std::optional<int>(const sim::elementstate*, std::string&)> sim::jkff::generateC() const
+{
+   return [](const sim::elementstate* element, std::string& source) {
+      if (!element)
+      {
+         source = R"(
+            static inline void jkff_unclocked(uint16_t j, uint16_t k, uint16_t q, uint16_t nq)
+            {
+               auto s = get(q);
+               if (get(j))
+               {
+                  if (get(k))
+                  {
+                     set(q, !s);
+                     set(nq, s);
+                  }
+                  else
+                  {
+                     set(q, true);
+                     set(nq, false);
+                  }
+               }
+               else if (get(k))
+               {
+                  set(q, false);
+                  set(nq, true);
+               }
+            }
+         )";
+         return std::optional<int>();
+      }
+      else
+      {
+         source = "jkff_unclocked(" +
+            std::to_string(element->inputs[1]) + "," +
+            std::to_string(element->inputs[2]) + "," +
+            std::to_string(element->outputs[0]) + "," +
+            std::to_string(element->outputs[1]) + ");\n";
+         return std::optional<int>(element->inputs[0]);
+      }
       };
 }
 

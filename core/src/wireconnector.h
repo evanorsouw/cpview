@@ -32,7 +32,7 @@ namespace sim
        * @param name the symbolic name of this instance for reporting purposes.
        * @param width the number of bits on this connector.
        */
-      wireconnector(const sim::system& sys, const std::string& name) : gate(sys.state(), name, 0, 1, 1, false, process()) {}
+      wireconnector(const sim::system& sys, const std::string& name) : gate(sys.state(), name, 0, 1, 1, "wireconnector", process(), generateC()) {}
 
       /* @brief construct a connector instance from a source.
        * @param w the number wire to be used as input

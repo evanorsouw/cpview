@@ -77,7 +77,7 @@ namespace sim
 }
 
 inline sim::input::input(const sim::system& sys, const std::string& name, wirestate initialvalue)
-   : element(sys.state(), name, 0, 0, 1, false, process())
+   : element(sys.state(), name, 0, 0, 1, "input", process(), generateC())
 {
    *this = initialvalue;
 }

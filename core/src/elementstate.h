@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -46,11 +47,14 @@ namespace sim
       /* @brief the lambda that is called to do processing from inputs to outputs. */
       std::function<void(systemstate* sys, elementstate* elm)> process;
 
+      /* @brief the lambda that is called to generate the C code for this element. */
+      std::function<std::optional<int>(const elementstate*, std::string &)> generateC;
+
       /* @brief optional data */
       elementdata* data = 0;
 
-      /* @brief indication that this element represents a clock */
-      bool is_clock = false;
+      /* @brief the type of this element (e.g., "clock", "and", "mux") */
+      std::string type;
    };
 
 }

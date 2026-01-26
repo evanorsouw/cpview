@@ -88,7 +88,7 @@ namespace sim
 }
 
 inline sim::dff::dff(const std::string& name, const wire& clk, const wire& d)
-   : element(clk.system().state(), name, 1, 2, 2, false, process())
+   : element(clk.system().state(), name, 1, 2, 2, "dff", process(), generateC())
 {
    _setinputs({ d,clk });
    // because of the typical scenario to use the dff as toggle via d(nq(), we cannot leave the outputs undefined.

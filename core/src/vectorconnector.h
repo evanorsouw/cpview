@@ -36,7 +36,7 @@ namespace sim
        * @param width the number of bits on this connector.
        */
       vectorconnector(const sim::system& sys, const std::string& name, uint32_t width)
-         : element(sys.state(), name, 0, width, width, false, process()) {
+         : element(sys.state(), name, 0, width, width, "vectorconnector", process(), generateC()) {
       }
 
       /* @brief connect a source vector to this connector. Any previous source

@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
+#include <set>
 
 namespace sim
 {
@@ -63,7 +65,11 @@ namespace sim
       void stepTillClockedCondition(const wire& clk, std::function<bool()> condition);
       std::shared_ptr<systemstate> state() const;
 
-      void generateC(std::ostream& s) const;
+      /* @brief generate C file that can run the current model stand-alone.
+       * @param dst the destination for the generate C code
+       * @param clk the wire that is interpreted as clock
+       */
+      void generateC(std::ostream& dst, const wire& clk);
 
    private:
       void processAllElements();
@@ -71,6 +77,7 @@ namespace sim
       wallclock findTimeWhenAnyWireBecomesStable() const;
       elementstate* getClockForWire(const wire& clk) const;
       void stepRisingEdges(const elementstate* clk, int n);
+      void generateCLine(std::ostream& dst, int indent, const std::string& line);
    };
 }
 
@@ -210,11 +217,165 @@ inline std::shared_ptr<sim::systemstate> sim::system::state() const
    return _state;
 }
 
-inline void sim::system::generateC(std::ostream& dst) const
+inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
 {
-   auto indent = 0;
-   dst << "";
+   _state->verifySame(clock.system().state());
+
+   auto nwires = std::to_string((_state->wirestates().size() + 1) / 2);
+   generateCLine(dst, 0, "\n\n#include <string>\n\n");
+   generateCLine(dst, 0, "uint8_t wires1[" + nwires + "];");
+   generateCLine(dst, 0, "uint8_t wires2[" + nwires + "];");
+   generateCLine(dst, 0, R"(
+      uint8_t* wiresnow = wires1;
+      uint8_t* wiresnxt = wires2;
+      static bool stable;
+      )");
+
+   generateCLine(dst, 0, R"(
+      static inline int get(uint16_t idx)
+      {
+         auto wires = wiresnow[idx / 2];
+         if (idx & 1)
+            return (wires & 0x20) ? 1 : 0;
+         return (wires & 0x02) ? 1 : 0;
+      }
+
+      static inline int isrising(uint16_t idx)
+      {
+         auto wires = wiresnow[idx / 2];
+         if (idx & 1)
+            return ((wires & 0xA0) == 0x20) ? 1 : 0;
+         return ((wires & 0x0A) == 0x02) ? 1 : 0;
+      }
+
+      static inline int isfalling(uint16_t idx)
+      {
+         auto wires = wiresnow[idx / 2];
+         if (idx & 1)
+            return ((wires & 0xA0) == 0x80) ? 1 : 0;
+         return ((wires & 0x0A) == 0x08) ? 1 : 0;
+      }
+
+      static inline void set(uint8_t *wirestore, uint16_t idx, int state)
+      {
+         uint8_t wires = wirestore[idx / 2];
+         uint8_t wires2;
+         if (idx & 1)
+         {
+            wires2 = (wires & (~0x30)) | (state ? 0x20 : 0);
+         }
+         else
+         {
+            wires2 = (wires & (~0x03)) | (state ? 0x02 : 0);
+         }
+         if (wires2 != wires)
+         {
+            stable = false;
+            wirestore[idx / 2] = wires2;
+         }
+      }
+
+      static inline void set(uint16_t idx, int state)
+      {
+         return set(wiresnxt, idx, state);
+      }
+
+      static inline void setstate(uint16_t idx, uint8_t state)
+      {
+         if (idx & 1)
+         {
+            wiresnxt[idx] = (wiresnxt[idx] & (~0x03)) | (state << 4);
+         }
+         else
+         {
+            wiresnxt[idx] = (wiresnxt[idx] & (~0x30)) | state;
+         }
+      }
+   )");
+
+   // allow elements to generate their static code
+   std::set<std::string> generatedtypes;
+   for (auto element : _state->elements())
+   {
+      if (generatedtypes.find(element->type) != generatedtypes.end())
+         continue;
+      generatedtypes.insert(element->type);
+      std::string code;
+      element->generateC(nullptr, code);
+      generateCLine(dst, 0, code);
+   }
+
+   // now generate the code representing the digital system
+   generateCLine(dst, 0, "static void ds_step()\n{\n");
+   std::map<int, std::vector<std::string>> clockelements;
+   for (auto element : _state->elements())
+   {
+      std::string code;
+      auto clock = element->generateC(element.get(), code);
+      if (clock.has_value())
+      {
+         clockelements[clock.value()].push_back(code);
+      }
+      else if (!code.empty())
+      {
+         generateCLine(dst, 1, code);
+      }
+   }
+   for (auto kv : clockelements)
+   {
+      generateCLine(dst, 1, "if (isrising(" + std::to_string(kv.first) + "))\n{\n");
+      for (auto line : kv.second)
+      {
+         generateCLine(dst, 2, line);
+      }
+      generateCLine(dst, 1, "}");
+   }
+   generateCLine(dst, 0, "}\n\n");
+
+   generateCLine(dst, 0, R"(
+      static uint32_t ds_step_till_stable()
+      {
+         uint32_t n = 0;     
+         do
+         {
+            stable = true;
+            for (auto i = sizeof(wires1); i-- > 0; )
+            {
+               auto cur = wiresnow[i] & 0x33;
+               wiresnxt[i] = (cur << 2) | cur;
+            }
+            ds_step();
+            auto tmp = wiresnow;
+            wiresnow = wiresnxt;
+            wiresnxt = tmp;
+            n++;
+         } 
+         while (!stable);
+         return n;  
+      }
+      )");
+
+   generateCLine(dst, 0, "uint32_t ds_clock()\n{\n");
+   generateCLine(dst, 1, "set(wiresnow, " + std::to_string(clock.id()) + ", 0);");
+   generateCLine(dst, 1, "auto n = ds_step_till_stable();");
+   generateCLine(dst, 1, "set(wiresnow, " + std::to_string(clock.id()) + ", 1);");
+   generateCLine(dst, 1, R"(
+         n += ds_step_till_stable();
+         return n;)");
+   generateCLine(dst, 0, "}\n\n");
+
+   generateCLine(dst, 0, R"(
+      void ds_init()
+      {
+         wiresnow = wires1;
+         wiresnxt = wires2;
+         memset(wires1, 0, sizeof(wires1));
+         set(wiresnow, 0, 0);
+         set(wiresnow, 1, 1);
+      }
+      )");
 }
+
 
 inline void sim::system::processAllElements()
 {
@@ -251,7 +412,7 @@ inline sim::elementstate* sim::system::getClockForWire(const wire& clk) const
 {
    auto& elements = _state->elements();
    auto itmatch = std::find_if(elements.begin(), elements.end(), [&](std::shared_ptr<elementstate> element) {
-      return element->is_clock && element->outputs[0] == clk.id();
+      return element->type == "clock" && element->outputs[0] == clk.id();
       });
    if (itmatch == elements.end())
       throw std::runtime_error((std::string("wire='") + std::to_string(clk.id()) + "' is not a clock").c_str());
@@ -274,6 +435,29 @@ inline void sim::system::stepRisingEdges(const elementstate* clk, int n)
       }
       auto targettime = _state->now() + tickstogo;
       stepUntil(targettime);
+   }
+}
+
+inline void sim::system::generateCLine(std::ostream& dst, int indent, const std::string& line)
+{
+   std::vector<std::string> lines;
+   std::istringstream iss(line);
+   bool first = true;
+   bool gotindent = false;
+   size_t indent1 = 0;
+   for (std::string line; std::getline(iss, line); )
+   {
+      if (!gotindent && !line.empty()) 
+      {
+         indent1 = std::max(size_t(0), line.find_first_not_of(" \t"));
+         gotindent = true;
+      }
+      line.erase(0, indent1);
+      if (!line.empty() || !first)
+      {
+         dst << std::string(indent * 3, ' ') << line << "\n";
+      }
+      first = false;
    }
 }
 

@@ -81,7 +81,7 @@ namespace sim
 }
 
 inline sim::tff::tff(const std::string& name, const wire& clk, const wire& t)
-   : element(clk.system().state(), name, 1, 2, 2, false, process())
+   : element(clk.system().state(), name, 1, 2, 2, "tff", process(), generateC())
 {
    _setinputs({ t, clk });
    setwirestate(_getoutput(0), wirestate::low());

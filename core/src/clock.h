@@ -46,7 +46,7 @@ namespace sim
 }
 
 inline sim::clock::clock(sim::system& sys, const std::string& name, std::uint32_t interval)
-   : element(sys.state(), name, std::max(2u, interval), 0, 1, true, process())
+   : element(sys.state(), name, std::max(2u, interval), 0, 1, "clock", process(), generateC())
 {
    sys.setwirestate(_getoutput(0), wirestate::low());
 }

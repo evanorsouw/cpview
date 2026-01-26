@@ -126,7 +126,7 @@ namespace sim
 }
 
 inline sim::mux::mux(const sim::system& sys, const std::string& name, uint32_t n, uint32_t nselector)
-   : element(sys.state(), name, 1, nselector + (n << nselector), n, false, process())
+   : element(sys.state(), name, 1, nselector + (n << nselector), n, "mux", process(), generateC())
 {
    auto data = new muxdata();
    data->nselector = nselector;
@@ -134,7 +134,7 @@ inline sim::mux::mux(const sim::system& sys, const std::string& name, uint32_t n
 }
 
 inline sim::mux::mux(const std::string& name, const vector& selector, uint32_t n)
-   : element(selector.system().state(), name, 1, (selector.size() + (n << selector.size())), n, false, process())
+   : element(selector.system().state(), name, 1, (selector.size() + (n << selector.size())), n, "mux", process(), generateC())
 {
    auto data = new muxdata();
    data->nselector = selector.size();
@@ -143,7 +143,7 @@ inline sim::mux::mux(const std::string& name, const vector& selector, uint32_t n
 }
 
 inline sim::mux::mux(const std::string& name, const vector& selector, const std::initializer_list<vector>& inputs)
-   : element(selector.system().state(), name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), false, process())
+   : element(selector.system().state(), name, 1, (selector.size() + getMuxWidth(inputs) * (1 << selector.size())), getMuxWidth(inputs), "mux", process(), generateC())
 {
    auto data = new muxdata();
    data->nselector = selector.size();

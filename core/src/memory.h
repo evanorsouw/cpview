@@ -143,7 +143,7 @@ namespace sim
 }
 
 inline sim::memory::memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs)
-   : element(oe.system().state(), name, 1, addresslines + wordsize + 3, wordsize, false, process())
+   : element(oe.system().state(), name, 1, addresslines + wordsize + 3, wordsize, "memory", process(), generateC())
 {
    if (wordsize < 1 || wordsize > 128)
       throw std::invalid_argument("memory wordsize='" + std::to_string(wordsize) + "' is out of range [1,128]");
