@@ -41,13 +41,13 @@ namespace cpview
          /* 20 */ { "func",{"l","r","and","or","xor","not","adc","sbc","shl","shr"} },
          /* 24 */ { "aluoe",{"0","1"} },
          /* 25 */ { "alul",{"pch","pcl","sph","spl","xh","xl","yh","yl","a","flg", "0", "-1"}},
-         /* 31 */ { "srce",{"e","bus"} },
-         /* 42 */ { "nxte",{"0","1"} },
-         /* 32 */ { "srcf",{"alu","bus"} },
+         /* 29 */ { "srce",{"e","bus"} },
+         /* 30 */ { "nxte",{"0","1"} },
+         /* 31 */ { "srcf",{"alu","bus"} },
          /* 32 */ { "srcz",{"alu","bus", "xz", "yz"}},
-         /* 33 */ { "ujmp",{"0","1","2","3","4","5","6","7","-8","-7","-6","-5","-4","-3","-2","-1"} },
-         /* 37 */ { "ucond",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
-         /* 41 */ { "load",{"0","1"} },
+         /* 34 */ { "ujmp",{"0","1","2","3","4","5","6","7","-8","-7","-6","-5","-4","-3","-2","-1"} },
+         /* 38 */ { "ucond",{"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"} },
+         /* 42 */ { "load",{"0","1"} },
 
          /* 43 */ { "clkpch",{"0","1"} },
          /* 44 */ { "clkpcl",{"0","1"} },
@@ -67,7 +67,7 @@ namespace cpview
          /* 58 */ { "clke",{"0","1"} },
          /* 59 */ { "clkuaddr",{"0","1"} }
       };
-      std::vector<sim::uint128_t> _ucode;
+      std::vector<uint64_t> _ucode;
 
    public:
       ucode()
@@ -79,7 +79,7 @@ namespace cpview
       size_t size() const { return _ucode.size(); }
 
       /* @get the ucode bits at the given position */
-      sim::uint128_t operator[](size_t idx) const { return _ucode[idx]; }
+      uint64_t operator[](size_t idx) const { return _ucode[idx]; }
 
       // generic builder method
       ucode& addConfig(const char* element, const char* value)
@@ -167,7 +167,7 @@ namespace cpview
       /* @brief complete ustep and move to next step */
       ucode& next()
       {
-         _ucode.push_back(sim::uint128_t());
+         _ucode.push_back(0);
          return *this;
       }
 
@@ -204,7 +204,7 @@ namespace cpview
             offset += step.size;
          }
       }
-      sim::uint128_t getmask(const char* field, const char* value) const
+      uint64_t getmask(const char* field, const char* value) const
       {
          auto itfield = std::find_if(_ucodefields.begin(), _ucodefields.end(), [&](ustepfield ip) {
             return shared::iequals(ip.field, field); 
@@ -216,13 +216,16 @@ namespace cpview
          {
             if (shared::iequals(itfield->values[i], value))
             {
-               auto bits = (i & ~(~sim::uint128_t() << itfield->size)) << itfield->offset;
+               auto bits = (uint64_t)-1;
+               bits <<= itfield->size;
+               bits = i & ~bits;
+               bits <<= itfield->offset;
                return bits;
             }
          }
          throw std::runtime_error((std::string("value='") + value + "' is unknown for field='" + field + "'").c_str());
       }
-      ucode& addMaskToStep(sim::uint128_t mask)
+      ucode& addMaskToStep(uint64_t mask)
       {
          auto i = _ucode.size() - 1;
          _ucode[i] = _ucode[i] | mask;

@@ -41,7 +41,8 @@ namespace sim
       wire q() const { return _getoutput(0); }
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -51,9 +52,9 @@ inline sim::clock::clock(sim::system& sys, const std::string& name, std::uint32_
    sys.setwirestate(_getoutput(0), wirestate::low());
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clock::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clock::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto ticksinside = sys->now().ticks() % element->latency;
          auto phase = (ticksinside >= (element->latency / 2));
@@ -65,6 +66,21 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clo
             sys->setwirestate(element->outputs[0], nextstate, nextstable);
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::clock::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+      case genclass::Code:
+         return gencdata{};
+      }
+      return gencdata{};
+   };
 }
 
 #endif

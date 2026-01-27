@@ -85,7 +85,8 @@ namespace sim
       wire overflow() const { return _getoutput(getnoutputs() - 1); }
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -106,9 +107,9 @@ inline sim::wire sim::adder::operator[](uint32_t idx) const
    return _getoutput(idx);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::adder::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::adder::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto n = (uint32_t)(element->outputs.size() - 2);
          uint64_t c = sys->getwirestate(element->inputs[0]).logicstate();
@@ -161,5 +162,48 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::add
          sys->setwirestate(element->outputs[n + 1], v, nextstable);
       };
 }
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::adder::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::InitCode:
+      case genclass::Vars:
+         return gencdata{};
+      case genclass::TypeCode:
+         return gencdata{0, "uint64_t a;\nuint64_t b;\nuint64_t sum;\nuint64_t c;\nint sign;\nint overflow;\n\n"};
+      case genclass::Code:
+         {
+            auto n = (uint32_t)(element->outputs.size() - 2);
+            std::string source;
+            source += "a = 0;\n";
+            source += "b = 0;\n";
+            source += "sum = 0;\n";
+            source += "c = get(" + std::to_string(element->inputs[0]) + ");\n";
+            for (auto i = 0u; i < n; i++)
+            {
+               source += "a = (a<<1)|get(" + std::to_string(element->inputs[1 + n - 1 - i]) + ");\n";
+            }
+            for (auto i = 0u; i < n; i++)
+            {
+               source += "b = (b<<1)|get(" + std::to_string(element->inputs[1 + n + n - 1 - i]) + ");\n";
+            }
+            source += "sum = a+b+c;\n";
+            for (auto i = 0u; i < (n + 1); i++)
+            {
+               source += "set(" + std::to_string(element->outputs[i]) + ",(sum&1));\n";
+               source += "sum >>= 1;\n";
+            }
+            source += "sign = 1<<" + std::to_string(n - 1) + ";\n";
+            source += "overflow = (((a&sign)==(b&sign)) && ( (a&sign)!=(sum&sign)));\n";
+            source += "set(" + std::to_string(element->outputs[n + 1]) + ", overflow);\n";
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
+}
+
 
 #endif

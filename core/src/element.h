@@ -12,6 +12,7 @@
 
 #include "elementdata.h"
 #include "elementstate.h"
+#include "gencdata.h"
 
 namespace sim
 {
@@ -51,8 +52,8 @@ namespace sim
       element(
          std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
          uint32_t ninputs, uint32_t noutputs, const std::string& type,
-         std::function<void(systemstate*, const elementstate*)> process,
-         std::function<std::optional<int>(const elementstate*, std::string &)> generateC);
+         std::function<void(systemstate*, elementstate*)> process,
+         std::function<gencdata(genclass, const elementstate*)> generateC);
 
    public:
       virtual ~element() {}
@@ -151,15 +152,13 @@ namespace sim
        * this method must perform input to output processing specific for this
        * element
        */
-      virtual std::function<void(systemstate*, const elementstate*)> process();
+      virtual std::function<void(systemstate*, elementstate*)> process();
 
       /* @brief placeholder to be specified by the derived element.
-       * This method gerenates the C code for a standalone C implementation.
-       * @param src is updated to the generated sourcecode.
-       * @return the wire index to conditionally call this line, 
-       * typically the clock element. when -1 code is called unconditionally.
+       * @returns lambda that is used to generate the C code for a
+       * standalone C implementation.
        */
-      virtual std::function<std::optional<int>(const sim::elementstate*, std::string&)> generateC();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -169,8 +168,8 @@ namespace sim
 inline sim::element::element(
    std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
    uint32_t ninputs, uint32_t noutputs, const std::string& type,
-   std::function<void(systemstate*, const elementstate*)> process,
-   std::function<std::optional<int>(const elementstate*, std::string &)> generateC)
+   std::function<void(systemstate*, elementstate*)> process,
+   std::function<gencdata(genclass, const elementstate*)> generateC)
 {
    _systemstate = sys;
    _elementstate = std::make_shared<elementstate>();
@@ -348,14 +347,26 @@ inline void sim::element::setwirestate(const wire& wire, wirestate state, uint32
    system().setwirestate(wire, state, latency);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::element::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::element::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element) {};
+   return [](sim::systemstate* sys, sim::elementstate* element) {};
 }
 
-inline std::function<std::optional<int>(const sim::elementstate*, std::string &) > sim::element::generateC()
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::element::generateC() const
 {
-   return [](const sim::elementstate*, std::string& source) { return std::optional<int>(); };
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::InitCode:
+      case genclass::TypeCode:
+         return gencdata{};
+      case genclass::Code:
+         if (element)
+            throw std::runtime_error("element::generateC not implemented for element type='" + element->type + "'");
+         return gencdata{};
+      }
+      return gencdata{};
+   };
 }
 
 #endif

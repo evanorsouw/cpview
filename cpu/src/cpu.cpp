@@ -114,7 +114,7 @@ void cpview::cpu::buildCPULogic()
       });
    mux baseaddrmux("BASEADDR", _udecoder.addr(), { vector::fromLiteral(sys,16,0), pc, sp, x, y, t });
    auto addr = adder("ADDADR", baseaddrmux, addroffmux);
-   _addrbus = driver(addr);
+   _addrbus = driver("ADDR", addr);
    _addrbus.setoe(_udecoder.busrd() | _udecoder.buswr());
    muxaddr.setin({ baseaddrmux, addr });
 

@@ -101,8 +101,8 @@ namespace sim
       lxor(const std::string& name, const vector& inputs);
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
-      std::function<std::optional<int>(const sim::elementstate*, std::string& source)> generateC();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC();
    };
 }
 
@@ -112,9 +112,9 @@ inline sim::lxor::lxor(const std::string& name, const vector& inputs)
    _setinputs(inputs);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lxor::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::lxor::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto newstate = sys->getwirestate(element->inputs[0]);
          for (auto i = 1u; i < element->inputs.size(); i++)
@@ -130,24 +130,30 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lxo
       };
 }
 
-inline std::function<std::optional<int>(const sim::elementstate*, std::string&)> sim::lxor::generateC()
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lxor::generateC()
 {
-   return [](const sim::elementstate* element, std::string& source) {
-      if (element)
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
       {
-         source = "set(" + std::to_string(element->outputs[0]) + ",";
-         for (auto i = 0u; i < element->inputs.size(); ++i)
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
          {
-            if (i > 0)
+            std::string source = "set(" + std::to_string(element->outputs[0]) + ",";
+            for (auto i = 0u; i < element->inputs.size(); ++i)
             {
-               source += "^";
+               if (i > 0)
+                  source += "^";
+               source += "get(" + std::to_string(element->inputs[i]) + ")";
             }
-            source += "get(" + std::to_string(element->inputs[i]) + ")";
+            source += ");";
+            return gencdata{0, source};
          }
-         source += ");";
       }
-      return std::optional<int>();
-      };
+      return gencdata{};
+   };
 }
 
 #endif

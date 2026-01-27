@@ -18,6 +18,10 @@ namespace sim
    class input : public element
    {
    public:
+      struct inputdata : public elementdata {
+         bool initialstate;
+      };
+   public:
       input(const input& rhs) = default;
 
       /* @brief construct an instance with an undefined value
@@ -72,13 +76,17 @@ namespace sim
       operator wire() const { return q(); }
 
    protected:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
 inline sim::input::input(const sim::system& sys, const std::string& name, wirestate initialvalue)
    : element(sys.state(), name, 0, 0, 1, "input", process(), generateC())
 {
+   auto data = new inputdata();
+   data->initialstate = initialvalue;
+   setelementdata(data);
    *this = initialvalue;
 }
 
@@ -89,9 +97,27 @@ inline sim::input& sim::input::operator=(wirestate rhs)
 }
 
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::input::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::input::process()
 {
-   return[](systemstate* sys, const elementstate* element) {};
+   return[](systemstate* sys, elementstate* element) {};
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::input::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::Code:
+         break;
+      case genclass::InitCode:
+         return gencdata{ 0,
+            "set(wiresnow," + std::to_string(element->outputs[0]) + "," +
+               std::to_string(((inputdata*)(element->data))->initialstate) + ");" };
+      }
+      return gencdata{};
+      };
 }
 
 #endif

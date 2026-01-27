@@ -38,7 +38,7 @@ namespace cpview
       udecoder(const udecoder& rhs) = default;
       udecoder(const sim::system& sys);
 
-      udecoder& addUcodeAddress(const sim::uint128_t code, uint32_t address)
+      udecoder& addUcodeAddress(const uint64_t code, uint32_t address)
       {
          if (address < _lastWrittenUcodeAddress)
             throw new std::runtime_error("re-writing existing ucode address");
@@ -46,7 +46,7 @@ namespace cpview
          return *this;
       }
 
-      udecoder& addUcodeAddress(const std::vector<sim::uint128_t> ucode, uint32_t address)
+      udecoder& addUcodeAddress(const std::vector<uint64_t> ucode, uint32_t address)
       {
          if (address < _lastWrittenUcodeAddress)
             throw new std::runtime_error("re-writing existing ucode address");
@@ -60,12 +60,11 @@ namespace cpview
          return *this;
       }
 
-      udecoder& addUcodeOpcode(const std::vector<sim::uint128_t> ucode, uint8_t opcode)
+      udecoder& addUcodeOpcode(const std::vector<uint64_t> ucode, uint8_t opcode)
       {
          if (_ucodeaddrstore.getword(opcode) != VECTOR_ILLEGAL)
             throw new std::runtime_error("re-definition of opcode='" + std::to_string(opcode) + "'");
 
-         std::cout << "opcode 0x" << std::hex << (int)opcode << ": @" << _lastWrittenUcodeAddress << "\n";
          _ucodeaddrstore.setword(opcode, _lastWrittenUcodeAddress);
          addUcodeAddress(ucode, _lastWrittenUcodeAddress);
          return *this;

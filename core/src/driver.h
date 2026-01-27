@@ -91,7 +91,8 @@ namespace sim
       wire operator[](int idx) const { return _getoutput(idx); }
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -111,9 +112,9 @@ inline sim::driver::driver(const std::string& name, const vector& inputs, output
    setelementdata(data);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::driver::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::driver::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto oe = sys->getwirestate(element->inputs[0]);
          auto data = (driverdata*)(element->data);
@@ -141,6 +142,36 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::dri
          }
       };
 }
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::driver::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         {
+            std::string source = "if (get(" + std::to_string(element->inputs[0]) + "))\n{\n";
+            for (auto i = element->outputs.size(); i-- > 0;)
+            {
+               source += "   set(" + std::to_string(element->outputs[i]) + ", get(" + std::to_string(element->inputs[1 + i]) + "));\n";
+            }
+            source += "}\nelse\n{\n";
+            for (auto i = element->outputs.size(); i-- > 0;)
+            {
+               source += "   set(" + std::to_string(element->outputs[i]) + ", 0);\n";
+            }
+            source += "}\n";
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
+}
+
 
 inline std::ostream& operator <<(std::ostream& s, const sim::driver& rhs)
 {

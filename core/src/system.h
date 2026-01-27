@@ -222,7 +222,9 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
    _state->verifySame(clock.system().state());
 
    auto nwires = std::to_string((_state->wirestates().size() + 1) / 2);
-   generateCLine(dst, 0, "\n\n#include <string>\n\n");
+   generateCLine(dst, 0, 
+      "\n\n#include <cstdint>\n"
+      "#include <string>\n\n");
    generateCLine(dst, 0, "uint8_t wires1[" + nwires + "];");
    generateCLine(dst, 0, "uint8_t wires2[" + nwires + "];");
    generateCLine(dst, 0, R"(
@@ -234,44 +236,28 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
    generateCLine(dst, 0, R"(
       static inline int get(uint16_t idx)
       {
-         auto wires = wiresnow[idx / 2];
-         if (idx & 1)
-            return (wires & 0x20) ? 1 : 0;
-         return (wires & 0x02) ? 1 : 0;
+         return (wiresnow[idx / 4] >> ((idx & 3) * 2)) & 0b01;
       }
 
       static inline int isrising(uint16_t idx)
       {
-         auto wires = wiresnow[idx / 2];
-         if (idx & 1)
-            return ((wires & 0xA0) == 0x20) ? 1 : 0;
-         return ((wires & 0x0A) == 0x02) ? 1 : 0;
+         return ((wiresnow[idx / 4] >> ((idx & 3) * 2)) & 0b11) == 0b01;
       }
 
       static inline int isfalling(uint16_t idx)
       {
-         auto wires = wiresnow[idx / 2];
-         if (idx & 1)
-            return ((wires & 0xA0) == 0x80) ? 1 : 0;
-         return ((wires & 0x0A) == 0x08) ? 1 : 0;
+         return ((wiresnow[idx / 4] >> ((idx & 3) * 2)) & 0b11) == 0b10;
       }
 
       static inline void set(uint8_t *wirestore, uint16_t idx, int state)
       {
-         uint8_t wires = wirestore[idx / 2];
-         uint8_t wires2;
-         if (idx & 1)
-         {
-            wires2 = (wires & (~0x30)) | (state ? 0x20 : 0);
-         }
-         else
-         {
-            wires2 = (wires & (~0x03)) | (state ? 0x02 : 0);
-         }
-         if (wires2 != wires)
+         if (get(idx) != state)
          {
             stable = false;
-            wirestore[idx / 2] = wires2;
+            auto wnow = wirestore[idx / 4];
+            wnow &= ~(0x3 << ((idx & 3) * 2));
+            wnow |= (state << ((idx &3) * 2));
+            wirestore[idx / 4] = wnow;
          }
       }
 
@@ -279,44 +265,44 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       {
          return set(wiresnxt, idx, state);
       }
-
-      static inline void setstate(uint16_t idx, uint8_t state)
-      {
-         if (idx & 1)
-         {
-            wiresnxt[idx] = (wiresnxt[idx] & (~0x03)) | (state << 4);
-         }
-         else
-         {
-            wiresnxt[idx] = (wiresnxt[idx] & (~0x30)) | state;
-         }
-      }
    )");
 
-   // allow elements to generate their static code
+   // generate element class specific code
    std::set<std::string> generatedtypes;
    for (auto element : _state->elements())
    {
       if (generatedtypes.find(element->type) != generatedtypes.end())
          continue;
+      if (element->type == "part")
+         continue;
       generatedtypes.insert(element->type);
-      std::string code;
-      element->generateC(nullptr, code);
-      generateCLine(dst, 0, code);
+      auto result = element->generateC(genclass::TypeCode, element.get());
+      generateCLine(dst, 0, result.source);
+   }
+
+   // generate element variables
+   for (auto element : _state->elements())
+   {
+      if (element->type == "part")
+         continue;
+      auto result = element->generateC(genclass::Vars, element.get());
+      generateCLine(dst, 0, result.source);
    }
 
    // now generate the code representing the digital system
-   generateCLine(dst, 0, "static void ds_step()\n{\n");
+   generateCLine(dst, 0, "\n\nstatic void ds_step()\n{\n");
    std::map<int, std::vector<std::string>> clockelements;
    for (auto element : _state->elements())
    {
-      std::string code;
-      auto clock = element->generateC(element.get(), code);
-      if (clock.has_value())
+      if (element->type == "part")
+         continue;
+      auto result = element->generateC(genclass::Code, element.get());
+      auto code = "// " + element->type + " (" + element->name + ")\n" + result.source;
+      if (result.clockid != 0)
       {
-         clockelements[clock.value()].push_back(code);
+         clockelements[result.clockid].push_back(code);
       }
-      else if (!code.empty())
+      else if (!result.source.empty())
       {
          generateCLine(dst, 1, code);
       }
@@ -339,10 +325,10 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
          do
          {
             stable = true;
-            for (auto i = sizeof(wires1); i-- > 0; )
+            for (size_t i = 0; i < sizeof(wires1); ++i)
             {
-               auto cur = wiresnow[i] & 0x33;
-               wiresnxt[i] = (cur << 2) | cur;
+               auto cur = wiresnow[i] & 0b01010101;
+               wiresnxt[i] = (cur << 1) | cur;
             }
             ds_step();
             auto tmp = wiresnow;
@@ -364,16 +350,54 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
          return n;)");
    generateCLine(dst, 0, "}\n\n");
 
-   generateCLine(dst, 0, R"(
-      void ds_init()
+   // Generate ds_init() with InitCode from all elements
+   generateCLine(dst, 0, "void ds_init()\n{");
+   generateCLine(dst, 1, "wiresnow = wires1;");
+   generateCLine(dst, 1, "wiresnxt = wires2;");
+   generateCLine(dst, 1, "memset(wires1, 0, sizeof(wires1));");
+   generateCLine(dst, 1, "set(wiresnow, 0, 0);");
+   generateCLine(dst, 1, "set(wiresnow, 1, 1);");
+
+   // Generate InitCode for each element (e.g., ROM initialization)
+   for (auto element : _state->elements())
+   {
+      if (element->type == "part")
+         continue;
+      auto result = element->generateC(genclass::InitCode, element.get());
+      if (!result.source.empty())
       {
-         wiresnow = wires1;
-         wiresnxt = wires2;
-         memset(wires1, 0, sizeof(wires1));
-         set(wiresnow, 0, 0);
-         set(wiresnow, 1, 1);
+         generateCLine(dst, 1, "// " + element->type + " (" + element->name + ") init");
+         generateCLine(dst, 1, result.source);
       }
-      )");
+   }
+   generateCLine(dst, 0, "}\n");
+
+   // Generate wire export getters
+   for (const auto& [name, wireid] : _state->wireexports())
+   {
+      generateCLine(dst, 0, "int ds_get_" + name + "() { return get(" + std::to_string(wireid) + "); }\n");
+   }
+
+   // Generate vector export getters
+   for (const auto& [name, wireids] : _state->vectorexports())
+   {
+      std::string rettype;
+      if (wireids.size() <= 32)
+         rettype = "uint32_t";
+      else if (wireids.size() <= 64)
+         rettype = "uint64_t";
+      else
+         rettype = "uint128_t";
+
+      std::string body = rettype + " ds_get_" + name + "()\n{\n";
+      body += "   " + rettype + " v = 0;\n";
+      for (size_t i = wireids.size(); i-- > 0; )
+      {
+         body += "   v = (v << 1) | get(" + std::to_string(wireids[i]) + ");\n";
+      }
+      body += "   return v;\n}\n";
+      generateCLine(dst, 0, "\n" + body);
+   }
 }
 
 

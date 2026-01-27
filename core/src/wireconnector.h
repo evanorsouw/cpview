@@ -53,17 +53,33 @@ namespace sim
       wireconnector& operator=(const wire& w) { connect(w); return *this; }
 
    private:
-      std::function<void(sim::systemstate*, const sim::elementstate*)> process();
+      std::function<void(sim::systemstate*, sim::elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::wireconnector::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::wireconnector::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
          sys->setwirestate(element->outputs[0], sys->getwirestate(element->inputs[0]), newstable);
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::wireconnector::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::InitCode:
+      case genclass::TypeCode:
+         return gencdata{};
+      case genclass::Code:
+         return gencdata{ 0, "set(" + std::to_string(element->outputs[0]) + ",get(" + std::to_string(element->inputs[0]) + "));\n" };
+      }
+      return gencdata{};
+   };
 }
 
 #endif

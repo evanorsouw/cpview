@@ -5,7 +5,7 @@
       "description": "reset handler @0xFFFE",
       "address": 0,
       "ucode": [
-        "alul=0, func=l, srcxy=alu, clock=[xh,xl,yh,yl]",
+        "alul=-1, func=l, srcxy=alu, clock=[xh,xl,yh,yl]",
         "alul=0, func=l, srcxy=alu, srcat=alu, srce=e, nxte=0, srcf=alu, addr=0, addroff=ujmp, ujmp=-2, busrd, srcpc=bus, clock=[pch,xh,xl,yh,yl,e,a,n,z,c,v]",
         "addr=0, addroff=ujmp, ujmp=-1, busrd, srcpc=bus, clock=pcl",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"

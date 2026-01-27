@@ -93,8 +93,8 @@ namespace sim
       WIRE_EXTENSIONS_DECL()
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
-      std::function<std::optional<int>(const sim::elementstate*, std::string& source)> generateC() const;
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -108,9 +108,9 @@ inline sim::jkff::jkff(const std::string& name, const wire& clk, const wire& j, 
    setwirestate(_getoutput(1), wirestate::high());
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::jkff::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::jkff::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto state = sys->getwirestate(element->outputs[0]);
          auto clk = sys->getwirestate(element->inputs[0]);
@@ -143,47 +143,34 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::jkf
       };
 }
 
-inline std::function<std::optional<int>(const sim::elementstate*, std::string&)> sim::jkff::generateC() const
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::jkff::generateC() const
 {
-   return [](const sim::elementstate* element, std::string& source) {
-      if (!element)
+   return [](genclass gen, const sim::elementstate* element) {
+      auto j = std::to_string(element->inputs[1]);
+      auto k = std::to_string(element->inputs[2]);
+      auto q = std::to_string(element->outputs[0]);
+      auto nq = std::to_string(element->outputs[1]);
+      switch (gen)
       {
-         source = R"(
-            static inline void jkff_unclocked(uint16_t j, uint16_t k, uint16_t q, uint16_t nq)
-            {
-               auto s = get(q);
-               if (get(j))
-               {
-                  if (get(k))
-                  {
-                     set(q, !s);
-                     set(nq, s);
-                  }
-                  else
-                  {
-                     set(q, true);
-                     set(nq, false);
-                  }
-               }
-               else if (get(k))
-               {
-                  set(q, false);
-                  set(nq, true);
-               }
-            }
-         )";
-         return std::optional<int>();
-      }
-      else
-      {
-         source = "jkff_unclocked(" +
-            std::to_string(element->inputs[1]) + "," +
-            std::to_string(element->inputs[2]) + "," +
-            std::to_string(element->outputs[0]) + "," +
-            std::to_string(element->outputs[1]) + ");\n";
-         return std::optional<int>(element->inputs[0]);
-      }
-      };
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         return gencdata{ (int)element->inputs[0],
+            "if (get(" + j + ")&get(" + k + "))\n{\n"
+            "  set(" + q + ",1-get(" + q + "));\n"
+            "  set(" + nq + ",get(" + q + "));\n"
+            "}\nelse if (get(" + j + ")&(1-get(" + k + ")))\n{\n"
+            "  set(" + q + ",1);\n"
+            "  set(" + nq + ",0);\n"
+            "}\nelse if ((1-get(" + j + "))&get(" + k + "))\n{\n"
+            "  set(" + q + ",0);\n"
+            "  set(" + nq + ",1);\n"
+            "}\n" };
+         }
+      return gencdata{};
+   };
 }
 
 WIRE_EXTENSIONS_IMPL(sim::jkff)

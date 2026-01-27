@@ -88,7 +88,7 @@ namespace sim
       std::uint32_t noutputs() const { return 1u << getelementdata<muxdata>()->nselector; }
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process() override;
+      std::function<void(systemstate*, elementstate*)> process() override;
    };
 }
 
@@ -127,9 +127,9 @@ inline sim::demux& sim::demux::setselector(const vector& selector)
    return *this;
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::demux::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::demux::process()
 {
-   return [](systemstate* sys, const elementstate* element)
+   return [](systemstate* sys, elementstate* element)
       {
          uint32_t sel = 0;
          auto data = (muxdata*)(element->data);

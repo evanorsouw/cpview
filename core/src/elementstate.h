@@ -4,11 +4,11 @@
 
 #include <cstdint>
 #include <functional>
-#include <optional>
 #include <string>
 #include <vector>
 
 #include "elementdata.h"
+#include "gencdata.h"
 
 namespace sim
 {
@@ -25,10 +25,13 @@ namespace sim
       ~elementstate() { delete data; }
 
    public:
-      uint32_t id = -1;
+      /* @brief the type of this element (e.g., "clock", "and", "mux") */
+      std::string type;
 
       /* @brief captures the symbolic name of this instance. */
       std::string name;
+
+      uint32_t id = -1;
 
       std::string parttype;
 
@@ -48,13 +51,10 @@ namespace sim
       std::function<void(systemstate* sys, elementstate* elm)> process;
 
       /* @brief the lambda that is called to generate the C code for this element. */
-      std::function<std::optional<int>(const elementstate*, std::string &)> generateC;
+      std::function<gencdata(genclass, const elementstate*)> generateC;
 
       /* @brief optional data */
       elementdata* data = 0;
-
-      /* @brief the type of this element (e.g., "clock", "and", "mux") */
-      std::string type;
    };
 
 }

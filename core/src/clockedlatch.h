@@ -111,7 +111,8 @@ namespace sim
       VECTOR_EXTENSIONS_DECL()
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -135,9 +136,9 @@ inline sim::clockedlatch& sim::clockedlatch::setclk(const wire& clk)
    return *this;
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clockedlatch::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clockedlatch::process()
 {
-   return [](systemstate* sys, const elementstate* element)
+   return [](systemstate* sys, elementstate* element)
       {
          if (sys->getwirestate(element->inputs[0]).isRising())
          {
@@ -153,6 +154,29 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::clo
             }
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::clockedlatch::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         {
+            std::string source;
+            for (auto i = element->outputs.size(); i-- > 0;)
+            {
+               source += "set(" + std::to_string(element->outputs[i]) + "," + "get(" + std::to_string(element->inputs[i + 1]) + "));\n";
+            }
+            return gencdata{(int)element->inputs[0], source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::clockedlatch)

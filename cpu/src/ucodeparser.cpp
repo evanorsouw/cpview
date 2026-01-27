@@ -49,7 +49,7 @@ bool UCodeParser::String(const char* str, rapidjson::SizeType length, bool copy)
    auto path = _path + _pendingkey;
    if (path == "/fixed//ucode/")
    {
-      sim::uint128_t ucode;
+      uint64_t ucode;
       if (!constructUCode(str, ucode))
          return error("error in ucode spec='" + (std::string)str + "'");
 
@@ -84,7 +84,7 @@ bool UCodeParser::String(const char* str, rapidjson::SizeType length, bool copy)
    }
    else if (path == "/instructions//ucode/")
    {
-      sim::uint128_t ucode;
+      uint64_t ucode;
       if (!constructUCode(str, ucode))
          return error("error in ucode spec='" + (std::string)str + "'");
 
@@ -168,7 +168,7 @@ bool UCodeParser::error(std::string msg)
    return false;
 }
 
-bool UCodeParser::constructUCode(const std::string& config, sim::uint128_t& line)
+bool UCodeParser::constructUCode(const std::string& config, uint64_t& line)
 {
    shared::Tokenizer tok(config);
    auto encoder = ucode().next();

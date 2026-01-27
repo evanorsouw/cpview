@@ -180,7 +180,7 @@ static void verifyProcessWrite(int address, int ibit, bool bitvalue, uint64_t ex
 
    // act
    mem.setaddress(address);
-   sys.step(3);
+   sys.step(5);
    auto value = mem.getword(address);
 
    // assert

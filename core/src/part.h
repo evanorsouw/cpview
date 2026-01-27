@@ -37,7 +37,8 @@ namespace sim
          _system = sys.state();
          _element = std::make_shared<elementstate>();
 
-         _element->process = [](systemstate* sys, const elementstate* comp) {};
+         _element->process = [](systemstate* sys, elementstate* comp) {};
+         _element->type = "part";
          _element->name = name;
          _element->parttype = parttype;
          _element->latency = 1;

@@ -120,7 +120,8 @@ namespace sim
       VECTOR_EXTENSIONS_DECL()
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -155,9 +156,9 @@ inline sim::gatedlatch& sim::gatedlatch::setreset(const wire& reset)
    return *this;
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::gatedlatch::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::gatedlatch::process()
 {
-   return [](systemstate* sys, const elementstate* element)
+   return [](systemstate* sys, elementstate* element)
       {
          auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
          auto enable = sys->getwirestate(element->inputs[0]);
@@ -199,6 +200,36 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::gat
             }
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::gatedlatch::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         {
+            std::string source;
+            source += "if (get(" + std::to_string(element->inputs[1]) + "))\n{\n";
+            for (auto i = element->outputs.size(); i-- > 0;)
+            {
+               source += "   set(" + std::to_string(element->outputs[i]) + ",0);\n";
+            }
+            source += "}\nelse if (get(" + std::to_string(element->inputs[0]) + "))\n{\n";
+            for (auto i = element->outputs.size(); i-- > 0;)
+            {
+               source += "   set(" + std::to_string(element->outputs[i]) + "," + "get(" + std::to_string(element->inputs[i + 2]) + "));\n";
+            }
+            source += "}\n";
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::gatedlatch)

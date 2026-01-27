@@ -18,9 +18,9 @@ udecoder::udecoder(const sim::system& sys)
    , _uaddr(sys, UCODEADDRESSLINES)
    , _flags(sys, 8)
    , _databus(sys, 8)
-   , _reset(sys)
+   , _reset(sys.low())  // when unconnected, reset is asserted
    , _clk(sys)
-   , _irq(sys)
+   , _irq(sys.high())   // when unconnected, IRQ is de-asserted
    , _isr(sys)
    , _addrsel(sys, 2)
    , _addrmux(sys, "ADDRMUX", UCODEADDRESSLINES, 2)

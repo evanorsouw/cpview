@@ -13,7 +13,7 @@ namespace sim
 {
    class system;
 
-   /* @brief element that multiplexes multiple input vectors onto 1 output vector. 
+   /* @brief element that multiplexes multiple input vectors onto 1 output vector.
     * Inputs are 2 or more input vectors with identical size. A selector input
     * defines how many inputs are allowed (e.g. 2 bit selector = 4 inputs). The
     * value of the selector states which input is passed on to the output.
@@ -120,7 +120,8 @@ namespace sim
       VECTOR_EXTENSIONS_DECL();
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process() override;
+      std::function<void(systemstate*, elementstate*)> process() override;
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
       std::uint32_t getMuxWidth(const std::initializer_list<vector>& inputs);
    };
 }
@@ -193,9 +194,9 @@ inline sim::mux& sim::mux::setselector(const vector& selector)
    return *this;
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mux::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::mux::process()
 {
-   return [](systemstate* sys, const elementstate* element)
+   return [](systemstate* sys, elementstate* element)
       {
          uint32_t sel = 0;
          auto data = (muxdata*)(element->data);
@@ -221,6 +222,43 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mux
             }
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::mux::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      auto selectorname = "selector" + std::to_string(element->id);
+      switch (gen)
+      {
+      case genclass::InitCode:
+      case genclass::TypeCode:
+         return gencdata{};
+      case genclass::Vars:
+         return gencdata{ 0, "size_t " + selectorname + ";" };
+      case genclass::Code:
+         {
+            auto data = static_cast<const mux::muxdata*>(element->data);
+            std::string source = "uint32_t  inputs" + std::to_string(element->id) + "[] = {";
+            for (auto i = data->nselector; i < element->inputs.size(); ++i)
+            {
+               if (i > data->nselector) source += ",";
+               source += std::to_string(element->inputs[i]);
+            }
+            source += "};\n" + selectorname + " = 0;\n";
+            for (auto i = data->nselector; i-- > 0; )
+            {
+               source += selectorname + " = (" + selectorname + " << 1) | get(" + std::to_string(element->inputs[i]) + ");\n";
+            }
+            for (auto i = 0u; i < element->outputs.size(); ++i)
+            {
+               source += "set(" + std::to_string(element->outputs[i])
+                  + ", get(inputs" + std::to_string(element->id) + "[" + selectorname + " * " + std::to_string(element->outputs.size()) + " + " + std::to_string(i) + "]));\n";
+            }
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 inline std::uint32_t sim::mux::getMuxWidth(const std::initializer_list<vector>& inputs)

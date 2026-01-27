@@ -50,9 +50,9 @@ static cpu createCPUWithIRQ(const sim::wire irq)
     sim::clock clk(sys, 100);
     sim::input reset(sys, "reset", sim::wirestate::low());
 
-    cpu.clk(clk);
-    cpu.reset(reset);
-    cpu.irq(irq);
+    cpu.setclk(clk);
+    cpu.setreset(reset);
+    cpu.setirq(irq);
 
     sys.stepRisingEdges(clk, 1);
     reset = sim::wirestate::high();

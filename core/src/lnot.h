@@ -28,7 +28,8 @@ namespace sim
       lnot(const std::string& name, const wire& w);
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -38,9 +39,9 @@ inline sim::lnot::lnot(const std::string& name, const wire& w)
    _setinputs({ w });
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lnot::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::lnot::process()
 {
-   return [](systemstate* sys, const elementstate* element)
+   return [](systemstate* sys, elementstate* element)
       {
          auto newstate = sys->getwirestate(element->inputs[0]).inverted();
          auto state = sys->getwirestate(element->outputs[0]);
@@ -50,6 +51,23 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::lno
             sys->setwirestate(element->outputs[0], newstate, nextstable);
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lnot::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         return gencdata{0, "set(" + std::to_string(element->outputs[0]) + ","
+            + "1-get(" + std::to_string(element->inputs[0]) + "));\n"};
+      }
+      return gencdata{};
+   };
 }
 
 #endif

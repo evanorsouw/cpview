@@ -48,14 +48,16 @@ namespace cpview
       cpu(const sim::system& sys, const std::string ucode);
 
       /* @brief connect the reset input */
-      cpu& reset(const sim::wire& reset) { _udecoder.setreset(reset); return *this; }
+      cpu& setreset(const sim::wire& reset) { _udecoder.setreset(reset); return *this; }
+      sim::wire reset() const { return _udecoder.reset(); }
 
       /* @brief connect the clk input */
-      cpu& clk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
+      cpu& setclk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
       sim::wire clk() const { return _clk; }
 
       /* @brief connect the irq input */
-      cpu& irq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
+      cpu& setirq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
+      sim::wire irq() const { return _udecoder.irq(); }
 
       const cpview::udecoder& udecoder() const { return _udecoder; }
       sim::vector addrbus() const { return _addrbus; }

@@ -180,6 +180,38 @@ namespace sim
       return vector(v.system(), wireids);
    }
 
+   /* @brief marks a vector for export when generating C code as function ds_get_xxx()
+    * @param the name of the generated function that will expose the value of this vector.
+    */
+   template<is_vector_like T>
+   void exportas(T& v, const std::string &name)
+   {
+      if constexpr (std::is_same_v<T, sim::vector>)
+      {
+         v.system().state()->exportvector(name, v.wireids());
+      }
+      else
+      {
+         v.q().system().state()->exportvector(name, v.q().wireids());
+      }
+   }
+
+   /* @brief marks a wire for export when generating C code as function ds_get_xxx()
+    * @param the name of the generated function that will expose the value of this wire.
+    */
+   template<is_wire_like T>
+   void exportas(T& w, const std::string &name)
+   {
+      if constexpr (std::is_same_v<T, sim::wire>)
+      {
+         w.system().state()->exportwire(name, w.id());
+      }
+      else
+      {
+         w.q().system().state()->exportwire(name, w.q().id());
+      }
+   }
+
    template<is_vector_like T>
    std::ostream& operator<<(std::ostream& os, const T& v)
    {

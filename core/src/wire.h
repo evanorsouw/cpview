@@ -74,6 +74,7 @@ inline sim::system sim::wire::system() const
    return sim::system(_systemstate);
 }
 
+
 #include "extensions_impl.h"
 WIRE_EXTENSIONS_IMPL(sim::wire)
 

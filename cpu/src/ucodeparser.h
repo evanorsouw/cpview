@@ -9,8 +9,6 @@
 #include <rapidjson/cursorstreamwrapper.h>
 #include <rapidjson/filereadstream.h>
 
-#include "uint128.h"
-
 namespace cpview
 {
    struct instruction
@@ -19,13 +17,13 @@ namespace cpview
       uint8_t opcode = 0;
       std::string operand1;
       std::string operand2;
-      std::vector<sim::uint128_t> ucode;
+      std::vector<uint64_t> ucode;
    };
 
    struct fixeducode
    {
       uint64_t offset = 0;
-      std::vector<sim::uint128_t> ucode;
+      std::vector<uint64_t> ucode;
    };
 
    /* @brief this class parses a ucode-json file.
@@ -89,7 +87,7 @@ namespace cpview
    private:
       bool integer(int64_t value);
       bool error(std::string msg);
-      bool constructUCode(const std::string& config, sim::uint128_t& line);
+      bool constructUCode(const std::string& config, uint64_t& line);
       void extendPath();
       void shrinkPath();
       template<typename T> bool value2Number(const std::string s, T& number)

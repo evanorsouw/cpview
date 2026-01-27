@@ -2,6 +2,7 @@
 #ifndef _MEMORY_H_
 #define _MEMORY_H_
 
+#include <cstdio>
 #include <cstring>
 #include <iostream>
 #include <string>
@@ -78,13 +79,13 @@ namespace sim
       /* @returns the number of bits in the stored words */
       uint32_t wordsize() const { return getelementdata<memorydata>()->wordsize; }
 
-      void setword(uint32_t address, uint128_t word) { setword(address, { word }); }
-      void setword(uint32_t address, uint128_t w1, uint128_t w2) { setword(address, { w1,w2 }); };
-      void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3) { setword(address, { w1,w2,w3 }); };
-      void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3, uint128_t w4) { setword(address, { w1,w2,w3,w4 }); };
-      void setword(uint32_t address, uint128_t w1, uint128_t w2, uint128_t w3, uint128_t w4, uint128_t w5) { setword(address, { w1,w2,w3,w4,w5 }); };
-      void setword(uint32_t address, std::initializer_list<uint128_t> words);
-      uint128_t getword(uint32_t address) const { return _getword(getelementdata<memorydata>(), address); }
+      void setword(uint32_t address, uint64_t word) { setword(address, { word }); }
+      void setword(uint32_t address, uint64_t w1, uint64_t w2) { setword(address, { w1,w2 }); };
+      void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3) { setword(address, { w1,w2,w3 }); };
+      void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4) { setword(address, { w1,w2,w3,w4 }); };
+      void setword(uint32_t address, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5) { setword(address, { w1,w2,w3,w4,w5 }); };
+      void setword(uint32_t address, std::initializer_list<uint64_t> words);
+      uint64_t getword(uint32_t address) const { return _getword(getelementdata<memorydata>(), address); }
 
       /* @brief connect the active-low cs wire
        * @param cs when low, memory becomes active
@@ -134,11 +135,12 @@ namespace sim
       wire operator[](int idx) const { return _getoutput(idx); }
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
 
       static addressinfo _getaddress(memorydata* data, systemstate* sys, const elementstate* element);
-      static uint128_t _getword(memorydata* data, uint64_t address);
-      static void _setword(memorydata* data, uint64_t address, uint128_t word);
+      static uint64_t _getword(memorydata* data, uint64_t address);
+      static void _setword(memorydata* data, uint64_t address, uint64_t word);
    };
 }
 
@@ -164,7 +166,7 @@ inline sim::memory::memory(std::string name, uint32_t addresslines, uint32_t wor
    _setinput(2, we);
 }
 
-inline void sim::memory::setword(uint32_t address, std::initializer_list<uint128_t> words)
+inline void sim::memory::setword(uint32_t address, std::initializer_list<uint64_t> words)
 {
    for (auto w : words)
    {
@@ -172,7 +174,7 @@ inline void sim::memory::setword(uint32_t address, std::initializer_list<uint128
    }
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::memory::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::memory::process()
 {
    return [](systemstate* sys, const sim::elementstate* element)
       {
@@ -188,7 +190,7 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mem
             auto word = _getword(data, addrinfo.address);
             for (auto i = 0u; i < data->wordsize; i++)
             {
-               auto mask = uint128_t(1) << i;
+               auto mask = uint64_t(1) << i;
                auto bit = word & mask;
                sys->setwirestate(element->outputs[i], bit ? wirestate::high() : wirestate::low(), readstable);
             }
@@ -197,13 +199,13 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mem
          else if (cs.isLogicLow() && we.isLogicLow())
          {	// write
             auto addrinfo = _getaddress(data, sys, element);
-            uint128_t word;
+            uint64_t word = 0;
             for (auto i = 0u; i < data->wordsize; i++)
             {
                auto state = sys->getwirestate(element->inputs[(uint32_t)(3 + data->addresslines + i)]);
                if (state.isLogicHigh() || (state.isUndefined() && sys->randombit()))
                {
-                  word |= uint128_t(1) << i;
+                  word |= uint64_t(1) << i;
                }
             }
             _setword(data, addrinfo.address, word);
@@ -216,6 +218,160 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::mem
             }
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::memory::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+         // Reusable helper functions for memory read/write
+         return gencdata{0, R"(
+            static inline uint64_t mem_read(uint8_t* mem, uint32_t addr, int bytesperword)
+            {
+               uint64_t word = 0;
+               for (int i = 0; i < bytesperword; i++)
+                  word = (word << 8) | mem[addr + i];
+               return word;
+            }
+
+            static inline void mem_write(uint8_t* mem, uint64_t addr, uint64_t word, int bytesperword)
+            {
+               for (int i = bytesperword; i-- > 0; )
+               {
+                  mem[addr + i] = word & 0xFF;
+                  word >>= 8;
+               }
+            }
+
+            static inline void mem_output(uint64_t word, int wordsize, uint16_t* outputs)
+            {
+               for (int i = 0; i < wordsize; i++)
+                  set(outputs[i], (word >> i) & 1);
+            }
+            )"};
+      case genclass::Vars:
+      {
+         auto data = static_cast<const memorydata*>(element->data);
+         auto memsize = data->bytesperword * (1ull << data->addresslines);
+         return gencdata{ 0, "static uint8_t mem" + std::to_string(element->id) + "[" + std::to_string(memsize) + "];\n" };
+      }
+      case genclass::InitCode:
+      {
+         auto data = static_cast<const memorydata*>(element->data);
+         auto id = std::to_string(element->id);
+         auto memsize = data->bytesperword * (1ull << data->addresslines);
+
+         // Helper to convert byte to hex string
+         auto toHex = [](uint8_t b) {
+            char hex[3];
+            snprintf(hex, sizeof(hex), "%02X", b);
+            return std::string(hex);
+            };
+
+         // Find non-zero ranges and output them compactly
+         std::string source;
+         size_t i = 0;
+         while (i < memsize)
+         {
+            // Skip zero bytes
+            while (i < memsize && data->bytes[i] == 0)
+               i++;
+
+            if (i >= memsize)
+               break;
+
+            // Found start of non-zero region
+            size_t start = i;
+
+            // Find end of region, allowing small gaps of zeros (up to 4)
+            size_t lastNonZero = i;
+            while (i < memsize)
+            {
+               if (data->bytes[i] != 0)
+                  lastNonZero = i;
+               else if (i - lastNonZero >= 4)
+                  break;
+               i++;
+            }
+            size_t end = lastNonZero + 1;
+
+            // Output this range [start, end)
+            if (end - start == 1)
+            {
+               // Single byte
+               source += "mem" + id + "[" + std::to_string(start) + "] = 0x" + toHex(data->bytes[start]) + ";\n";
+            }
+            else
+            {
+               // Multiple bytes - use static array and memcpy
+               auto dataname = "delta" + id + "_" + std::to_string(start);
+               source += "static const uint8_t " + dataname + "[] = {";
+               for (size_t j = start; j < end; j++)
+               {
+                  if (j > start) source += ",";
+                  if ((j - start) % 16 == 0) source += "\n   ";
+                  source += "0x" + toHex(data->bytes[j]);
+               }
+               source += "\n};\n";
+               source += "memcpy(mem" + id + " + " + std::to_string(start) + ", " + dataname + ", " + std::to_string(end - start) + ");\n";
+            }
+         }
+         return gencdata{ 0, source };
+      }
+      case genclass::Code:
+         {
+            auto data = static_cast<const memorydata*>(element->data);
+            auto id = std::to_string(element->id);
+            auto memsize = data->bytesperword * (1ull << data->addresslines);
+
+            // Static memory array and output wire array
+            std::string source = "static uint16_t mem" + id + "_out[] = {";
+            for (uint32_t i = 0; i < data->wordsize; ++i)
+            {
+               if (i > 0) source += ",";
+               source += std::to_string(element->outputs[i]);
+            }
+            source += "};\n";
+
+            // CS, OE, WE wire indices
+            auto cs = std::to_string(element->inputs[0]);
+            auto oe = std::to_string(element->inputs[1]);
+            auto we = std::to_string(element->inputs[2]);
+
+            // Compute address
+            source += "{\n";
+            source += "   uint32_t addr = 0;\n";
+            for (auto i = data->addresslines; i-- > 0; )
+            {
+               source += "   addr = (addr << 1) | get(" + std::to_string(element->inputs[3 + i]) + ");\n";
+            }
+            source += "   addr *= " + std::to_string(data->bytesperword) + ";\n";
+
+            // Read mode: CS=0, OE=0, WE=1
+            source += "   if (!get(" + cs + ") && !get(" + oe + ") && get(" + we + "))\n";
+            source += "   {\n";
+            source += "      mem_output(mem_read(mem" + id + ", addr, " + std::to_string(data->bytesperword) + "), ";
+            source += std::to_string(data->wordsize) + ", mem" + id + "_out);\n";
+            source += "   }\n";
+
+            // Write mode: CS=0, WE=0
+            source += "   else if (!get(" + cs + ") && !get(" + we + "))\n";
+            source += "   {\n";
+            source += "      uint64_t word = 0;\n";
+            for (uint32_t i = data->wordsize; i-- > 0; )
+            {
+               source += "      word = (word << 1) | get(" + std::to_string(element->inputs[3 + data->addresslines + i]) + ");\n";
+            }
+            source += "      mem_write(mem" + id + ", addr, word, " + std::to_string(data->bytesperword) + ");\n";
+            source += "   }\n";
+            source += "}\n";
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 inline sim::memory::addressinfo sim::memory::_getaddress(memorydata* data, systemstate* sys, const elementstate* element)
@@ -240,23 +396,23 @@ inline sim::memory::addressinfo sim::memory::_getaddress(memorydata* data, syste
    return info;
 }
 
-inline sim::uint128_t sim::memory::_getword(memorydata* data, uint64_t address)
+inline uint64_t sim::memory::_getword(memorydata* data, uint64_t address)
 {
    auto maxaddress = 1 << data->addresslines;
    address = address % maxaddress;
    address *= data->bytesperword;
 
-   uint128_t word = 0;
+   uint64_t word = 0;
    for (auto i = 0u; i < data->bytesperword; i++)
    {
       word = word << 8;
       word = word | data->bytes[address + i];
    }
-   auto mask = ~(uint128_t(-1) << data->wordsize);
+   auto mask = ~(uint64_t(-1) << data->wordsize);
    return word & mask;
 }
 
-inline void sim::memory::_setword(memorydata* data, uint64_t address, uint128_t word)
+inline void sim::memory::_setword(memorydata* data, uint64_t address, uint64_t word)
 {
    auto maxaddress = 1 << data->addresslines;
    address = address % maxaddress;
@@ -264,7 +420,7 @@ inline void sim::memory::_setword(memorydata* data, uint64_t address, uint128_t 
 
    for (int i = data->bytesperword; i-- > 0;)
    {
-      data->bytes[address + i] = (uint8_t)(word & (uint128_t)0xFF);
+      data->bytes[address + i] = (uint8_t)(word & (uint64_t)0xFF);
       word >>= 8;
    }
 }

@@ -48,6 +48,10 @@ std::string asbin(sim::vector v)
    return ss.str();
 }
 
+
+extern void ds_init();
+extern uint32_t ds_clock();
+
 void runCPU()
 {
    auto ucode_filename = "../../../../cpu/ucode.json";
@@ -55,15 +59,15 @@ void runCPU()
    std::string ucode((std::istreambuf_iterator<char>(uf)), {});
 
    sim::system sys;
-   auto reset = sim::reset(sys, "RESET", 50);
    sim::clock clk(sys, "CLK", 40);
+   auto reset = sim::reset(sys, "RESET", clk, 5);
    auto irq = sim::input(sys, wirestate::high());
 
    // create CPU
    cpu cpu(sys, ucode);
 
    // connect control signals
-   cpu.reset(reset).irq(irq).clk(clk);
+   cpu.setreset(reset).setirq(irq).setclk(clk);
 
    // connect 64K RAM
    memory ram(sys, "RAM", 16, 8);
@@ -94,6 +98,73 @@ void runCPU()
       });
    }
 
+   cpu.pc().exportas("PC");
+   cpu.sp().exportas("SP");
+   cpu.x().exportas("Y");
+   cpu.y().exportas("X");
+   cpu.a().exportas("A");
+   cpu.t().exportas("T");
+   cpu.irq().exportas("irq");
+   cpu.clk().exportas("clk");
+   cpu.reset().exportas("reset");
+   cpu.udecoder().uaddr().exportas("ucodeaddr");
+   cpu.udecoder().uaddrnext().exportas("ucodenext");
+   cpu.addrbus().exportas("busaddr");
+   cpu.databus().exportas("busdata");
+   cpu.rd().exportas("busrd");
+   cpu.wr().exportas("buswr");
+   cpu.udecoder().load().exportas("load");
+
+   std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
+   sys.generateC(gen, clk);
+   gen.close();
+
+   extern uint32_t ds_get_PC();
+   extern uint32_t ds_get_SP();
+   extern uint32_t ds_get_X();
+   extern uint32_t ds_get_Y();
+   extern uint32_t ds_get_A();
+   extern uint32_t ds_get_T();
+   extern uint32_t ds_get_ucodeaddr();
+   extern uint32_t ds_get_ucodenext();
+   extern int ds_get_clk();
+   extern int ds_get_reset();
+   extern int ds_get_irq();
+   extern uint32_t ds_get_busaddr();
+   extern uint32_t ds_get_busdata();
+   extern int ds_get_busrd();
+   extern int ds_get_buswr();
+   extern int ds_get_load();
+
+#if 1
+   ds_init();
+   for (;;)
+   {
+      auto n = ds_clock();
+      std::cout << std::hex << std::uppercase << std::setfill('0')
+         << ds_get_reset() << ds_get_irq()
+         << " bus@" << std::setw(4) << ds_get_busaddr() << ":" << std::setw(2) << ds_get_busdata() << " rw:" << ds_get_busrd() << ds_get_buswr()
+         << " PC:" << std::setw(4) << ds_get_PC()
+         << " SP:" << std::setw(4) << ds_get_SP()
+         << " X:" << std::setw(4) << ds_get_X()
+         << " Y:" << std::setw(4) << ds_get_Y()
+         << " A:" << std::setw(2) << ds_get_A()
+         << " T:" << std::setw(4) << ds_get_T()
+         << " ucode@" << ds_get_ucodeaddr() << "=>@" << ds_get_ucodenext()
+         << "\n";
+      if (ds_get_load())
+      {
+         auto pc = ds_get_busaddr();
+         assembler::Section section(pc);
+         for (int i = 0; i < 3; ++i)
+         {
+            section.add((uint8_t)ram.getword(pc + i));
+         }
+         assembler.disassemble(section, pc, std::cout);
+         std::cout << "\n";
+      }
+   }
+#else
    for (;;)
    {
       std::cout
@@ -139,24 +210,36 @@ void runCPU()
       sys.stepRisingEdges(clk);
       //sys.step(1);
    }
+#endif
 }
 
-extern void ds_init();
-extern uint32_t ds_clock();
-
-int main()
+void run4bitcounter()
 {
-   //runCPU();
-
    sim::system sys;
    sim::clock clk(sys, 20);
 
-   jkff f1("CNT0", clk, sys.high(), sys.high());
-   jkff f2("CNT1", clk, f1, f1);
+   jkff f1("ff1", clk, sys.high(), sys.high());
+   jkff f2("ff2", clk, f1, f1);
    auto jk3 = f1 & f2;
-   jkff f3("CNT2", clk, jk3, jk3);
+   jkff f3("ff3", clk, jk3, jk3);
    auto jk4 = jk3 & f3;
-   jkff f4("CNT3", clk, jk4, jk4);
+   jkff f4("ff4", clk, jk4, jk4);
+
+   vector(f4, f3, f2, f1).exportas("counter");
+   f1.q().exportas("q0");
+   f2.q().exportas("q1");
+   f3.q().exportas("q2");
+   f4.q().exportas("q3");
+   jk3.exportas("a1");
+   jk4.exportas("a2");
+
+   extern uint32_t ds_get_counter();
+   extern int ds_get_q0();
+   extern int ds_get_q1();
+   extern int ds_get_q2();
+   extern int ds_get_q3();
+   extern int ds_get_a1();
+   extern int ds_get_a2();
 
 #if 1
    std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
@@ -167,9 +250,18 @@ int main()
    for (;;)
    {
       auto n = ds_clock();
-      std::cout << n << std::endl;
+      std::cout << n 
+         << ":Q=" << ds_get_q0() << ds_get_q1() << ds_get_q2() << ds_get_q3() 
+         << ":A=" << ds_get_a1() << ds_get_a2()
+         << " =>" << ds_get_counter() << "\n";
    }
 #endif
+}
+
+int main()
+{
+   runCPU();
+   //run4bitcounter();
 }
 
 

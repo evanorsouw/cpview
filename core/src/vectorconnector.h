@@ -69,7 +69,8 @@ namespace sim
       VECTOR_EXTENSIONS_DECL();
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -88,9 +89,9 @@ inline sim::wire sim::vectorconnector::operator[](uint32_t idx) const
    return _getoutput(idx);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::vectorconnector::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::vectorconnector::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto newstable = sys->now() + element->latency + rand() % sys->fluctuation();
          for (auto i = 0u; i < element->outputs.size(); ++i)
@@ -98,6 +99,28 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::vec
             sys->setwirestate(element->outputs[i], sys->getwirestate(element->inputs[i]), newstable);
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::vectorconnector::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::InitCode:
+      case genclass::TypeCode:
+         return gencdata{};
+      case genclass::Code:
+         {
+            std::string source;
+            for (auto i = 0u; i < element->outputs.size(); ++i)
+            {
+               source += "set(" + std::to_string(element->outputs[i]) + ",get(" + std::to_string(element->inputs[i]) + "));\n";
+            }
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::vectorconnector);

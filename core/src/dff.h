@@ -83,7 +83,8 @@ namespace sim
       WIRE_EXTENSIONS_DECL()
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -97,9 +98,9 @@ inline sim::dff::dff(const std::string& name, const wire& clk, const wire& d)
    setwirestate(_getoutput(1), wirestate::high());
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::dff::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::dff::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          auto state = sys->getwirestate(element->outputs[0]);
          auto clk = sys->getwirestate(element->inputs[0]);
@@ -114,6 +115,25 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::dff
             }
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::dff::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::TypeCode:
+      case genclass::Vars:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         return gencdata{(int)element->inputs[0], 
+            "set(" + std::to_string(element->outputs[0]) + ",get(" + std::to_string(element->inputs[1]) + "));\n"
+            "set(" + std::to_string(element->outputs[1]) + ",1-get(" + std::to_string(element->inputs[1]) + "));\n"
+         };
+      }
+      return gencdata{};
+   };
 }
 
 WIRE_EXTENSIONS_IMPL(sim::dff)

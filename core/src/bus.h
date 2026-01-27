@@ -58,7 +58,8 @@ namespace sim
       VECTOR_EXTENSIONS_DECL()
 
    private:
-      std::function<void(systemstate*, const elementstate*)> process();
+      std::function<void(systemstate*, elementstate*)> process();
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -78,9 +79,9 @@ inline sim::wire sim::bus::operator[](uint32_t idx) const
    return _getoutput(idx);
 }
 
-inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::bus::process()
+inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::bus::process()
 {
-   return [](sim::systemstate* sys, const sim::elementstate* element)
+   return [](sim::systemstate* sys, sim::elementstate* element)
       {
          if (element->inputs.size() == 0)
             return;
@@ -96,6 +97,38 @@ inline std::function<void(sim::systemstate*, const sim::elementstate*)> sim::bus
             sys->setwirestate(element->outputs[i], nextstate, newstable);
          }
       };
+}
+
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::bus::generateC() const
+{
+   return [](genclass gen, const sim::elementstate* element) {
+      switch (gen)
+      {
+      case genclass::Vars:
+      case genclass::TypeCode:
+      case genclass::InitCode:
+         return gencdata{};
+      case genclass::Code:
+         {
+            auto width = element->outputs.size();
+            std::string source;
+            for (size_t i = 0; i < width; ++i)
+            {
+               source += "set(" + std::to_string(element->outputs[i]) + ", ";
+               bool first = true;
+               for (auto j = i; j < element->inputs.size(); j += width)
+               {
+                  if (!first) source += "|";
+                  source += "get(" + std::to_string(element->inputs[j]) + ")";
+                  first = false;
+               }
+               source += ");\n";
+            }
+            return gencdata{0, source};
+         }
+      }
+      return gencdata{};
+   };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::bus)

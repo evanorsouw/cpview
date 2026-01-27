@@ -3,6 +3,7 @@
 #define _SYSTEMSTATE_H_
 
 #include <iomanip>
+#include <map>
 #include <memory>
 #include <random>
 #include <sstream>
@@ -29,6 +30,9 @@ namespace sim
       std::vector<timedwirestate> _wirestates;
       wallclock _now;
       std::uint32_t _fluctuation = 1;
+
+      std::map<std::string, std::uint32_t> _wireexports;
+      std::map<std::string, std::vector<std::uint32_t>> _vectorexports;
 
    public:
       systemstate();
@@ -73,6 +77,11 @@ namespace sim
          static std::uniform_int_distribution<> dis(0, 1);
          return dis(gen);
       }
+
+      void exportwire(const std::string& name, std::uint32_t wireid);
+      void exportvector(const std::string& name, const std::vector<std::uint32_t>& wireids);
+      const std::map<std::string, std::uint32_t>& wireexports() const { return _wireexports; }
+      const std::map<std::string, std::vector<std::uint32_t>>& vectorexports() const { return _vectorexports; }
    };
 }
 
@@ -115,6 +124,24 @@ inline void sim::systemstate::verifySame(std::shared_ptr<systemstate> state)
 {
    if (state.get() != this)
       throw std::invalid_argument("attempt to combine different systems");
+}
+
+inline void sim::systemstate::exportwire(const std::string& name, std::uint32_t wireid)
+{
+   if (_wireexports.contains(name))
+      throw std::invalid_argument("wire export with name='" + name + "' already exists");
+   if (_vectorexports.contains(name))
+      throw std::invalid_argument("vector export with name='" + name + "' already exists");
+   _wireexports[name] = wireid;
+}
+
+inline void sim::systemstate::exportvector(const std::string& name, const std::vector<std::uint32_t>& wireids)
+{
+   if (_wireexports.contains(name))
+      throw std::invalid_argument("wire export with name='" + name + "' already exists");
+   if (_vectorexports.contains(name))
+      throw std::invalid_argument("vector export with name='" + name + "' already exists");
+   _vectorexports[name] = wireids;
 }
 
 #endif
