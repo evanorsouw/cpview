@@ -2,7 +2,7 @@
 #ifndef _WIRECONNECTOR_H_
 #define _WIRECONNECTOR_H_
 
-#include "element.h"
+#include "codegen.h"
 #include "gate.h"
 #include "system.h"
 #include "vector.h"
@@ -54,7 +54,8 @@ namespace sim
 
    private:
       std::function<void(sim::systemstate*, sim::elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<gencdata(genclass, const elementstate*)> generateC();
+      static sim::gencdata generateIRTree(const sim::elementstate*);
    };
 }
 
@@ -67,19 +68,20 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::wireconne
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::wireconnector::generateC() const
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::wireconnector::generateC()
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::InitCode:
-      case genclass::TypeCode:
-         return gencdata{};
-      case genclass::Code:
-         return gencdata{ 0, "set(" + std::to_string(element->outputs[0]) + ",get(" + std::to_string(element->inputs[0]) + "));\n" };
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+inline sim::gencdata sim::wireconnector::generateIRTree(const sim::elementstate* element)
+{
+   auto input = std::make_shared<codegen::GetExpr>(element->inputs[0]);
+   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], input);
+   return gencdata{0, stmt};
 }
 
 #endif

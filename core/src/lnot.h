@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include "codegen.h"
 #include "element.h"
 #include "gate.h"
 #include "systemstate.h"
@@ -29,7 +30,8 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC();
+      static sim::gencdata generateIRTree(const sim::elementstate*);
    };
 }
 
@@ -53,21 +55,21 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::lnot::pro
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lnot::generateC() const
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lnot::generateC()
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         return gencdata{0, "set(" + std::to_string(element->outputs[0]) + ","
-            + "1-get(" + std::to_string(element->inputs[0]) + "));\n"};
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+inline sim::gencdata sim::lnot::generateIRTree(const sim::elementstate* element)
+{
+   auto input = std::make_shared<codegen::GetExpr>(element->inputs[0]);
+   auto expr = std::make_shared<codegen::NotExpr>(input);
+   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], expr);
+   return gencdata{0, stmt};
 }
 
 #endif

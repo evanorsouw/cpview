@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 
+#include "codegen.h"
 #include "gate.h"
 
 namespace sim
@@ -21,7 +22,7 @@ namespace sim
        * @param c1 wire1
        * @param c2 wire2
        */
-      land(const wire& c1, const wire& c2) : land("", { c2, c1 }) { }
+      land(const wire& c1, const wire& c2) : land("", { c2, c1 }) {}
 
       /* @brief construct an AND on 2 wires with a name
        * @param name the symbolic name of this instance for reporting purposes
@@ -100,6 +101,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC();
+      static sim::gencdata generateIRTree(const sim::elementstate*);
    };
 }
 
@@ -127,30 +129,24 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::land::pro
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::land::generateC()
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::land ::generateC()
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            std::string source = "set(" + std::to_string(element->outputs[0]) + ",";
-            for (auto i = 0u; i < element->inputs.size(); ++i)
-            {
-               if (i > 0)
-                  source += "&";
-               source += "get(" + std::to_string(element->inputs[i]) + ")";
-            }
-            source += ");";
-            return gencdata{0, source};
-         }
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+inline sim::gencdata sim::land::generateIRTree(const sim::elementstate* element)
+{
+   std::vector<codegen::ExprPtr> inputs;
+   std::for_each(element->inputs.begin(), element->inputs.end(), [&](uint32_t id) {
+      inputs.push_back(std::make_shared<codegen::GetExpr>(id));
+      });
+   auto expr = std::make_shared<codegen::AndExpr>(inputs);
+   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], expr);
+   return gencdata{ 0, stmt };
 }
 
 #endif

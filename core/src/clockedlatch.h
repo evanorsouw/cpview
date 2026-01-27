@@ -3,10 +3,10 @@
 #define _CLOCKEDLATCH_H_
 
 #include <cstdint>
-#include <iostream>
 #include <memory>
 #include <string>
 
+#include "codegen.h"
 #include "element.h"
 #include "extensions.h"
 
@@ -113,6 +113,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      static sim::gencdata generateIRTree(const sim::elementstate* element);
    };
 }
 
@@ -159,24 +160,22 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clockedla
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::clockedlatch::generateC() const
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            std::string source;
-            for (auto i = element->outputs.size(); i-- > 0;)
-            {
-               source += "set(" + std::to_string(element->outputs[i]) + "," + "get(" + std::to_string(element->inputs[i + 1]) + "));\n";
-            }
-            return gencdata{(int)element->inputs[0], source};
-         }
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
    };
+}
+
+inline sim::gencdata sim::clockedlatch::generateIRTree(const sim::elementstate* element)
+{
+   std::vector<codegen::StmtPtr> stmts;
+   for (auto i = element->outputs.size(); i-- > 0;)
+   {
+      auto input = std::make_shared<codegen::GetExpr>(element->inputs[i + 1]);
+      stmts.push_back(std::make_shared<codegen::SetStmt>(element->outputs[i], input));
+   }
+   auto blk = std::make_shared<codegen::Block>(stmts);
+   return gencdata{(int)element->inputs[0], blk};
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::clockedlatch)

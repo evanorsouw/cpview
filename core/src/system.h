@@ -9,6 +9,8 @@
 #include <memory>
 #include <set>
 
+#include "codegen.h"
+
 namespace sim
 {
    class clock;
@@ -78,6 +80,7 @@ namespace sim
       elementstate* getClockForWire(const wire& clk) const;
       void stepRisingEdges(const elementstate* clk, int n);
       void generateCLine(std::ostream& dst, int indent, const std::string& line);
+      static std::string toSource(const gencdata& data, int indent = 0);
    };
 }
 
@@ -297,12 +300,15 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       if (element->type == "part")
          continue;
       auto result = element->generateC(genclass::Code, element.get());
-      auto code = "// " + element->type + " (" + element->name + ")\n" + result.source;
+      auto source = toSource(result, 0);
+      if (source.empty())
+         continue;
+      auto code = "// " + element->type + " (" + element->name + ")\n" + source;
       if (result.clockid != 0)
       {
          clockelements[result.clockid].push_back(code);
       }
-      else if (!result.source.empty())
+      else
       {
          generateCLine(dst, 1, code);
       }
@@ -370,12 +376,12 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
          generateCLine(dst, 1, result.source);
       }
    }
-   generateCLine(dst, 0, "}\n");
+   generateCLine(dst, 0, "}\n\n");
 
    // Generate wire export getters
    for (const auto& [name, wireid] : _state->wireexports())
    {
-      generateCLine(dst, 0, "int ds_get_" + name + "() { return get(" + std::to_string(wireid) + "); }\n");
+      generateCLine(dst, 0, "int ds_get_" + name + "()\n{\n   return get(" + std::to_string(wireid) + ");\n}\n\n");
    }
 
    // Generate vector export getters
@@ -395,14 +401,14 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       {
          body += "   v = (v << 1) | get(" + std::to_string(wireids[i]) + ");\n";
       }
-      body += "   return v;\n}\n";
+      body += "   return v;\n}\n\n";
       generateCLine(dst, 0, "\n" + body);
    }
 
    // Generate wire import setters
    for (const auto& [name, wireid] : _state->wireimports())
    {
-      generateCLine(dst, 0, "void ds_set_" + name + "(int v) { set(wiresnow, " + std::to_string(wireid) + ", v); }\n");
+      generateCLine(dst, 0, "void ds_set_" + name + "(int v)\n{\n   set(wiresnow, " + std::to_string(wireid) + ", v);\n}\n\n");
    }
 }
 
@@ -489,6 +495,17 @@ inline void sim::system::generateCLine(std::ostream& dst, int indent, const std:
       }
       first = false;
    }
+}
+
+inline std::string sim::system::toSource(const gencdata& data, int indent)
+{
+   if (!data.ir)
+      return data.source;
+
+   return data.ir->toC(indent);
+
+   //auto optimized = data.ir->optimize();
+   //return optimized->toC(indent);
 }
 
 #endif

@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "codegen.h"
 #include "element.h"
 #include "outputtype.h"
 #include "vector.h"
@@ -93,6 +94,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      static sim::gencdata generateIRTree(const sim::elementstate* element);
    };
 }
 
@@ -146,32 +148,31 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::driver::p
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::driver::generateC() const
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            std::string source = "if (get(" + std::to_string(element->inputs[0]) + "))\n{\n";
-            for (auto i = element->outputs.size(); i-- > 0;)
-            {
-               source += "   set(" + std::to_string(element->outputs[i]) + ", get(" + std::to_string(element->inputs[1 + i]) + "));\n";
-            }
-            source += "}\nelse\n{\n";
-            for (auto i = element->outputs.size(); i-- > 0;)
-            {
-               source += "   set(" + std::to_string(element->outputs[i]) + ", 0);\n";
-            }
-            source += "}\n";
-            return gencdata{0, source};
-         }
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
    };
 }
 
+inline sim::gencdata sim::driver::generateIRTree(const sim::elementstate* element)
+{
+   std::vector<codegen::StmtPtr> passonStmts;
+   std::vector<codegen::StmtPtr> disableStmts;
+   for (auto i = element->outputs.size(); i-- > 0;)
+   {
+      passonStmts.push_back(std::make_shared<codegen::SetStmt>(
+         element->outputs[i], std::make_shared<codegen::GetExpr>(element->inputs[1 + i])));
+      disableStmts.push_back(std::make_shared<codegen::SetStmt>(
+         element->outputs[i], std::make_shared<codegen::ConstExpr>(0)));
+   }
+   auto passonBlock = std::make_shared<codegen::Block>(passonStmts);
+   auto disableBlock = std::make_shared<codegen::Block>(disableStmts);
+
+   auto oeCond = std::make_shared<codegen::GetExpr>(element->inputs[0]);
+   auto stmt = std::make_shared<codegen::IfStmt>(oeCond, passonBlock, disableBlock);
+
+   return gencdata{0, stmt};
+}
 
 inline std::ostream& operator <<(std::ostream& s, const sim::driver& rhs)
 {

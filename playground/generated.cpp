@@ -124,13 +124,13 @@ static void ds_step()
    selector8 = (selector8 << 1) | get(14);
    set(18, get(inputs8[selector8 * 1 + 0]));
    // not (unnamed0009)
-   set(19,1-get(6));
+   set(19,(1-get(6)));
    // not (unnamed0010)
-   set(20,1-get(7));
+   set(20,(1-get(7)));
    // not (unnamed0011)
-   set(21,1-get(8));
+   set(21,(1-get(8)));
    // not (unnamed0012)
-   set(22,1-get(8));
+   set(22,(1-get(8)));
    // memory (UCODEADDRSTORE)
    static uint16_t mem13_out[] = {23,24,25,26,27,28,29,30,31,32};
    {
@@ -299,19 +299,19 @@ static void ds_step()
    set(135, get(inputs23[selector23 * 4 + 2]));
    set(136, get(inputs23[selector23 * 4 + 3]));
    // not (unnamed0024)
-   set(137,1-get(121));
+   set(137,(1-get(121)));
    // and (unnamed0025)
-   set(138,get(116)&get(137));
+   set(138,(get(116)&get(137)));
    // and (unnamed0026)
-   set(139,get(138)&get(75));
+   set(139,(get(138)&get(75)));
    // not (unnamed0027)
-   set(140,1-get(119));
+   set(140,(1-get(119)));
    // or (unnamed0028)
-   set(141,get(140)|get(139));
+   set(141,(get(140)|get(139)));
    // not (unnamed0029)
-   set(142,1-get(141));
+   set(142,(1-get(141)));
    // and (unnamed0030)
-   set(143,get(75)&get(142));
+   set(143,(get(75)&get(142)));
    // mux (HWVECTORMUX)
    uint32_t  inputs31[] = {0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0};
    selector31 = 0;
@@ -378,52 +378,52 @@ static void ds_step()
    overflow = (((a&sign)==(b&sign)) && ( (a&sign)!=(sum&sign)));
    set(165, overflow);
    // bus (databus)
-   set(166, get(696)|get(595));
-   set(167, get(697)|get(596));
-   set(168, get(698)|get(597));
-   set(169, get(699)|get(598));
-   set(170, get(700)|get(599));
-   set(171, get(701)|get(600));
-   set(172, get(702)|get(601));
-   set(173, get(703)|get(602));
+   set(166,(get(696)|get(595)));
+   set(167,(get(697)|get(596)));
+   set(168,(get(698)|get(597)));
+   set(169,(get(699)|get(598)));
+   set(170,(get(700)|get(599)));
+   set(171,(get(701)|get(600)));
+   set(172,(get(702)|get(601)));
+   set(173,(get(703)|get(602)));
    // driver (unnamed0034)
    if (get(2))
    {
-      set(189, get(2));
-      set(188, get(2));
-      set(187, get(2));
-      set(186, get(2));
-      set(185, get(2));
-      set(184, get(2));
-      set(183, get(2));
-      set(182, get(2));
-      set(181, get(2));
-      set(180, get(2));
-      set(179, get(2));
-      set(178, get(2));
-      set(177, get(2));
-      set(176, get(2));
-      set(175, get(2));
-      set(174, get(2));
+      set(189,get(2));
+      set(188,get(2));
+      set(187,get(2));
+      set(186,get(2));
+      set(185,get(2));
+      set(184,get(2));
+      set(183,get(2));
+      set(182,get(2));
+      set(181,get(2));
+      set(180,get(2));
+      set(179,get(2));
+      set(178,get(2));
+      set(177,get(2));
+      set(176,get(2));
+      set(175,get(2));
+      set(174,get(2));
    }
    else
    {
-      set(189, 0);
-      set(188, 0);
-      set(187, 0);
-      set(186, 0);
-      set(185, 0);
-      set(184, 0);
-      set(183, 0);
-      set(182, 0);
-      set(181, 0);
-      set(180, 0);
-      set(179, 0);
-      set(178, 0);
-      set(177, 0);
-      set(176, 0);
-      set(175, 0);
-      set(174, 0);
+      set(189,0);
+      set(188,0);
+      set(187,0);
+      set(186,0);
+      set(185,0);
+      set(184,0);
+      set(183,0);
+      set(182,0);
+      set(181,0);
+      set(180,0);
+      set(179,0);
+      set(178,0);
+      set(177,0);
+      set(176,0);
+      set(175,0);
+      set(174,0);
    }
    // adder (CYCLEADD)
    a = 0;
@@ -641,156 +641,189 @@ static void ds_step()
    set(318, get(inputs46[selector46 * 16 + 14]));
    set(319, get(inputs46[selector46 * 16 + 15]));
    // not (unnamed0047)
-   set(320,1-get(122));
+   set(320,(1-get(122)));
    // and (unnamed0048)
-   set(321,get(76)&get(320));
+   set(321,(get(76)&get(320)));
    // not (unnamed0050)
-   set(323,1-get(120));
+   set(323,(1-get(120)));
    // gatedlatch (unnamed0051)
    if (get(0))
    {
       set(324,0);
    }
-   else if (get(323))
+   else
    {
-      set(324,get(321));
+      if (get(323))
+      {
+         set(324,get(321));
+      }
    }
    // and (unnamed0052)
-   set(325,get(324)&get(120));
+   set(325,(get(324)&get(120)));
    // not (unnamed0054)
-   set(334,1-get(122));
+   set(334,(1-get(122)));
    // and (unnamed0055)
-   set(335,get(77)&get(334));
+   set(335,(get(77)&get(334)));
    // not (unnamed0057)
-   set(337,1-get(120));
+   set(337,(1-get(120)));
    // gatedlatch (unnamed0058)
    if (get(0))
    {
       set(338,0);
    }
-   else if (get(337))
+   else
    {
-      set(338,get(335));
+      if (get(337))
+      {
+         set(338,get(335));
+      }
    }
    // and (unnamed0059)
-   set(339,get(338)&get(120));
+   set(339,(get(338)&get(120)));
    // not (unnamed0062)
-   set(349,1-get(120));
+   set(349,(1-get(120)));
    // gatedlatch (unnamed0063)
    if (get(0))
    {
       set(350,0);
    }
-   else if (get(349))
+   else
    {
-      set(350,get(78));
+      if (get(349))
+      {
+         set(350,get(78));
+      }
    }
    // and (unnamed0064)
-   set(351,get(350)&get(120));
+   set(351,(get(350)&get(120)));
    // not (unnamed0067)
-   set(361,1-get(120));
+   set(361,(1-get(120)));
    // gatedlatch (unnamed0068)
    if (get(0))
    {
       set(362,0);
    }
-   else if (get(361))
+   else
    {
-      set(362,get(79));
+      if (get(361))
+      {
+         set(362,get(79));
+      }
    }
    // and (unnamed0069)
-   set(363,get(362)&get(120));
+   set(363,(get(362)&get(120)));
    // not (unnamed0072)
-   set(373,1-get(120));
+   set(373,(1-get(120)));
    // gatedlatch (unnamed0073)
    if (get(0))
    {
       set(374,0);
    }
-   else if (get(373))
+   else
    {
-      set(374,get(80));
+      if (get(373))
+      {
+         set(374,get(80));
+      }
    }
    // and (unnamed0074)
-   set(375,get(374)&get(120));
+   set(375,(get(374)&get(120)));
    // not (unnamed0077)
-   set(385,1-get(120));
+   set(385,(1-get(120)));
    // gatedlatch (unnamed0078)
    if (get(0))
    {
       set(386,0);
    }
-   else if (get(385))
+   else
    {
-      set(386,get(81));
+      if (get(385))
+      {
+         set(386,get(81));
+      }
    }
    // and (unnamed0079)
-   set(387,get(386)&get(120));
+   set(387,(get(386)&get(120)));
    // not (unnamed0082)
-   set(397,1-get(120));
+   set(397,(1-get(120)));
    // gatedlatch (unnamed0083)
    if (get(0))
    {
       set(398,0);
    }
-   else if (get(397))
+   else
    {
-      set(398,get(82));
+      if (get(397))
+      {
+         set(398,get(82));
+      }
    }
    // and (unnamed0084)
-   set(399,get(398)&get(120));
+   set(399,(get(398)&get(120)));
    // not (unnamed0087)
-   set(409,1-get(120));
+   set(409,(1-get(120)));
    // gatedlatch (unnamed0088)
    if (get(0))
    {
       set(410,0);
    }
-   else if (get(409))
+   else
    {
-      set(410,get(83));
+      if (get(409))
+      {
+         set(410,get(83));
+      }
    }
    // and (unnamed0089)
-   set(411,get(410)&get(120));
+   set(411,(get(410)&get(120)));
    // not (unnamed0092)
-   set(421,1-get(120));
+   set(421,(1-get(120)));
    // gatedlatch (unnamed0093)
    if (get(0))
    {
       set(422,0);
    }
-   else if (get(421))
+   else
    {
-      set(422,get(84));
+      if (get(421))
+      {
+         set(422,get(84));
+      }
    }
    // and (unnamed0094)
-   set(423,get(422)&get(120));
+   set(423,(get(422)&get(120)));
    // not (unnamed0097)
-   set(433,1-get(120));
+   set(433,(1-get(120)));
    // gatedlatch (unnamed0098)
    if (get(0))
    {
       set(434,0);
    }
-   else if (get(433))
+   else
    {
-      set(434,get(85));
+      if (get(433))
+      {
+         set(434,get(85));
+      }
    }
    // and (unnamed0099)
-   set(435,get(434)&get(120));
+   set(435,(get(434)&get(120)));
    // not (unnamed0102)
-   set(445,1-get(120));
+   set(445,(1-get(120)));
    // gatedlatch (unnamed0103)
    if (get(0))
    {
       set(446,0);
    }
-   else if (get(445))
+   else
    {
-      set(446,get(86));
+      if (get(445))
+      {
+         set(446,get(86));
+      }
    }
    // and (unnamed0104)
-   set(447,get(446)&get(120));
+   set(447,(get(446)&get(120)));
    // mux (alu)
    uint32_t  inputs107[] = {466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,542,543,483,484,485,486,487,488,489,490,502,503,504,505,506,507,508,509,482,466,467,468,469,470,471,472,467,468,469,470,471,472,473,482,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
    selector107 = 0;
@@ -886,23 +919,23 @@ static void ds_step()
    overflow = (((a&sign)==(b&sign)) && ( (a&sign)!=(sum&sign)));
    set(492, overflow);
    // not (unnamed0114)
-   set(493,1-get(482));
+   set(493,(1-get(482)));
    // not (unnamed0115)
-   set(494,1-get(474));
+   set(494,(1-get(474)));
    // not (unnamed0116)
-   set(495,1-get(475));
+   set(495,(1-get(475)));
    // not (unnamed0117)
-   set(496,1-get(476));
+   set(496,(1-get(476)));
    // not (unnamed0118)
-   set(497,1-get(477));
+   set(497,(1-get(477)));
    // not (unnamed0119)
-   set(498,1-get(478));
+   set(498,(1-get(478)));
    // not (unnamed0120)
-   set(499,1-get(479));
+   set(499,(1-get(479)));
    // not (unnamed0121)
-   set(500,1-get(480));
+   set(500,(1-get(480)));
    // not (unnamed0122)
-   set(501,1-get(481));
+   set(501,(1-get(481)));
    // adder (ALUSBC)
    a = 0;
    b = 0;
@@ -947,87 +980,90 @@ static void ds_step()
    overflow = (((a&sign)==(b&sign)) && ( (a&sign)!=(sum&sign)));
    set(511, overflow);
    // and (unnamed0124)
-   set(512,get(466)&get(474));
+   set(512,(get(466)&get(474)));
    // and (unnamed0125)
-   set(513,get(467)&get(475));
+   set(513,(get(467)&get(475)));
    // and (unnamed0126)
-   set(514,get(468)&get(476));
+   set(514,(get(468)&get(476)));
    // and (unnamed0127)
-   set(515,get(469)&get(477));
+   set(515,(get(469)&get(477)));
    // and (unnamed0128)
-   set(516,get(470)&get(478));
+   set(516,(get(470)&get(478)));
    // and (unnamed0129)
-   set(517,get(471)&get(479));
+   set(517,(get(471)&get(479)));
    // and (unnamed0130)
-   set(518,get(472)&get(480));
+   set(518,(get(472)&get(480)));
    // and (unnamed0131)
-   set(519,get(473)&get(481));
+   set(519,(get(473)&get(481)));
    // or (unnamed0132)
-   set(520,get(466)|get(474));
+   set(520,(get(466)|get(474)));
    // or (unnamed0133)
-   set(521,get(467)|get(475));
+   set(521,(get(467)|get(475)));
    // or (unnamed0134)
-   set(522,get(468)|get(476));
+   set(522,(get(468)|get(476)));
    // or (unnamed0135)
-   set(523,get(469)|get(477));
+   set(523,(get(469)|get(477)));
    // or (unnamed0136)
-   set(524,get(470)|get(478));
+   set(524,(get(470)|get(478)));
    // or (unnamed0137)
-   set(525,get(471)|get(479));
+   set(525,(get(471)|get(479)));
    // or (unnamed0138)
-   set(526,get(472)|get(480));
+   set(526,(get(472)|get(480)));
    // or (unnamed0139)
-   set(527,get(473)|get(481));
+   set(527,(get(473)|get(481)));
    // xor (unnamed0140)
-   set(528,get(466)^get(474));
+   set(528,(get(466)^get(474)));
    // xor (unnamed0141)
-   set(529,get(467)^get(475));
+   set(529,(get(467)^get(475)));
    // xor (unnamed0142)
-   set(530,get(468)^get(476));
+   set(530,(get(468)^get(476)));
    // xor (unnamed0143)
-   set(531,get(469)^get(477));
+   set(531,(get(469)^get(477)));
    // xor (unnamed0144)
-   set(532,get(470)^get(478));
+   set(532,(get(470)^get(478)));
    // xor (unnamed0145)
-   set(533,get(471)^get(479));
+   set(533,(get(471)^get(479)));
    // xor (unnamed0146)
-   set(534,get(472)^get(480));
+   set(534,(get(472)^get(480)));
    // xor (unnamed0147)
-   set(535,get(473)^get(481));
+   set(535,(get(473)^get(481)));
    // not (unnamed0148)
-   set(536,1-get(466));
+   set(536,(1-get(466)));
    // not (unnamed0149)
-   set(537,1-get(467));
+   set(537,(1-get(467)));
    // not (unnamed0150)
-   set(538,1-get(468));
+   set(538,(1-get(468)));
    // not (unnamed0151)
-   set(539,1-get(469));
+   set(539,(1-get(469)));
    // not (unnamed0152)
-   set(540,1-get(470));
+   set(540,(1-get(470)));
    // not (unnamed0153)
-   set(541,1-get(471));
+   set(541,(1-get(471)));
    // not (unnamed0154)
-   set(542,1-get(472));
+   set(542,(1-get(472)));
    // not (unnamed0155)
-   set(543,1-get(473));
+   set(543,(1-get(473)));
    // mux (EMUX)
    uint32_t  inputs156[] = {63,171};
    selector156 = 0;
    selector156 = (selector156 << 1) | get(62);
    set(544, get(inputs156[selector156 * 1 + 0]));
    // not (unnamed0158)
-   set(546,1-get(120));
+   set(546,(1-get(120)));
    // gatedlatch (unnamed0159)
    if (get(0))
    {
       set(547,0);
    }
-   else if (get(546))
+   else
    {
-      set(547,get(91));
+      if (get(546))
+      {
+         set(547,get(91));
+      }
    }
    // and (unnamed0160)
-   set(548,get(547)&get(120));
+   set(548,(get(547)&get(120)));
    // mux (FMUX)
    uint32_t  inputs162[] = {463,464,0,167,168,169};
    selector162 = 0;
@@ -1036,56 +1072,65 @@ static void ds_step()
    set(552, get(inputs162[selector162 * 3 + 1]));
    set(553, get(inputs162[selector162 * 3 + 2]));
    // not (unnamed0164)
-   set(555,1-get(120));
+   set(555,(1-get(120)));
    // gatedlatch (unnamed0165)
    if (get(0))
    {
       set(556,0);
    }
-   else if (get(555))
+   else
    {
-      set(556,get(87));
+      if (get(555))
+      {
+         set(556,get(87));
+      }
    }
    // and (unnamed0166)
-   set(557,get(556)&get(120));
+   set(557,(get(556)&get(120)));
    // not (unnamed0169)
-   set(561,1-get(120));
+   set(561,(1-get(120)));
    // gatedlatch (unnamed0170)
    if (get(0))
    {
       set(562,0);
    }
-   else if (get(561))
+   else
    {
-      set(562,get(89));
+      if (get(561))
+      {
+         set(562,get(89));
+      }
    }
    // and (unnamed0171)
-   set(563,get(562)&get(120));
+   set(563,(get(562)&get(120)));
    // not (unnamed0174)
-   set(567,1-get(120));
+   set(567,(1-get(120)));
    // gatedlatch (unnamed0175)
    if (get(0))
    {
       set(568,0);
    }
-   else if (get(567))
+   else
    {
-      set(568,get(90));
+      if (get(567))
+      {
+         set(568,get(90));
+      }
    }
    // and (unnamed0176)
-   set(569,get(568)&get(120));
+   set(569,(get(568)&get(120)));
    // or (unnamed0178)
-   set(572,get(456)|get(457)|get(458)|get(459)|get(460)|get(461)|get(462)|get(463));
+   set(572,(get(456)|get(457)|get(458)|get(459)|get(460)|get(461)|get(462)|get(463)));
    // not (unnamed0179)
-   set(573,1-get(572));
+   set(573,(1-get(572)));
    // or (unnamed0180)
-   set(574,get(388)|get(389)|get(390)|get(391)|get(392)|get(393)|get(394)|get(395)|get(376)|get(377)|get(378)|get(379)|get(380)|get(381)|get(382)|get(383));
+   set(574,(get(388)|get(389)|get(390)|get(391)|get(392)|get(393)|get(394)|get(395)|get(376)|get(377)|get(378)|get(379)|get(380)|get(381)|get(382)|get(383)));
    // not (unnamed0181)
-   set(575,1-get(574));
+   set(575,(1-get(574)));
    // or (unnamed0182)
-   set(576,get(412)|get(413)|get(414)|get(415)|get(416)|get(417)|get(418)|get(419)|get(400)|get(401)|get(402)|get(403)|get(404)|get(405)|get(406)|get(407));
+   set(576,(get(412)|get(413)|get(414)|get(415)|get(416)|get(417)|get(418)|get(419)|get(400)|get(401)|get(402)|get(403)|get(404)|get(405)|get(406)|get(407)));
    // not (unnamed0183)
-   set(577,1-get(576));
+   set(577,(1-get(576)));
    // mux (ZMUX)
    uint32_t  inputs184[] = {573,166,575,577};
    selector184 = 0;
@@ -1093,20 +1138,23 @@ static void ds_step()
    selector184 = (selector184 << 1) | get(65);
    set(578, get(inputs184[selector184 * 1 + 0]));
    // not (unnamed0186)
-   set(580,1-get(120));
+   set(580,(1-get(120)));
    // gatedlatch (unnamed0187)
    if (get(0))
    {
       set(581,0);
    }
-   else if (get(580))
+   else
    {
-      set(581,get(88));
+      if (get(580))
+      {
+         set(581,get(88));
+      }
    }
    // and (unnamed0188)
-   set(582,get(581)&get(120));
+   set(582,(get(581)&get(120)));
    // not (unnamed0190)
-   set(585,1-get(121));
+   set(585,(1-get(121)));
    // mux (ALUMUXL)
    uint32_t  inputs191[] = {326,327,328,329,330,331,332,333,340,341,342,343,344,345,346,347,352,353,354,355,356,357,358,359,364,365,366,367,368,369,370,371,376,377,378,379,380,381,382,383,388,389,390,391,392,393,394,395,400,401,402,403,404,405,406,407,412,413,414,415,416,417,418,419,424,425,426,427,428,429,430,431,583,558,564,570,585,549,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
    selector191 = 0;
@@ -1131,25 +1179,25 @@ static void ds_step()
    // driver (ALUDRV)
    if (get(57))
    {
-      set(602, get(463));
-      set(601, get(462));
-      set(600, get(461));
-      set(599, get(460));
-      set(598, get(459));
-      set(597, get(458));
-      set(596, get(457));
-      set(595, get(456));
+      set(602,get(463));
+      set(601,get(462));
+      set(600,get(461));
+      set(599,get(460));
+      set(598,get(459));
+      set(597,get(458));
+      set(596,get(457));
+      set(595,get(456));
    }
    else
    {
-      set(602, 0);
-      set(601, 0);
-      set(600, 0);
-      set(599, 0);
-      set(598, 0);
-      set(597, 0);
-      set(596, 0);
-      set(595, 0);
+      set(602,0);
+      set(601,0);
+      set(600,0);
+      set(599,0);
+      set(598,0);
+      set(597,0);
+      set(596,0);
+      set(595,0);
    }
    // mux (NEXTADD)
    uint32_t  inputs194[] = {0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,166,167,168,169,170,171,172,173,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
@@ -1362,44 +1410,44 @@ static void ds_step()
    // driver (ADDR)
    if (get(695))
    {
-      set(694, get(676));
-      set(693, get(675));
-      set(692, get(674));
-      set(691, get(673));
-      set(690, get(672));
-      set(689, get(671));
-      set(688, get(670));
-      set(687, get(669));
-      set(686, get(668));
-      set(685, get(667));
-      set(684, get(666));
-      set(683, get(665));
-      set(682, get(664));
-      set(681, get(663));
-      set(680, get(662));
-      set(679, get(661));
+      set(694,get(676));
+      set(693,get(675));
+      set(692,get(674));
+      set(691,get(673));
+      set(690,get(672));
+      set(689,get(671));
+      set(688,get(670));
+      set(687,get(669));
+      set(686,get(668));
+      set(685,get(667));
+      set(684,get(666));
+      set(683,get(665));
+      set(682,get(664));
+      set(681,get(663));
+      set(680,get(662));
+      set(679,get(661));
    }
    else
    {
-      set(694, 0);
-      set(693, 0);
-      set(692, 0);
-      set(691, 0);
-      set(690, 0);
-      set(689, 0);
-      set(688, 0);
-      set(687, 0);
-      set(686, 0);
-      set(685, 0);
-      set(684, 0);
-      set(683, 0);
-      set(682, 0);
-      set(681, 0);
-      set(680, 0);
-      set(679, 0);
+      set(694,0);
+      set(693,0);
+      set(692,0);
+      set(691,0);
+      set(690,0);
+      set(689,0);
+      set(688,0);
+      set(687,0);
+      set(686,0);
+      set(685,0);
+      set(684,0);
+      set(683,0);
+      set(682,0);
+      set(681,0);
+      set(680,0);
+      set(679,0);
    }
    // or (unnamed0200)
-   set(695,get(33)|get(34));
+   set(695,(get(33)|get(34)));
    // memory (RAM)
    static uint16_t mem201_out[] = {696,697,698,699,700,701,702,703};
    {
@@ -1440,9 +1488,9 @@ static void ds_step()
       }
    }
    // not (unnamed0202)
-   set(704,1-get(34));
+   set(704,(1-get(34)));
    // not (unnamed0203)
-   set(705,1-get(33));
+   set(705,(1-get(33)));
    if (isrising(3))
    {
       // reset (RESET)
@@ -1621,31 +1669,31 @@ static void ds_step()
    {
       // dff (E)
       set(549,get(544));
-      set(550,1-get(544));
+      set(550,(1-get(544)));
    }
    if (isrising(557))
    {
       // dff (N)
       set(558,get(551));
-      set(559,1-get(551));
+      set(559,(1-get(551)));
    }
    if (isrising(563))
    {
       // dff (C)
       set(564,get(552));
-      set(565,1-get(552));
+      set(565,(1-get(552)));
    }
    if (isrising(569))
    {
       // dff (V)
       set(570,get(553));
-      set(571,1-get(553));
+      set(571,(1-get(553)));
    }
    if (isrising(582))
    {
       // dff (Z)
       set(583,get(578));
-      set(584,1-get(578));
+      set(584,(1-get(578)));
    }
 }
 
@@ -1905,12 +1953,37 @@ void ds_init()
    };
    memcpy(mem201 + 65532, delta201_65532, 3);
 }
-int ds_get_busrd() { return get(33); }
-int ds_get_buswr() { return get(34); }
-int ds_get_clk() { return get(3); }
-int ds_get_irq() { return get(121); }
-int ds_get_load() { return get(75); }
-int ds_get_reset() { return get(119); }
+
+int ds_get_busrd()
+{
+   return get(33);
+}
+
+int ds_get_buswr()
+{
+   return get(34);
+}
+
+int ds_get_clk()
+{
+   return get(3);
+}
+
+int ds_get_irq()
+{
+   return get(121);
+}
+
+int ds_get_load()
+{
+   return get(75);
+}
+
+int ds_get_reset()
+{
+   return get(119);
+}
+
 uint32_t ds_get_A()
 {
    uint32_t v = 0;
@@ -1924,6 +1997,7 @@ uint32_t ds_get_A()
    v = (v << 1) | get(424);
    return v;
 }
+
 uint32_t ds_get_PC()
 {
    uint32_t v = 0;
@@ -1945,6 +2019,7 @@ uint32_t ds_get_PC()
    v = (v << 1) | get(340);
    return v;
 }
+
 uint32_t ds_get_SP()
 {
    uint32_t v = 0;
@@ -1966,6 +2041,7 @@ uint32_t ds_get_SP()
    v = (v << 1) | get(364);
    return v;
 }
+
 uint32_t ds_get_T()
 {
    uint32_t v = 0;
@@ -1987,6 +2063,7 @@ uint32_t ds_get_T()
    v = (v << 1) | get(448);
    return v;
 }
+
 uint32_t ds_get_X()
 {
    uint32_t v = 0;
@@ -2008,6 +2085,7 @@ uint32_t ds_get_X()
    v = (v << 1) | get(412);
    return v;
 }
+
 uint32_t ds_get_Y()
 {
    uint32_t v = 0;
@@ -2029,6 +2107,7 @@ uint32_t ds_get_Y()
    v = (v << 1) | get(388);
    return v;
 }
+
 uint32_t ds_get_busaddr()
 {
    uint32_t v = 0;
@@ -2050,6 +2129,7 @@ uint32_t ds_get_busaddr()
    v = (v << 1) | get(679);
    return v;
 }
+
 uint32_t ds_get_busdata()
 {
    uint32_t v = 0;
@@ -2063,6 +2143,7 @@ uint32_t ds_get_busdata()
    v = (v << 1) | get(166);
    return v;
 }
+
 uint32_t ds_get_cycles()
 {
    uint32_t v = 0;
@@ -2084,6 +2165,7 @@ uint32_t ds_get_cycles()
    v = (v << 1) | get(190);
    return v;
 }
+
 uint32_t ds_get_flags()
 {
    uint32_t v = 0;
@@ -2097,6 +2179,7 @@ uint32_t ds_get_flags()
    v = (v << 1) | get(583);
    return v;
 }
+
 uint32_t ds_get_ucodeaddr()
 {
    uint32_t v = 0;
@@ -2112,6 +2195,7 @@ uint32_t ds_get_ucodeaddr()
    v = (v << 1) | get(93);
    return v;
 }
+
 uint32_t ds_get_ucodenext()
 {
    uint32_t v = 0;
@@ -2127,4 +2211,9 @@ uint32_t ds_get_ucodenext()
    v = (v << 1) | get(123);
    return v;
 }
-void ds_set_irq(int v) { set(wiresnow, 5, v); }
+
+void ds_set_irq(int v)
+{
+   set(wiresnow, 5, v);
+}
+

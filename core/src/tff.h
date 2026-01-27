@@ -4,8 +4,8 @@
 
 #include <string>
 
+#include "codegen.h"
 #include "element.h"
-#include "wallclock.h"
 
 namespace sim
 {
@@ -78,6 +78,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      static sim::gencdata generateIRTree(const sim::elementstate* element);
    };
 }
 
@@ -119,21 +120,26 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::tff::proc
 
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::tff::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::InitCode:
-      case genclass::TypeCode:
-         return gencdata{};
-      case genclass::Code:
-         return gencdata{(int)element->inputs[0], 
-            "if (get(" + std::to_string(element->inputs[1]) + "))\n{\n" +
-            "  set(" + std::to_string(element->outputs[0]) + ",1-get(" + std::to_string(element->outputs[0]) + "));\n"
-            "  set(" + std::to_string(element->outputs[1]) + ",get(" + std::to_string(element->inputs[0]) + "));\n"
-         };
-      }
+   return [&](genclass gen, const sim::elementstate* element) {
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+inline sim::gencdata sim::tff::generateIRTree(const sim::elementstate* element)
+{
+   codegen::ExprPtr q = std::make_shared<codegen::GetExpr>(element->outputs[1]);
+   auto setq = std::make_shared<codegen::SetStmt>(element->outputs[0], q);
+
+   codegen::ExprPtr nq = std::make_shared<codegen::NotExpr>(q);
+   auto setnq = std::make_shared<codegen::SetStmt>(element->outputs[1], nq);
+
+   auto thenBlock = std::make_shared<codegen::Block>(std::vector<codegen::StmtPtr>({setq, setnq}));
+
+   auto t = std::make_shared<codegen::GetExpr>(element->inputs[1]);
+   auto ift = std::make_shared<codegen::IfStmt>(t, thenBlock);
+   return gencdata{ (int)element->inputs[0], ift };
 }
 
 WIRE_EXTENSIONS_IMPL(sim::tff)

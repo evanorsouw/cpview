@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 
+#include "codegen.h"
 #include "element.h"
 
 namespace sim
@@ -85,6 +86,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      static sim::gencdata generateIRTree(const sim::elementstate* element);
    };
 }
 
@@ -120,20 +122,22 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::dff::proc
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::dff::generateC() const
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         return gencdata{(int)element->inputs[0], 
-            "set(" + std::to_string(element->outputs[0]) + ",get(" + std::to_string(element->inputs[1]) + "));\n"
-            "set(" + std::to_string(element->outputs[1]) + ",1-get(" + std::to_string(element->inputs[1]) + "));\n"
-         };
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
    };
+}
+
+inline sim::gencdata sim::dff::generateIRTree(const sim::elementstate* element)
+{
+   codegen::ExprPtr d = std::make_shared<codegen::GetExpr>(element->inputs[1]);
+   auto setq = std::make_shared<codegen::SetStmt>(element->outputs[0], d);
+
+   codegen::ExprPtr notd = std::make_shared<codegen::NotExpr>(d);
+   auto setnq = std::make_shared<codegen::SetStmt>(element->outputs[1], notd);
+
+   auto blk = std::make_shared<codegen::Block>(std::vector<codegen::StmtPtr>({setq, setnq}));
+   return gencdata{(int)element->inputs[0], blk};
 }
 
 WIRE_EXTENSIONS_IMPL(sim::dff)

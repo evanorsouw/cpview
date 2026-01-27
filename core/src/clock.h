@@ -70,17 +70,7 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clock::pr
 
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::clock::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-      case genclass::Code:
-         return gencdata{};
-      }
-      return gencdata{};
-   };
+   return [](genclass _, const sim::elementstate* element) { return gencdata{}; };
 }
 
 #endif

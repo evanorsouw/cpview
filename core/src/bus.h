@@ -2,6 +2,7 @@
 #ifndef _BUS_H_
 #define _BUS_H_
 
+#include "codegen.h"
 #include "element.h"
 #include "system.h"
 #include "vector.h"
@@ -60,6 +61,7 @@ namespace sim
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      static sim::gencdata generateIRTree(const sim::elementstate*);
    };
 }
 
@@ -102,33 +104,36 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::bus::proc
 inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::bus::generateC() const
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::Vars:
-      case genclass::TypeCode:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            auto width = element->outputs.size();
-            std::string source;
-            for (size_t i = 0; i < width; ++i)
-            {
-               source += "set(" + std::to_string(element->outputs[i]) + ", ";
-               bool first = true;
-               for (auto j = i; j < element->inputs.size(); j += width)
-               {
-                  if (!first) source += "|";
-                  source += "get(" + std::to_string(element->inputs[j]) + ")";
-                  first = false;
-               }
-               source += ");\n";
-            }
-            return gencdata{0, source};
-         }
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+inline sim::gencdata sim::bus::generateIRTree(const sim::elementstate* element)
+{
+   using namespace codegen;
+   auto width = element->outputs.size();
+   auto blk = std::make_shared<Block>();
+   for (size_t i = 0; i < width; ++i)
+   {
+      std::vector<ExprPtr> inputs;
+      for (auto j = i; j < element->inputs.size(); j += width)
+      {
+         inputs.push_back(std::make_shared<GetExpr>(element->inputs[j]));
+      }
+      codegen::StmtPtr stmt;
+      if (inputs.size() == 1)
+      {
+         stmt = std::make_shared<codegen::SetStmt>(element->outputs[i], inputs[0]);
+      }
+      else
+      {
+         stmt = std::make_shared<codegen::SetStmt>(element->outputs[i], std::make_shared<codegen::OrExpr>(inputs));
+      }
+      blk->add(stmt);
+   }
+   return gencdata{ 0, blk };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::bus)

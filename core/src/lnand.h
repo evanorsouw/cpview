@@ -2,13 +2,11 @@
 #ifndef _LNAND_H_
 #define _LNAND_H_
 
-#include <iostream>
 #include <memory>
 #include <string>
 
-#include "element.h"
+#include "codegen.h"
 #include "gate.h"
-#include "wallclock.h"
 
 namespace sim
 {
@@ -102,7 +100,8 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<gencdata(genclass, const sim::elementstate*)> generateC();
+      static sim::gencdata generateIRTree(const sim::elementstate*);
    };
 }
 
@@ -131,30 +130,26 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::lnand::pr
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lnand::generateC() const
+inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::lnand::generateC()
 {
    return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::InitCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            std::string source = "set(" + std::to_string(element->outputs[0]) + ", 1-(";
-            for (auto i = 0u; i < element->inputs.size(); ++i)
-            {
-               if (i > 0)
-                  source += "&";
-               source += "get(" + std::to_string(element->inputs[i]) + ")";
-            }
-            source += "));";
-            return gencdata{0, source};
-         }
-      }
+      if (gen == genclass::Code)
+         return generateIRTree(element);
       return gencdata{};
-   };
+      };
+}
+
+
+inline sim::gencdata sim::lnand::generateIRTree(const sim::elementstate* element)
+{
+   std::vector<codegen::ExprPtr> inputs;
+   std::for_each(element->inputs.begin(), element->inputs.end(), [&](uint32_t id) {
+      inputs.push_back(std::make_shared<codegen::GetExpr>(id));
+   });
+   codegen::ExprPtr expr = std::make_shared<codegen::AndExpr>(inputs);
+   expr = std::make_shared<codegen::NotExpr>(expr);
+   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], expr);
+   return gencdata{ 0, stmt };
 }
 
 #endif
