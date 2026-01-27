@@ -1896,7 +1896,14 @@ void ds_init()
       0x05,0x08,0x00,0x02,0x12,0x34,0x01,0xFF,0x09,0x0D,0x70,0x00,0x01
    };
    memcpy(mem201 + 4096, delta201_4096, 13);
-   mem201[65534] = 0x10;
+   static const uint8_t delta201_4608[] = {
+      0x01,0x55,0xDE
+   };
+   memcpy(mem201 + 4608, delta201_4608, 3);
+   static const uint8_t delta201_65532[] = {
+      0x12,0x00,0x10
+   };
+   memcpy(mem201 + 65532, delta201_65532, 3);
 }
 int ds_get_busrd() { return get(33); }
 int ds_get_buswr() { return get(34); }
@@ -2056,6 +2063,40 @@ uint32_t ds_get_busdata()
    v = (v << 1) | get(166);
    return v;
 }
+uint32_t ds_get_cycles()
+{
+   uint32_t v = 0;
+   v = (v << 1) | get(205);
+   v = (v << 1) | get(204);
+   v = (v << 1) | get(203);
+   v = (v << 1) | get(202);
+   v = (v << 1) | get(201);
+   v = (v << 1) | get(200);
+   v = (v << 1) | get(199);
+   v = (v << 1) | get(198);
+   v = (v << 1) | get(197);
+   v = (v << 1) | get(196);
+   v = (v << 1) | get(195);
+   v = (v << 1) | get(194);
+   v = (v << 1) | get(193);
+   v = (v << 1) | get(192);
+   v = (v << 1) | get(191);
+   v = (v << 1) | get(190);
+   return v;
+}
+uint32_t ds_get_flags()
+{
+   uint32_t v = 0;
+   v = (v << 1) | get(0);
+   v = (v << 1) | get(0);
+   v = (v << 1) | get(549);
+   v = (v << 1) | get(585);
+   v = (v << 1) | get(570);
+   v = (v << 1) | get(564);
+   v = (v << 1) | get(558);
+   v = (v << 1) | get(583);
+   return v;
+}
 uint32_t ds_get_ucodeaddr()
 {
    uint32_t v = 0;
@@ -2086,3 +2127,4 @@ uint32_t ds_get_ucodenext()
    v = (v << 1) | get(123);
    return v;
 }
+void ds_set_irq(int v) { set(wiresnow, 5, v); }

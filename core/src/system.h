@@ -398,6 +398,12 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       body += "   return v;\n}\n";
       generateCLine(dst, 0, "\n" + body);
    }
+
+   // Generate wire import setters
+   for (const auto& [name, wireid] : _state->wireimports())
+   {
+      generateCLine(dst, 0, "void ds_set_" + name + "(int v) { set(wiresnow, " + std::to_string(wireid) + ", v); }\n");
+   }
 }
 
 

@@ -61,7 +61,7 @@ void runCPU()
    sim::system sys;
    sim::clock clk(sys, "CLK", 40);
    auto reset = sim::reset(sys, "RESET", clk, 5);
-   auto irq = sim::input(sys, wirestate::high());
+   auto irq = sim::input(sys, wirestate::high()).importas("irq");
 
    // create CPU
    cpu cpu(sys, ucode);
@@ -98,12 +98,14 @@ void runCPU()
       });
    }
 
+   cpu.cycles().exportas("cycles");
    cpu.pc().exportas("PC");
    cpu.sp().exportas("SP");
    cpu.x().exportas("Y");
    cpu.y().exportas("X");
    cpu.a().exportas("A");
    cpu.t().exportas("T");
+   cpu.flags().exportas("flags");
    cpu.irq().exportas("irq");
    cpu.clk().exportas("clk");
    cpu.reset().exportas("reset");
@@ -115,16 +117,19 @@ void runCPU()
    cpu.wr().exportas("buswr");
    cpu.udecoder().load().exportas("load");
 
+
    std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
    sys.generateC(gen, clk);
    gen.close();
 
+   extern uint32_t ds_get_cycles();
    extern uint32_t ds_get_PC();
    extern uint32_t ds_get_SP();
    extern uint32_t ds_get_X();
    extern uint32_t ds_get_Y();
    extern uint32_t ds_get_A();
    extern uint32_t ds_get_T();
+   extern uint32_t ds_get_flags();
    extern uint32_t ds_get_ucodeaddr();
    extern uint32_t ds_get_ucodenext();
    extern int ds_get_clk();
@@ -135,14 +140,17 @@ void runCPU()
    extern int ds_get_busrd();
    extern int ds_get_buswr();
    extern int ds_get_load();
+   extern void ds_set_irq(int s);
 
 #if 1
    ds_init();
    for (;;)
    {
-      auto n = ds_clock();
-      std::cout << std::hex << std::uppercase << std::setfill('0')
-         << ds_get_reset() << ds_get_irq()
+      ds_set_irq((ds_get_cycles() % 40) < 5 ? 0 : 1);
+      ds_clock();
+      std::cout << std::uppercase << std::setfill('0')
+         << std::setw(6) << ds_get_cycles() << " "
+         << std::hex << ds_get_reset() << ds_get_irq()
          << " bus@" << std::setw(4) << ds_get_busaddr() << ":" << std::setw(2) << ds_get_busdata() << " rw:" << ds_get_busrd() << ds_get_buswr()
          << " PC:" << std::setw(4) << ds_get_PC()
          << " SP:" << std::setw(4) << ds_get_SP()
@@ -150,6 +158,13 @@ void runCPU()
          << " Y:" << std::setw(4) << ds_get_Y()
          << " A:" << std::setw(2) << ds_get_A()
          << " T:" << std::setw(4) << ds_get_T()
+         << " flags:"
+         << ((ds_get_flags() & 0b100000) ? "E" : "-")
+         << ((ds_get_flags() & 0b010000) ? "I" : "-")
+         << ((ds_get_flags() & 0b001000) ? "V" : "-")
+         << ((ds_get_flags() & 0b000100) ? "C" : "-")
+         << ((ds_get_flags() & 0b000010) ? "N" : "-")
+         << ((ds_get_flags() & 0b000001) ? "Z" : "-")
          << " ucode@" << ds_get_ucodeaddr() << "=>@" << ds_get_ucodenext()
          << "\n";
       if (ds_get_load())

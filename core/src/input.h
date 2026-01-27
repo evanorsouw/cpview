@@ -75,6 +75,12 @@ namespace sim
       /* @returns the output wire of this gate */
       operator wire() const { return q(); }
 
+      /* @brief register this input for import in generated C code
+       * @param name the name to use for the generated ds_set_<name>(int) function
+       * @returns this for chaining
+       */
+      input& importas(const std::string& name);
+
    protected:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
@@ -96,6 +102,11 @@ inline sim::input& sim::input::operator=(wirestate rhs)
    return *this;
 }
 
+inline sim::input& sim::input::importas(const std::string& name)
+{
+   getsystemstate()->importwire(name, q().id());
+   return *this;
+}
 
 inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::input::process()
 {

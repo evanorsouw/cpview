@@ -33,6 +33,7 @@ namespace sim
 
       std::map<std::string, std::uint32_t> _wireexports;
       std::map<std::string, std::vector<std::uint32_t>> _vectorexports;
+      std::map<std::string, std::uint32_t> _wireimports;
 
    public:
       systemstate();
@@ -82,6 +83,9 @@ namespace sim
       void exportvector(const std::string& name, const std::vector<std::uint32_t>& wireids);
       const std::map<std::string, std::uint32_t>& wireexports() const { return _wireexports; }
       const std::map<std::string, std::vector<std::uint32_t>>& vectorexports() const { return _vectorexports; }
+
+      void importwire(const std::string& name, std::uint32_t wireid);
+      const std::map<std::string, std::uint32_t>& wireimports() const { return _wireimports; }
    };
 }
 
@@ -142,6 +146,13 @@ inline void sim::systemstate::exportvector(const std::string& name, const std::v
    if (_vectorexports.contains(name))
       throw std::invalid_argument("vector export with name='" + name + "' already exists");
    _vectorexports[name] = wireids;
+}
+
+inline void sim::systemstate::importwire(const std::string& name, std::uint32_t wireid)
+{
+   if (_wireimports.contains(name))
+      throw std::invalid_argument("wire import with name='" + name + "' already exists");
+   _wireimports[name] = wireid;
 }
 
 #endif

@@ -686,7 +686,7 @@ bool Assembler::addIdentifier(const std::string& id, int64_t value)
       return true;
 
    auto uniform_id = shared::tolower(id);
-   if (_identifiers.contains(id))
+   if (_identifiers.contains(uniform_id))
       return error("identifier='" + id + "' is already defined");
 
    _identifiers[uniform_id] = value;
@@ -696,10 +696,10 @@ bool Assembler::addIdentifier(const std::string& id, int64_t value)
 bool Assembler::getIdentifier(const std::string& id, int64_t& value)
 {
    auto uniform_id = shared::tolower(id);
-   if (!_identifiers.contains(id))
+   if (!_identifiers.contains(uniform_id))
       return error("identifier='" + id + "' is not defined");
 
-   value = _identifiers[id];
+   value = _identifiers[uniform_id];
    return true;
 }
 
