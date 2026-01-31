@@ -83,7 +83,7 @@ namespace sim
 
    protected:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -113,21 +113,14 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::input::pr
    return[](systemstate* sys, elementstate* element) {};
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::input::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::input::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
+   return [](const sim::elementstate* element)
       {
-      case genclass::TypeCode:
-      case genclass::Vars:
-      case genclass::Code:
-         break;
-      case genclass::InitCode:
-         return gencdata{ 0,
+         auto code = std::make_shared<codegen::rawnode>(
             "set(wiresnow," + std::to_string(element->outputs[0]) + "," +
-               std::to_string(((inputdata*)(element->data))->initialstate) + ");" };
-      }
-      return gencdata{};
+            std::to_string(((inputdata*)(element->data))->initialstate) + ");");
+         return irdata().withinitcode(code);
       };
 }
 

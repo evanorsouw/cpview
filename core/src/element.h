@@ -12,7 +12,7 @@
 
 #include "elementdata.h"
 #include "elementstate.h"
-#include "gencdata.h"
+#include "irdata.h"
 
 namespace sim
 {
@@ -53,7 +53,7 @@ namespace sim
          std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
          uint32_t ninputs, uint32_t noutputs, const std::string& type,
          std::function<void(systemstate*, elementstate*)> process,
-         std::function<gencdata(genclass, const elementstate*)> generateC);
+         std::function<irdata(const elementstate*)> generateC);
 
    public:
       virtual ~element() {}
@@ -158,7 +158,7 @@ namespace sim
        * @returns lambda that is used to generate the C code for a
        * standalone C implementation.
        */
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -169,7 +169,7 @@ inline sim::element::element(
    std::shared_ptr<systemstate> sys, const std::string& name, uint32_t latency,
    uint32_t ninputs, uint32_t noutputs, const std::string& type,
    std::function<void(systemstate*, elementstate*)> process,
-   std::function<gencdata(genclass, const elementstate*)> generateC)
+   std::function<irdata(const elementstate*)> generateC)
 {
    _systemstate = sys;
    _elementstate = std::make_shared<elementstate>();
@@ -352,21 +352,12 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::element::
    return [](sim::systemstate* sys, sim::elementstate* element) {};
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::element::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::element::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::InitCode:
-      case genclass::TypeCode:
-         return gencdata{};
-      case genclass::Code:
-         if (element)
-            throw std::runtime_error("element::generateC not implemented for element type='" + element->type + "'");
-         return gencdata{};
-      }
-      return gencdata{};
-   };
+   return [](const sim::elementstate* element) {
+      throw std::runtime_error("element::generateC not implemented for element type='" + element->type + "'");
+      return irdata();
+      };
 }
 
 #endif

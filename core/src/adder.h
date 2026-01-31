@@ -86,7 +86,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -163,47 +163,41 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::adder::pr
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::adder::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::adder::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
+   return [](const sim::elementstate* element)
       {
-      case genclass::InitCode:
-      case genclass::Vars:
-         return gencdata{};
-      case genclass::TypeCode:
-         return gencdata{0, "uint64_t a;\nuint64_t b;\nuint64_t sum;\nuint64_t c;\nint sign;\nint overflow;\n\n"};
-      case genclass::Code:
+         auto n = (uint32_t)(element->outputs.size() - 2);
+         std::vector<uint32_t> wiresa;
+         std::vector<uint32_t> wiresb;
+         std::vector<uint32_t> wiresout;
+         for (auto i = 0u; i < n; i++)
          {
-            auto n = (uint32_t)(element->outputs.size() - 2);
-            std::string source;
-            source += "a = 0;\n";
-            source += "b = 0;\n";
-            source += "sum = 0;\n";
-            source += "c = get(" + std::to_string(element->inputs[0]) + ");\n";
-            for (auto i = 0u; i < n; i++)
-            {
-               source += "a = (a<<1)|get(" + std::to_string(element->inputs[1 + n - 1 - i]) + ");\n";
-            }
-            for (auto i = 0u; i < n; i++)
-            {
-               source += "b = (b<<1)|get(" + std::to_string(element->inputs[1 + n + n - 1 - i]) + ");\n";
-            }
-            source += "sum = a+b+c;\n";
-            for (auto i = 0u; i < (n + 1); i++)
-            {
-               source += "set(" + std::to_string(element->outputs[i]) + ",(sum&1));\n";
-               source += "sum >>= 1;\n";
-            }
-            source += "sign = 1<<" + std::to_string(n - 1) + ";\n";
-            source += "overflow = (((a&sign)==(b&sign)) && ( (a&sign)!=(sum&sign)));\n";
-            source += "set(" + std::to_string(element->outputs[n + 1]) + ", overflow);\n";
-            return gencdata{0, source};
+            wiresa.push_back(element->inputs[1 + i]);
+            wiresb.push_back(element->inputs[1 + n + i]);
+            wiresout.push_back(element->outputs[i]);
          }
-      }
-      return gencdata{};
-   };
-}
+         // add extra bit to represent the carry bit
+         wiresa.push_back(0);
+         wiresb.push_back(0);
+         wiresout.push_back(element->outputs[n]);
 
+         auto id = std::to_string(element->id);
+         auto vara = std::make_shared<codegen::getvaluenode>("a" + id, wiresa);
+         auto varb = std::make_shared<codegen::getvaluenode>("b" + id, wiresb);
+         auto varc = std::make_shared<codegen::getvaluenode>("c" + id, element->inputs[0]);
+         auto sum = std::make_shared<codegen::rawnode>("auto sum" + id + " = a" + id + " + b" + id + " + c" + id + ";");
+         auto ovf = std::make_shared<codegen::rawnode>(
+            "auto sign" + id + " = 0b1" + std::string(n - 1, '0') + ";\n"
+            "auto overflow" + id + " = (((a" + id + "&sign" + id + ")==(b" + id + "&sign" + id + ")) && ((a" + id + "&sign" + id + ")!=(sum" + id + "&sign" + id + ")))?1:0;");
+         auto writeresult = std::make_shared<codegen::setvaluenode>("sum" + id + "", wiresout);
+         auto writeovf = std::make_shared<codegen::setnode>(element->outputs[n + 1],
+            std::make_shared<codegen::rawnode>("overflow" + id + ""));
+
+         return irdata()
+            .withcode(std::make_shared<codegen::blocknode>(
+               std::vector<codegen::pnode>({ vara, varb, varc, sum, writeresult, ovf, writeovf })));
+      };
+}
 
 #endif

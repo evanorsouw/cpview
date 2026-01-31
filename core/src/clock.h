@@ -42,7 +42,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -68,9 +68,9 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clock::pr
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::clock::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::clock::generateC() const
 {
-   return [](genclass _, const sim::elementstate* element) { return gencdata{}; };
+   return [](const sim::elementstate* element) { return irdata(); };
 }
 
 #endif

@@ -121,7 +121,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process() override;
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
       std::uint32_t getMuxWidth(const std::initializer_list<vector>& inputs);
    };
 }
@@ -224,41 +224,37 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::mux::proc
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::mux::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::mux::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      auto selectorname = "selector" + std::to_string(element->id);
-      switch (gen)
+   return [](const sim::elementstate* element)
       {
-      case genclass::InitCode:
-      case genclass::TypeCode:
-         return gencdata{};
-      case genclass::Vars:
-         return gencdata{ 0, "size_t " + selectorname + ";" };
-      case genclass::Code:
+         auto id = std::to_string(element->id);
+         auto data = static_cast<const mux::muxdata*>(element->data);
+         std::vector<uint32_t> selectorwires;
+         for (auto i = 0u; i < data->nselector; i++)
          {
-            auto data = static_cast<const mux::muxdata*>(element->data);
-            std::string source = "uint32_t  inputs" + std::to_string(element->id) + "[] = {";
-            for (auto i = data->nselector; i < element->inputs.size(); ++i)
-            {
-               if (i > data->nselector) source += ",";
-               source += std::to_string(element->inputs[i]);
-            }
-            source += "};\n" + selectorname + " = 0;\n";
-            for (auto i = data->nselector; i-- > 0; )
-            {
-               source += selectorname + " = (" + selectorname + " << 1) | get(" + std::to_string(element->inputs[i]) + ");\n";
-            }
-            for (auto i = 0u; i < element->outputs.size(); ++i)
-            {
-               source += "set(" + std::to_string(element->outputs[i])
-                  + ", get(inputs" + std::to_string(element->id) + "[" + selectorname + " * " + std::to_string(element->outputs.size()) + " + " + std::to_string(i) + "]));\n";
-            }
-            return gencdata{0, source};
+            selectorwires.push_back(element->inputs[i]);
          }
-      }
-      return gencdata{};
-   };
+         auto selector = std::make_shared<codegen::getvaluenode>("selector" + id, selectorwires);
+         std::map<int, codegen::pnode> cases;
+         for (int isel = 0; isel < (1 << data->nselector); ++isel)
+         {
+            auto casenode = std::make_shared<codegen::blocknode>();
+            for (int ib = 0; ib < element->outputs.size(); ++ib)
+            {
+               auto getbit = std::make_shared<codegen::getnode>(element->inputs[data->nselector + isel * element->outputs.size() + ib]);
+               auto setbit = std::make_shared<codegen::setnode>(element->outputs[ib], getbit);
+               casenode->add(setbit);
+            }
+            cases[isel] = casenode;
+         }
+         auto fullswitch = std::make_shared<codegen::blocknode>(
+            std::vector<codegen::pnode>({
+               selector,
+               std::make_shared<codegen::switchnode>("selector" + id, cases)
+               }));
+         return irdata().withcode(fullswitch);
+      };
 }
 
 inline std::uint32_t sim::mux::getMuxWidth(const std::initializer_list<vector>& inputs)

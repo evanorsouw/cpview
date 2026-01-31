@@ -19,7 +19,7 @@ namespace sim
          uint32_t latency,
          uint32_t ninputs, uint32_t noutputs, const std::string& type,
          std::function<void(systemstate*, elementstate*)> process,
-         std::function<gencdata(genclass, const elementstate*)> generateC);
+         std::function<irdata(const elementstate*)> generateC);
 
    public:
 
@@ -42,7 +42,7 @@ namespace sim
 inline sim::gate::gate(sim::system sys, const std::string& name, uint32_t latency,
    uint32_t ninputs, uint32_t noutputs, const std::string& type,
    std::function<void(systemstate*, elementstate*)> process,
-   std::function<gencdata(genclass, const elementstate*)> generateC)
+   std::function<irdata(const elementstate*)> generateC)
    : element(sys.state(), name, latency, ninputs, noutputs, type, process, generateC)
 {
 }

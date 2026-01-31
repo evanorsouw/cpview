@@ -2,11 +2,13 @@
 #ifndef _MEMORY_H_
 #define _MEMORY_H_
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <iostream>
 #include <string>
 
+#include "codegen.h"
 #include "element.h"
 #include "uint128.h"
 #include "wallclock.h"
@@ -136,7 +138,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
 
       static addressinfo _getaddress(memorydata* data, systemstate* sys, const elementstate* element);
       static uint64_t _getword(memorydata* data, uint64_t address);
@@ -220,48 +222,69 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::memory::p
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::memory::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::memory::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
-      {
-      case genclass::TypeCode:
-         // Reusable helper functions for memory read/write
-         return gencdata{0, R"(
-            static inline uint64_t mem_read(uint8_t* mem, uint32_t addr, int bytesperword)
-            {
-               uint64_t word = 0;
-               for (int i = 0; i < bytesperword; i++)
-                  word = (word << 8) | mem[addr + i];
-               return word;
-            }
-
-            static inline void mem_write(uint8_t* mem, uint64_t addr, uint64_t word, int bytesperword)
-            {
-               for (int i = bytesperword; i-- > 0; )
-               {
-                  mem[addr + i] = word & 0xFF;
-                  word >>= 8;
-               }
-            }
-
-            static inline void mem_output(uint64_t word, int wordsize, uint16_t* outputs)
-            {
-               for (int i = 0; i < wordsize; i++)
-                  set(outputs[i], (word >> i) & 1);
-            }
-            )"};
-      case genclass::Vars:
+   return [&](const sim::elementstate* element)
       {
          auto data = static_cast<const memorydata*>(element->data);
          auto memsize = data->bytesperword * (1ull << data->addresslines);
-         return gencdata{ 0, "static uint8_t mem" + std::to_string(element->id) + "[" + std::to_string(memsize) + "];\n" };
-      }
-      case genclass::InitCode:
-      {
-         auto data = static_cast<const memorydata*>(element->data);
          auto id = std::to_string(element->id);
-         auto memsize = data->bytesperword * (1ull << data->addresslines);
+         auto sbpw = std::to_string(data->bytesperword);
+
+         // variable shared between init & runtime
+         auto vars = std::make_shared<codegen::rawnode>("static uint8_t mem" + id + "[" + std::to_string(memsize) + "];");
+
+         // Runtime code
+         auto body = std::make_shared<codegen::blocknode>();
+         std::vector<uint32_t> addresslines;
+         for (auto i = 0u; i < data->addresslines; i++)
+         {
+            addresslines.push_back(element->inputs[3 + i]);
+         }
+         body->add(std::make_shared<codegen::getvaluenode>("address" + id, addresslines));
+         body->add(std::make_shared<codegen::rawnode>(
+            "address" + id + " *= " + sbpw + ";\n"
+            "uint64_t word" + id + " = 0;"));
+
+         auto cs = std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(element->inputs[0]));
+         auto oe = std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(element->inputs[1]));
+         auto rd = std::make_shared<codegen::getnode>(element->inputs[2]);
+         auto wr = std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(element->inputs[2]));
+
+         auto readcond = std::make_shared<codegen::andnode>(std::vector<codegen::pnode>({ cs,oe,rd }));
+         auto fullread = std::make_shared<codegen::blocknode>();
+         auto noread = std::make_shared<codegen::blocknode>();
+         for (auto i = data->wordsize; i-- > 0; )
+         {
+            auto mask = std::string(7 - (i & 7), '0') + "1" + std::string(i & 7, '0');
+            auto increment = ((i % 8) == 0) ? "++" : "";
+            auto memread = std::make_shared<codegen::rawnode>("mem" + id + "[address" + id + increment + "]&0b" + mask);
+            fullread->add(std::make_shared<codegen::setnode>(element->outputs[i], memread));
+            noread->add(std::make_shared<codegen::setnode>(element->outputs[i], std::make_shared<codegen::constnode>(0)));
+         }
+         body->add(std::make_shared<codegen::ifnode>(readcond, fullread, noread));
+
+         auto writecond = std::make_shared<codegen::andnode>(std::vector<codegen::pnode>({ cs,wr }));
+         auto fullwrite = std::make_shared<codegen::blocknode>();
+         fullwrite->add(std::make_shared<codegen::rawnode>("uint8_t word;\n"));
+         for (auto i = data->wordsize; i-- > 0; )
+         {
+            auto mask = std::string(7 - (i & 7), '0') + "1" + std::string(i & 7, '0');
+            auto bitread = std::make_shared<codegen::getnode>(element->inputs[3 + data->addresslines + i]);
+            if ((i & 7) == 7 || i == data->wordsize - 1)
+            {
+               fullwrite->add(std::make_shared<codegen::rawnode>("word = 0;\n"));
+            }
+            fullwrite->add(std::make_shared<codegen::ifnode>(bitread, std::make_shared<codegen::rawnode>("word |= 0b" + mask + ";\n")));
+            if ((i & 7) == 0)
+            {
+               fullwrite->add(std::make_shared<codegen::rawnode>("mem" + id + "[address" + id + "++] = word;\n"));
+            }
+         }
+         body->add(std::make_shared<codegen::ifnode>(writecond, fullwrite));
+
+         // Generate initialization code
+         auto initbody = std::make_shared<codegen::blocknode>();
 
          // Helper to convert byte to hex string
          auto toHex = [](uint8_t b) {
@@ -318,60 +341,16 @@ inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim
                source += "memcpy(mem" + id + " + " + std::to_string(start) + ", " + dataname + ", " + std::to_string(end - start) + ");\n";
             }
          }
-         return gencdata{ 0, source };
-      }
-      case genclass::Code:
+         if (!source.empty())
          {
-            auto data = static_cast<const memorydata*>(element->data);
-            auto id = std::to_string(element->id);
-            auto memsize = data->bytesperword * (1ull << data->addresslines);
-
-            // Static memory array and output wire array
-            std::string source = "static uint16_t mem" + id + "_out[] = {";
-            for (uint32_t i = 0; i < data->wordsize; ++i)
-            {
-               if (i > 0) source += ",";
-               source += std::to_string(element->outputs[i]);
-            }
-            source += "};\n";
-
-            // CS, OE, WE wire indices
-            auto cs = std::to_string(element->inputs[0]);
-            auto oe = std::to_string(element->inputs[1]);
-            auto we = std::to_string(element->inputs[2]);
-
-            // Compute address
-            source += "{\n";
-            source += "   uint32_t addr = 0;\n";
-            for (auto i = data->addresslines; i-- > 0; )
-            {
-               source += "   addr = (addr << 1) | get(" + std::to_string(element->inputs[3 + i]) + ");\n";
-            }
-            source += "   addr *= " + std::to_string(data->bytesperword) + ";\n";
-
-            // Read mode: CS=0, OE=0, WE=1
-            source += "   if (!get(" + cs + ") && !get(" + oe + ") && get(" + we + "))\n";
-            source += "   {\n";
-            source += "      mem_output(mem_read(mem" + id + ", addr, " + std::to_string(data->bytesperword) + "), ";
-            source += std::to_string(data->wordsize) + ", mem" + id + "_out);\n";
-            source += "   }\n";
-
-            // Write mode: CS=0, WE=0
-            source += "   else if (!get(" + cs + ") && !get(" + we + "))\n";
-            source += "   {\n";
-            source += "      uint64_t word = 0;\n";
-            for (uint32_t i = data->wordsize; i-- > 0; )
-            {
-               source += "      word = (word << 1) | get(" + std::to_string(element->inputs[3 + data->addresslines + i]) + ");\n";
-            }
-            source += "      mem_write(mem" + id + ", addr, word, " + std::to_string(data->bytesperword) + ");\n";
-            source += "   }\n";
-            source += "}\n";
-            return gencdata{0, source};
+            initbody->add(std::make_shared<codegen::rawnode>(source));
          }
-      }
-      return gencdata{};
-   };
+
+         return irdata()
+            .withvars(vars)
+            .withinitcode(initbody)
+            .withcode(body);
+      };
 }
 
 inline sim::memory::addressinfo sim::memory::_getaddress(memorydata* data, systemstate* sys, const elementstate* element)

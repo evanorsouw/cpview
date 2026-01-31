@@ -54,8 +54,7 @@ namespace sim
 
    private:
       std::function<void(sim::systemstate*, sim::elementstate*)> process();
-      std::function<gencdata(genclass, const elementstate*)> generateC();
-      static sim::gencdata generateIRTree(const sim::elementstate*);
+      std::function<irdata(const elementstate*)> generateC();
    };
 }
 
@@ -68,20 +67,14 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::wireconne
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::wireconnector::generateC()
+inline std::function<sim::irdata(const sim::elementstate*)> sim::wireconnector::generateC()
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
+   return [](const sim::elementstate* element)
+      {
+         auto input = std::make_shared<codegen::getnode>(element->inputs[0]);
+         auto stmt = std::make_shared<codegen::setnode>(element->outputs[0], input);
+         return irdata().withcode(stmt);
       };
-}
-
-inline sim::gencdata sim::wireconnector::generateIRTree(const sim::elementstate* element)
-{
-   auto input = std::make_shared<codegen::GetExpr>(element->inputs[0]);
-   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], input);
-   return gencdata{0, stmt};
 }
 
 #endif

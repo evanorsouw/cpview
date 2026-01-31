@@ -95,8 +95,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
-      static sim::gencdata generateIRTree(const sim::elementstate* element);
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -145,53 +144,47 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::jkff::pro
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::jkff::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::jkff::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
-   };
-}
+   return [](const sim::elementstate* element)
+      {
+         auto j = std::make_shared<codegen::getnode>(element->inputs[1]);
+         auto k = std::make_shared<codegen::getnode>(element->inputs[2]);
+         auto qid = element->outputs[0];
+         auto nqid = element->outputs[1];
 
-inline sim::gencdata sim::jkff::generateIRTree(const sim::elementstate* element)
-{
-   auto j = std::make_shared<codegen::GetExpr>(element->inputs[1]);
-   auto k = std::make_shared<codegen::GetExpr>(element->inputs[2]);
-   auto qid = element->outputs[0];
-   auto nqid = element->outputs[1];
+         // J=1, K=1: toggle (Q = !Q, NQ = Q_old)
+         auto toggleQ = std::make_shared<codegen::setnode>(qid,
+            std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(qid)));
+         auto toggleNQ = std::make_shared<codegen::setnode>(nqid,
+            std::make_shared<codegen::getnode>(qid));
+         auto toggleBlock = std::make_shared<codegen::blocknode>(
+            std::vector<codegen::pnode>({ toggleQ, toggleNQ }));
 
-   // J=1, K=1: toggle (Q = !Q, NQ = Q_old)
-   auto toggleQ = std::make_shared<codegen::SetStmt>(qid,
-      std::make_shared<codegen::NotExpr>(std::make_shared<codegen::GetExpr>(qid)));
-   auto toggleNQ = std::make_shared<codegen::SetStmt>(nqid,
-      std::make_shared<codegen::GetExpr>(qid));
-   auto toggleBlock = std::make_shared<codegen::Block>(
-      std::vector<codegen::StmtPtr>({toggleQ, toggleNQ}));
+         // J=1, K=0: set (Q = 1, NQ = 0)
+         auto setQ = std::make_shared<codegen::setnode>(qid, std::make_shared<codegen::constnode>(1));
+         auto setNQ = std::make_shared<codegen::setnode>(nqid, std::make_shared<codegen::constnode>(0));
+         auto setBlock = std::make_shared<codegen::blocknode>(
+            std::vector<codegen::pnode>({ setQ, setNQ }));
 
-   // J=1, K=0: set (Q = 1, NQ = 0)
-   auto setQ = std::make_shared<codegen::SetStmt>(qid, std::make_shared<codegen::ConstExpr>(1));
-   auto setNQ = std::make_shared<codegen::SetStmt>(nqid, std::make_shared<codegen::ConstExpr>(0));
-   auto setBlock = std::make_shared<codegen::Block>(
-      std::vector<codegen::StmtPtr>({setQ, setNQ}));
+         // J=0, K=1: reset (Q = 0, NQ node  
+         auto resetQ = std::make_shared<codegen::setnode>(qid, std::make_shared<codegen::constnode>(0));
+         auto resetNQ = std::make_shared<codegen::setnode>(nqid, std::make_shared<codegen::constnode>(1));
+         auto resetBlock = std::make_shared<codegen::blocknode>(
+            std::vector<codegen::pnode>({ resetQ, resetNQ }));
 
-   // J=0, K=1: reset (Q = 0, NQ = 1)
-   auto resetQ = std::make_shared<codegen::SetStmt>(qid, std::make_shared<codegen::ConstExpr>(0));
-   auto resetNQ = std::make_shared<codegen::SetStmt>(nqid, std::make_shared<codegen::ConstExpr>(1));
-   auto resetBlock = std::make_shared<codegen::Block>(
-      std::vector<codegen::StmtPtr>({resetQ, resetNQ}));
+         // Build conditions
+         auto jAndK = std::make_shared<codegen::andnode>(j, k);
+         auto jAndNotK = std::make_shared<codegen::andnode>(j, std::make_shared<codegen::notnode>(k));
+         auto notJAndK = std::make_shared<codegen::andnode>(std::make_shared<codegen::notnode>(j), k);
 
-   // Build conditions
-   auto jAndK = std::make_shared<codegen::AndExpr>(j, k);
-   auto jAndNotK = std::make_shared<codegen::AndExpr>(j, std::make_shared<codegen::NotExpr>(k));
-   auto notJAndK = std::make_shared<codegen::AndExpr>(std::make_shared<codegen::NotExpr>(j), k);
+         // Build nested if: if (J&K) toggle else if (J&!K) set else if (!J&K) reset
+         auto ifnotjandk = std::make_shared<codegen::ifnode>(notJAndK, resetBlock);
+         auto ifjandnotk = std::make_shared<codegen::ifnode>(jAndNotK, setBlock, ifnotjandk);
+         auto ifjandk = std::make_shared<codegen::ifnode>(jAndK, toggleBlock, ifjandnotk);
 
-   // Build nested if: if (J&K) toggle else if (J&!K) set else if (!J&K) reset
-   auto ifnotjandk = std::make_shared<codegen::IfStmt>(notJAndK, resetBlock);
-   auto ifjandnotk = std::make_shared<codegen::IfStmt>(jAndNotK, setBlock, ifnotjandk);
-   auto ifjandk = std::make_shared<codegen::IfStmt>(jAndK, toggleBlock, ifjandnotk);
-
-   return gencdata{(int)element->inputs[0], ifjandk};
+         return irdata().clk((int)element->inputs[0]).withcode(ifjandk);
+      };
 }
 
 WIRE_EXTENSIONS_IMPL(sim::jkff)

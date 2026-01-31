@@ -48,6 +48,16 @@ std::string asbin(sim::vector v)
    return ss.str();
 }
 
+std::string asbin(uint64_t v)
+{
+   std::stringstream ss;
+   for (uint32_t i = 64; i-- > 0u;)
+   {
+      ss << (v & (1llu<<i)?1:0);
+   }
+   return ss.str();
+}
+
 
 extern void ds_init();
 extern uint32_t ds_clock();
@@ -109,6 +119,7 @@ void runCPU()
    cpu.irq().exportas("irq");
    cpu.clk().exportas("clk");
    cpu.reset().exportas("reset");
+   cpu.udecoder().ucode().exportas("ucode");
    cpu.udecoder().uaddr().exportas("ucodeaddr");
    cpu.udecoder().uaddrnext().exportas("ucodenext");
    cpu.addrbus().exportas("busaddr");
@@ -130,6 +141,7 @@ void runCPU()
    extern uint32_t ds_get_A();
    extern uint32_t ds_get_T();
    extern uint32_t ds_get_flags();
+   extern uint64_t ds_get_ucode();
    extern uint32_t ds_get_ucodeaddr();
    extern uint32_t ds_get_ucodenext();
    extern int ds_get_clk();
@@ -165,7 +177,7 @@ void runCPU()
          << ((ds_get_flags() & 0b000100) ? "C" : "-")
          << ((ds_get_flags() & 0b000010) ? "N" : "-")
          << ((ds_get_flags() & 0b000001) ? "Z" : "-")
-         << " ucode@" << ds_get_ucodeaddr() << "=>@" << ds_get_ucodenext()
+         << " ucode@" << ds_get_ucodeaddr() << "=>@" << ds_get_ucodenext() << "=>" << asbin(ds_get_ucode())
          << "\n";
       if (ds_get_load())
       {

@@ -71,8 +71,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
-      static sim::gencdata generateIRTree(const sim::elementstate* element);
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -103,25 +102,19 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::vectorcon
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::vectorconnector::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::vectorconnector::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
-   };
-}
-
-inline sim::gencdata sim::vectorconnector::generateIRTree(const sim::elementstate* element)
-{
-   std::vector<codegen::StmtPtr> stmts;
-   for (auto i = 0u; i < element->outputs.size(); ++i)
-   {
-      auto input = std::make_shared<codegen::GetExpr>(element->inputs[i]);
-      stmts.push_back(std::make_shared<codegen::SetStmt>(element->outputs[i], input));
-   }
-   auto blk = std::make_shared<codegen::Block>(stmts);
-   return gencdata{0, blk};
+   return [](const sim::elementstate* element)
+      {
+         std::vector<codegen::pnode> stmts;
+         for (auto i = 0u; i < element->outputs.size(); ++i)
+         {
+            auto input = std::make_shared<codegen::getnode>(element->inputs[i]);
+            stmts.push_back(std::make_shared<codegen::setnode>(element->outputs[i], input));
+         }
+         auto blk = std::make_shared<codegen::blocknode>(stmts);
+         return irdata().withcode(blk);
+      };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::vectorconnector);

@@ -16,8 +16,8 @@
       "address": 8,
       "ucode": [
         "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, nxte=0, clock=[sph,spl,e], alul=flg, func=l, aluoe",
-        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pch, func=l, aluoe",
         "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pcl, func=l, aluoe",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, buswr, clock=[sph,spl], alul=pch, func=l, aluoe",
         "addr=0, addroff=ujmp, ujmp=-4, busrd, srcpc=bus, clock=pch",
         "addr=0, addroff=ujmp, ujmp=-3, busrd, srcpc=bus, clock=pcl",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"

@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "elementdata.h"
-#include "gencdata.h"
+#include "irdata.h"
 
 namespace sim
 {
@@ -51,7 +51,7 @@ namespace sim
       std::function<void(systemstate* sys, elementstate* elm)> process;
 
       /* @brief the lambda that is called to generate the C code for this element. */
-      std::function<gencdata(genclass, const elementstate*)> generateC;
+      std::function<irdata(const elementstate*)> generateC;
 
       /* @brief optional data */
       elementdata* data = 0;

@@ -122,8 +122,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
-      static sim::gencdata generateIRTree(const sim::elementstate* element);
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -204,39 +203,33 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::gatedlatc
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::gatedlatch::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::gatedlatch::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
-   };
-}
+   return [](const sim::elementstate* element)
+      {
+         std::vector<codegen::pnode> resetStmts;
+         for (auto i = element->outputs.size(); i-- > 0;)
+         {
+            resetStmts.push_back(std::make_shared<codegen::setnode>(
+               element->outputs[i], std::make_shared<codegen::constnode>(0)));
+         }
+         auto resetBlock = std::make_shared<codegen::blocknode>(resetStmts);
 
-inline sim::gencdata sim::gatedlatch::generateIRTree(const sim::elementstate* element)
-{
-   std::vector<codegen::StmtPtr> resetStmts;
-   for (auto i = element->outputs.size(); i-- > 0;)
-   {
-      resetStmts.push_back(std::make_shared<codegen::SetStmt>(
-         element->outputs[i], std::make_shared<codegen::ConstExpr>(0)));
-   }
-   auto resetBlock = std::make_shared<codegen::Block>(resetStmts);
+         std::vector<codegen::pnode> enableStmts;
+         for (auto i = element->outputs.size(); i-- > 0;)
+         {
+            enableStmts.push_back(std::make_shared<codegen::setnode>(
+               element->outputs[i], std::make_shared<codegen::getnode>(element->inputs[i + 2])));
+         }
+         auto enableBlock = std::make_shared<codegen::blocknode>(enableStmts);
 
-   std::vector<codegen::StmtPtr> enableStmts;
-   for (auto i = element->outputs.size(); i-- > 0;)
-   {
-      enableStmts.push_back(std::make_shared<codegen::SetStmt>(
-         element->outputs[i], std::make_shared<codegen::GetExpr>(element->inputs[i + 2])));
-   }
-   auto enableBlock = std::make_shared<codegen::Block>(enableStmts);
+         auto enableCond = std::make_shared<codegen::getnode>(element->inputs[0]);
+         auto resetCond = std::make_shared<codegen::getnode>(element->inputs[1]);
+         auto elseStmt = std::make_shared<codegen::ifnode>(enableCond, enableBlock);
+         auto stmt = std::make_shared<codegen::ifnode>(resetCond, resetBlock, elseStmt);
 
-   auto enableCond = std::make_shared<codegen::GetExpr>(element->inputs[0]);
-   auto resetCond = std::make_shared<codegen::GetExpr>(element->inputs[1]);
-   auto elseStmt = std::make_shared<codegen::IfStmt>(enableCond, enableBlock);
-   auto stmt = std::make_shared<codegen::IfStmt>(resetCond, resetBlock, elseStmt);
-
-   return gencdata{0, stmt};
+         return irdata().withcode(stmt);
+      };
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::gatedlatch)

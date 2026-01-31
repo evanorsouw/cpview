@@ -77,8 +77,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
-      static sim::gencdata generateIRTree(const sim::elementstate* element);
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -118,28 +117,22 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::tff::proc
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::tff::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::tff::generateC() const
 {
-   return [&](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
+   return [&](const sim::elementstate* element)
+      {
+         codegen::pnode q = std::make_shared<codegen::getnode>(element->outputs[1]);
+         auto setq = std::make_shared<codegen::setnode>(element->outputs[0], q);
+
+         codegen::pnode nq = std::make_shared<codegen::notnode>(q);
+         auto setnq = std::make_shared<codegen::setnode>(element->outputs[1], nq);
+
+         auto thenBlock = std::make_shared<codegen::blocknode>(std::vector<codegen::pnode>({ setq, setnq }));
+
+         auto t = std::make_shared<codegen::getnode>(element->inputs[1]);
+         auto ift = std::make_shared<codegen::ifnode>(t, thenBlock);
+         return irdata().clk((int)element->inputs[0]).withcode(ift);
       };
-}
-
-inline sim::gencdata sim::tff::generateIRTree(const sim::elementstate* element)
-{
-   codegen::ExprPtr q = std::make_shared<codegen::GetExpr>(element->outputs[1]);
-   auto setq = std::make_shared<codegen::SetStmt>(element->outputs[0], q);
-
-   codegen::ExprPtr nq = std::make_shared<codegen::NotExpr>(q);
-   auto setnq = std::make_shared<codegen::SetStmt>(element->outputs[1], nq);
-
-   auto thenBlock = std::make_shared<codegen::Block>(std::vector<codegen::StmtPtr>({setq, setnq}));
-
-   auto t = std::make_shared<codegen::GetExpr>(element->inputs[1]);
-   auto ift = std::make_shared<codegen::IfStmt>(t, thenBlock);
-   return gencdata{ (int)element->inputs[0], ift };
 }
 
 WIRE_EXTENSIONS_IMPL(sim::tff)

@@ -24,14 +24,14 @@ namespace sim
        * @param sys the system this clock belong to
        * @param delay the amount of clocks after which the reset is de-asserted
        */
-      reset(sim::system& sys, const sim::wire &clock, uint32_t delay) : reset(sys, "", clock, delay) {}
+      reset(sim::system& sys, const sim::wire& clock, uint32_t delay) : reset(sys, "", clock, delay) {}
 
       /* @brief create an instance with a name that is low for an amount of clocks
        * @param sys the system this clock belong to
        * @param synbolic name for diagnostic purposes.
        * @param delay the amount of clocks after which the reset is de-asserted
        */
-      reset(sim::system& sys, const std::string& name, const sim::wire &clock, uint32_t delay);
+      reset(sim::system& sys, const std::string& name, const sim::wire& clock, uint32_t delay);
 
       /* @returns the output state of the reset signal (low = active reset) */
       wire q() const { return _getoutput(0); }
@@ -41,7 +41,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -76,29 +76,20 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::reset::pr
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::reset::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::reset::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      switch (gen)
+   return [](const sim::elementstate* element)
       {
-      case genclass::InitCode:
-      case genclass::TypeCode:
-         return gencdata{};
-      case genclass::Code:
-         {
-            auto data = static_cast<const reset::resetdata*>(element->data);
-            auto countername = "countdown" + std::to_string(element->id);
-            std::string source =
-               "static int " + countername + " = " + std::to_string(data->delay) + ";\n"
-               "if (isrising(" + std::to_string(element->inputs[0]) + "))\n{\n"
-               "   if (" + countername + " > 0)\n      " + countername + "--;\n"
-               "   set(" + std::to_string(element->outputs[0]) + ", "+countername+" == 0);\n"
-               "}\n";
-            return gencdata{(int)element->inputs[0], source};
-         }
-      }
-      return gencdata{};
-   };
+         auto data = static_cast<const reset::resetdata*>(element->data);
+         auto countername = "countdown" + std::to_string(element->id);
+         auto codenode = std::make_shared<codegen::rawnode>(
+            "static int " + countername + " = " + std::to_string(data->delay) + ";"
+            "if (" + countername + " > 0)\n   " + countername + "--;\n"
+            "set(" + std::to_string(element->outputs[0]) + ", " + countername + " == 0);");
+         return irdata()
+            .clk((int)element->inputs[0])
+            .withcode(codenode);
+      };
 }
 
 #endif

@@ -100,8 +100,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC();
-      static sim::gencdata generateIRTree(const sim::elementstate*);
+      std::function<irdata(const sim::elementstate*)> generateC();
    };
 }
 
@@ -129,24 +128,18 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::land::pro
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::land ::generateC()
+inline std::function<sim::irdata(const sim::elementstate*)> sim::land::generateC()
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
+   return [](const sim::elementstate* element)
+      {
+         std::vector<codegen::pnode> inputs;
+         std::for_each(element->inputs.begin(), element->inputs.end(), [&](uint32_t id) {
+            inputs.push_back(std::make_shared<codegen::getnode>(id));
+            });
+         auto expr = std::make_shared<codegen::andnode>(inputs);
+         auto stmt = std::make_shared<codegen::setnode>(element->outputs[0], expr);
+         return irdata().withcode(stmt);
       };
-}
-
-inline sim::gencdata sim::land::generateIRTree(const sim::elementstate* element)
-{
-   std::vector<codegen::ExprPtr> inputs;
-   std::for_each(element->inputs.begin(), element->inputs.end(), [&](uint32_t id) {
-      inputs.push_back(std::make_shared<codegen::GetExpr>(id));
-      });
-   auto expr = std::make_shared<codegen::AndExpr>(inputs);
-   auto stmt = std::make_shared<codegen::SetStmt>(element->outputs[0], expr);
-   return gencdata{ 0, stmt };
 }
 
 #endif

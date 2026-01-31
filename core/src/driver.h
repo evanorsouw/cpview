@@ -32,7 +32,7 @@ namespace sim
        * @param size the size of the driver in bits
        * @param type the driver output type
        */
-      driver(const sim::system &sys, uint32_t size, outputtype type = outputtype::PushPull) : driver(sys, "", size, type) {}
+      driver(const sim::system& sys, uint32_t size, outputtype type = outputtype::PushPull) : driver(sys, "", size, type) {}
 
       /* @brief Construct an unconnected driver with a specific size
        * @param sys the system to attach to
@@ -40,7 +40,7 @@ namespace sim
        * @param size the size of the driver in bits
        * @param type the driver output type
        */
-      driver(const sim::system &sys, const std::string &name, uint32_t size, outputtype type = outputtype::PushPull);
+      driver(const sim::system& sys, const std::string& name, uint32_t size, outputtype type = outputtype::PushPull);
 
       /* @brief Construct a driver for a single wire
        * @param input the input to buffer
@@ -93,12 +93,11 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process();
-      std::function<gencdata(genclass, const sim::elementstate*)> generateC() const;
-      static sim::gencdata generateIRTree(const sim::elementstate* element);
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
-inline sim::driver::driver(const sim::system &sys, const std::string &name, uint32_t size, outputtype type)
+inline sim::driver::driver(const sim::system& sys, const std::string& name, uint32_t size, outputtype type)
    : element(sys.state(), name, 0, size + 1, size, "driver", process(), generateC())
 {
    auto data = new driverdata();
@@ -145,33 +144,27 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::driver::p
       };
 }
 
-inline std::function<sim::gencdata(sim::genclass, const sim::elementstate*)> sim::driver::generateC() const
+inline std::function<sim::irdata(const sim::elementstate*)> sim::driver::generateC() const
 {
-   return [](genclass gen, const sim::elementstate* element) {
-      if (gen == genclass::Code)
-         return generateIRTree(element);
-      return gencdata{};
-   };
-}
+   return [](const sim::elementstate* element)
+      {
+         std::vector<codegen::pnode> passonStmts;
+         std::vector<codegen::pnode> disableStmts;
+         for (auto i = element->outputs.size(); i-- > 0;)
+         {
+            passonStmts.push_back(std::make_shared<codegen::setnode>(
+               element->outputs[i], std::make_shared<codegen::getnode>(element->inputs[1 + i])));
+            disableStmts.push_back(std::make_shared<codegen::setnode>(
+               element->outputs[i], std::make_shared<codegen::constnode>(0)));
+         }
+         auto passonBlock = std::make_shared<codegen::blocknode>(passonStmts);
+         auto disableBlock = std::make_shared<codegen::blocknode>(disableStmts);
 
-inline sim::gencdata sim::driver::generateIRTree(const sim::elementstate* element)
-{
-   std::vector<codegen::StmtPtr> passonStmts;
-   std::vector<codegen::StmtPtr> disableStmts;
-   for (auto i = element->outputs.size(); i-- > 0;)
-   {
-      passonStmts.push_back(std::make_shared<codegen::SetStmt>(
-         element->outputs[i], std::make_shared<codegen::GetExpr>(element->inputs[1 + i])));
-      disableStmts.push_back(std::make_shared<codegen::SetStmt>(
-         element->outputs[i], std::make_shared<codegen::ConstExpr>(0)));
-   }
-   auto passonBlock = std::make_shared<codegen::Block>(passonStmts);
-   auto disableBlock = std::make_shared<codegen::Block>(disableStmts);
+         auto oeCond = std::make_shared<codegen::getnode>(element->inputs[0]);
+         auto stmt = std::make_shared<codegen::ifnode>(oeCond, passonBlock, disableBlock);
 
-   auto oeCond = std::make_shared<codegen::GetExpr>(element->inputs[0]);
-   auto stmt = std::make_shared<codegen::IfStmt>(oeCond, passonBlock, disableBlock);
-
-   return gencdata{0, stmt};
+         return irdata().withcode(stmt);
+      };
 }
 
 inline std::ostream& operator <<(std::ostream& s, const sim::driver& rhs)

@@ -10,6 +10,7 @@
 #include <set>
 
 #include "codegen.h"
+#include "irdata.h"
 
 namespace sim
 {
@@ -80,7 +81,6 @@ namespace sim
       elementstate* getClockForWire(const wire& clk) const;
       void stepRisingEdges(const elementstate* clk, int n);
       void generateCLine(std::ostream& dst, int indent, const std::string& line);
-      static std::string toSource(const gencdata& data, int indent = 0);
    };
 }
 
@@ -254,6 +254,7 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
 
       static inline void set(uint8_t *wirestore, uint16_t idx, int state)
       {
+         state = state ? 1 : 0;
          if (get(idx) != state)
          {
             stable = false;
@@ -270,43 +271,56 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       }
    )");
 
-   // generate element class specific code
-   std::set<std::string> generatedtypes;
-   for (auto element : _state->elements())
-   {
-      if (generatedtypes.find(element->type) != generatedtypes.end())
-         continue;
-      if (element->type == "part")
-         continue;
-      generatedtypes.insert(element->type);
-      auto result = element->generateC(genclass::TypeCode, element.get());
-      generateCLine(dst, 0, result.source);
-   }
-
-   // generate element variables
-   for (auto element : _state->elements())
+   // Generate the code tree
+   std::vector<std::pair<elementstate*,sim::irdata>> ccodes;
+   for (auto &element : _state->elements())
    {
       if (element->type == "part")
          continue;
-      auto result = element->generateC(genclass::Vars, element.get());
-      generateCLine(dst, 0, result.source);
+      auto data = element->generateC(element.get());
+      ccodes.push_back(std::make_pair(element.get(), data));
    }
 
-   // now generate the code representing the digital system
+   std::vector<std::pair<bool,codegen::pnode>> nodes;
+   for (int i=0; i<ccodes.size(); ++i)
+   {
+      auto conditional = ccodes[i].second.clockid != 0;
+      nodes.push_back(std::make_pair(conditional, ccodes[i].second.code));
+   }
+   //optimizeIRCode(nodes);
+   for (int i = 0; i < ccodes.size(); ++i)
+   {
+      ccodes[i].second.code = nodes[i].second;
+   }
+
+   // Generate the shared variables
+   for (auto kv : ccodes)
+   {
+      if (kv.second.vars)
+      {
+         generateCLine(dst, 0, kv.second.vars->toC());
+      }
+   }
+
+   // Generate the code representing the digital system
    generateCLine(dst, 0, "\n\nstatic void ds_step()\n{\n");
    std::map<int, std::vector<std::string>> clockelements;
-   for (auto element : _state->elements())
+   for (auto kv : ccodes)
    {
-      if (element->type == "part")
+      auto element = kv.first;
+      auto data = kv.second;
+
+      if (data.code && dynamic_cast<sim::codegen::initnode*>(data.code.get()))
          continue;
-      auto result = element->generateC(genclass::Code, element.get());
-      auto source = toSource(result, 0);
+
+      auto source = data.code ? data.code->toC() : "";
       if (source.empty())
          continue;
+
       auto code = "// " + element->type + " (" + element->name + ")\n" + source;
-      if (result.clockid != 0)
+      if (data.clockid != 0)
       {
-         clockelements[result.clockid].push_back(code);
+         clockelements[data.clockid].push_back(code);
       }
       else
       {
@@ -364,18 +378,16 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
    generateCLine(dst, 1, "set(wiresnow, 0, 0);");
    generateCLine(dst, 1, "set(wiresnow, 1, 1);");
 
-   // Generate InitCode for each element (e.g., ROM initialization)
-   for (auto element : _state->elements())
+   for (auto kv : ccodes)
    {
-      if (element->type == "part")
-         continue;
-      auto result = element->generateC(genclass::InitCode, element.get());
-      if (!result.source.empty())
+      if (kv.second.init)
       {
-         generateCLine(dst, 1, "// " + element->type + " (" + element->name + ") init");
-         generateCLine(dst, 1, result.source);
+         auto element = kv.first;
+         generateCLine(dst, 1, "// " + element->type + " (" + element->name + ") init\n");
+         generateCLine(dst, 1, kv.second.init->toC());
       }
    }
+
    generateCLine(dst, 0, "}\n\n");
 
    // Generate wire export getters
@@ -395,12 +407,21 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       else
          rettype = "uint128_t";
 
-      std::string body = rettype + " ds_get_" + name + "()\n{\n";
-      body += "   " + rettype + " v = 0;\n";
+      std::string mask = "1" + std::string(wireids.size() - 1, '0');
+      std::string initvalue;
+      std::string sum;
       for (size_t i = wireids.size(); i-- > 0; )
       {
-         body += "   v = (v << 1) | get(" + std::to_string(wireids[i]) + ");\n";
+         initvalue += (wireids[i] == 1) ? '1' : '0';
+         if (wireids[i] > 2)
+         {
+            sum += "   if (get(" + std::to_string(wireids[i]) + ")) v |= 0b" + mask + ";\n";
+         }
+         mask = "0" + mask.substr(0, wireids.size() - 1);
       }
+      auto body = rettype + " ds_get_" + name + "()\n{\n";
+      body += "   " + rettype + " v = 0b" + initvalue + ";\n";
+      body += sum;
       body += "   return v;\n}\n\n";
       generateCLine(dst, 0, "\n" + body);
    }
@@ -474,10 +495,10 @@ inline void sim::system::stepRisingEdges(const elementstate* clk, int n)
    }
 }
 
-inline void sim::system::generateCLine(std::ostream& dst, int indent, const std::string& line)
+inline void sim::system::generateCLine(std::ostream& dst, int indent, const std::string& source)
 {
    std::vector<std::string> lines;
-   std::istringstream iss(line);
+   std::istringstream iss(source);
    bool first = true;
    bool gotindent = false;
    size_t indent1 = 0;
@@ -495,17 +516,6 @@ inline void sim::system::generateCLine(std::ostream& dst, int indent, const std:
       }
       first = false;
    }
-}
-
-inline std::string sim::system::toSource(const gencdata& data, int indent)
-{
-   if (!data.ir)
-      return data.source;
-
-   return data.ir->toC(indent);
-
-   //auto optimized = data.ir->optimize();
-   //return optimized->toC(indent);
 }
 
 #endif

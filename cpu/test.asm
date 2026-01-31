@@ -11,7 +11,7 @@ IRQ_VECTOR = 0x1200
 .org RESET_VECTOR
 mov sp,#$800
 mov x,#$1234
-mov a,#$ff
+mov a,#$20
 psh a
 pop f
 leax 1+x
