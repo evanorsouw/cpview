@@ -287,7 +287,7 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       auto conditional = ccodes[i].second.clockid != 0;
       nodes.push_back(std::make_pair(conditional, ccodes[i].second.code));
    }
-   //optimizeIRCode(nodes);
+   optimizeIRCode(nodes);
    for (int i = 0; i < ccodes.size(); ++i)
    {
       ccodes[i].second.code = nodes[i].second;

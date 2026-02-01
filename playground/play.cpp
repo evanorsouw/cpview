@@ -154,7 +154,7 @@ void runCPU()
    extern int ds_get_load();
    extern void ds_set_irq(int s);
 
-#if 1
+#if 0
    ds_init();
    for (;;)
    {

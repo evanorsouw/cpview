@@ -30,15 +30,14 @@ namespace sim::codegen
 
       static std::string tab(int indent) { return std::string(indent * 3, ' '); }
 
-      /* @return the source number of lines this node would generate */
-      int nClines() 
-      { 
+      std::vector<std::string> lines(int indent = 0) const
+      {
          std::stringstream ss(toC());
-         int lines = 0;
+         std::vector<std::string> lines;
          std::string line;
-         while  (std::getline(ss, line))
+         while (std::getline(ss, line))
          {
-            lines++;
+            lines.push_back(tab(indent) + line);
          }
          return lines;
       }
@@ -392,8 +391,6 @@ namespace sim::codegen
          else
             rettype = "uint128_t";
 
-         if (wireids.size() == 1)
-            return tab(indent) + rettype + " " + varname + " = get(" + std::to_string(wireids[0]) + ");\n";
          std::string mask = "1" + std::string(wireids.size() - 1, '0');
          std::string initvalue;
          std::string body;
@@ -477,22 +474,20 @@ namespace sim::codegen
       std::string toC(int indent) const override
       {
          auto result = tab(indent) + "if (" + condition->toC(0) + ")";
-         if (thenBranch->nClines() == 1 && (!elseBranch || elseBranch->nClines() == 1))
+         if (thenBranch->lines().size() == 1 && (!elseBranch || elseBranch->lines().size() == 1))
          {
-            result += " " + thenBranch->toC();
+            result += " " + thenBranch->lines()[0];
             if (elseBranch)
             {
-               result += " else " + elseBranch->toC();
+               result += " else " + elseBranch->lines()[0];
             }
+            return result + "\n";
          }
-         else
+         result += "\n" + tab(indent) + "{\n" + thenBranch->toC(indent + 1) + tab(indent) + "}\n";
+         if (elseBranch)
          {
-            result += "\n" + tab(indent) + "{\n" + thenBranch->toC(indent + 1) + tab(indent) + "}\n";
-            if (elseBranch)
-            {
-               result += tab(indent) + "else\n";
-               result += tab(indent) + "{\n" + elseBranch->toC(indent + 1) + tab(indent) + "}\n";
-            }
+            result += tab(indent) + "else\n";
+            result += tab(indent) + "{\n" + elseBranch->toC(indent + 1) + tab(indent) + "}\n";
          }
          return result;
       }
@@ -513,6 +508,8 @@ namespace sim::codegen
          }
          if (pcond && pcond->value == 0)
          {
+            if (!elseBranch)
+               return std::make_shared<rawnode>("");
             opt = elseBranch->optimize(false, idremap);
             if (opt)
                return opt;
@@ -552,12 +549,25 @@ namespace sim::codegen
       std::string toC(int indent) const override
       {
          std::string body = tab(indent) + "switch (" + varname + ")\n{\n";
-         for (auto kv : cases)
+         // check if cases are identical
+         std::map<std::string, std::vector<int>> casecodes;
+         for (auto& kv : cases)
          {
-            body +=
-               tab(indent) + "case " + std::to_string(kv.first) + ":\n" +
-               kv.second->toC(indent + 1) +
-               tab(indent + 1) + "break;\n";
+            casecodes[kv.second->toC(indent + 1)].push_back(kv.first);
+         }
+         std::map<int, std::pair<std::string, std::vector<int>>> sortedcasecodes;
+         for (auto kv : casecodes)
+         {
+            sortedcasecodes[kv.second.front()] = kv;
+         }
+         for (auto kv : sortedcasecodes)
+         {
+            for (auto idx : kv.second.second)
+            {
+               body += tab(indent) + "case " + std::to_string(idx) + ":\n";
+            }
+            body += kv.second.first;
+            body += tab(indent + 1) + "break;\n";
          }
          body += tab(indent) + "}";
          return body;
@@ -583,11 +593,12 @@ namespace sim::codegen
    /* @brief node that is added to the one-time initialization*/
    struct initnode : rawnode
    {
-      initnode(const std::string& c) : rawnode(c) 
-      {}
+      initnode(const std::string& c) : rawnode(c)
+      {
+      }
    };
 
-   /* @brief node that is added to the reusable code, 
+   /* @brief node that is added to the reusable code,
     * e.g. shared variables and functions
     */
    struct staticnode : rawnode
@@ -595,7 +606,7 @@ namespace sim::codegen
       staticnode(const std::string& c) : rawnode(c) {}
    };
 
-   inline bool optimizeIRCode(std::vector<std::pair<bool, pnode>>& nodes)
+   inline void optimizeIRCode(std::vector<std::pair<bool, pnode>>& nodes)
    {
       std::map<uint32_t, uint32_t> idremap;
       bool optimized;
@@ -614,8 +625,6 @@ namespace sim::codegen
             }
          }
       } while (optimized);
-
-      return true;
    }
 
 } // namespace sim::codegen
