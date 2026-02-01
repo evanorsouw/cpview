@@ -2,12 +2,11 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
+#define private public
 #include "testhelper.h"
 #include "vectorconnector.h"
 
-
 using namespace sim;
-
 
 TEST(vectorconnector_tests, construction_default)
 {
@@ -152,4 +151,50 @@ TEST(vectorconnector_tests, all_indices_accessible)
    {
       EXPECT_NO_THROW(vc[i]);
    }
+}
+
+TEST(vectorconnector_tests, generateC_unconnected)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector con(sys, 5);
+
+   // act
+   auto ir = con.generateC()(con._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "set(3,get(2));\n"
+      "set(4,get(2));\n"
+      "set(5,get(2));\n"
+      "set(6,get(2));\n"
+      "set(7,get(2));\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(vectorconnector_tests, generateC_connected)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector conin(sys, 5);
+   sim::vectorconnector con(sys, 5);
+   con.connect(conin);
+
+   // act
+   auto ir = con.generateC()(con._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "set(8,get(3));\n"
+      "set(9,get(4));\n"
+      "set(10,get(5));\n"
+      "set(11,get(6));\n"
+      "set(12,get(7));\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

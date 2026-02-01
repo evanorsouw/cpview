@@ -4,7 +4,7 @@
 
 #include "cpu.h"
 #include "digitalsim.h"
-#include "cpu_test.h"
+#include "testhelpers.h"
 
 using namespace cpview;
 TEST(branch_tests, bne_taken_cycles)

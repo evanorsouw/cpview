@@ -2,11 +2,14 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "input.h"
 #include "mux.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "vectorconnector.h"
 
 using namespace sim;
 
@@ -131,3 +134,51 @@ TEST(mux_tests, stream_out)
    ASSERT_EQ(ss.str(), "...(?)...(?)000(0)111(7)");
 }
 
+TEST(mux_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector selector(sys, 2);
+   sim::vectorconnector bits(sys, 12);
+   sim::mux mux(selector, 3);
+   mux.setin(0, bits.sub(0, 3));
+   mux.setin(1, bits.sub(3, 3));
+   mux.setin(2, bits.sub(6, 3));
+   mux.setin(3, bits.sub(9, 3));
+
+   // act
+   auto ir = mux.generateC()(mux._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "uint32_t selector2 = 0b00;\n"
+      "if (get(4)) selector2 |= 0b10;\n"
+      "if (get(3)) selector2 |= 0b01;\n"
+      "switch (selector2)\n"
+      "{\n"
+      "case 0:\n"
+      "   set(17,get(5));\n"
+      "   set(18,get(6));\n"
+      "   set(19,get(7));\n"
+      "   break;\n"
+      "case 1:\n"
+      "   set(17,get(8));\n"
+      "   set(18,get(9));\n"
+      "   set(19,get(10));\n"
+      "   break;\n"
+      "case 2:\n"
+      "   set(17,get(11));\n"
+      "   set(18,get(12));\n"
+      "   set(19,get(13));\n"
+      "   break;\n"
+      "case 3:\n"
+      "   set(17,get(14));\n"
+      "   set(18,get(15));\n"
+      "   set(19,get(16));\n"
+      "   break;\n"
+      "}\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}

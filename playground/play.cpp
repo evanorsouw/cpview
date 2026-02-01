@@ -70,7 +70,7 @@ void runCPU()
 
    sim::system sys;
    sim::clock clk(sys, "CLK", 40);
-   auto reset = sim::reset(sys, "RESET", clk, 5);
+   auto reset = sim::reset("RESET", clk, 5);
    auto irq = sim::input(sys, wirestate::high()).importas("irq");
 
    // create CPU
@@ -229,11 +229,12 @@ void runCPU()
          assembler.disassemble(section, pc, std::cout);
          std::cout << "\n";
       }
-      irq = wirestate::high();
-      if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
-      {
-         irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
-      }
+      //irq = wirestate::high();
+      //if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
+      //{
+      //   irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
+      //}
+      irq = wirestate::low();
       sys.stepRisingEdges(clk);
       //sys.step(1);
    }

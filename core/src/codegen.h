@@ -207,6 +207,8 @@ namespace sim::codegen
       ornode(std::vector<pnode> operands) : operands(std::move(operands)) {}
       std::string toC(int indent) const override
       {
+         if (operands.size() == 0)
+            return "0";
          std::string result = "(";
          for (size_t i = 0; i < operands.size(); ++i)
          {
@@ -439,7 +441,7 @@ namespace sim::codegen
          {
             if (wireids[i] > 2)
             {
-               body += tab(indent) + "set(" + std::to_string(wireids[i]) + ",(" + varname + " & 0b" + mask + ") ? 1 : 0); \n";
+               body += tab(indent) + "set(" + std::to_string(wireids[i]) + ",(" + varname + " & 0b" + mask + ")?1:0);\n";
             }
             mask = "0" + mask.substr(0, wireids.size() - 1);
          }

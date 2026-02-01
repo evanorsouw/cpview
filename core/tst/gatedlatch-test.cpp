@@ -2,11 +2,15 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "input.h"
 #include "gatedlatch.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "vectorconnector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -155,5 +159,40 @@ TEST(gatedlatch_tests, stream_out)
 
    // assert
    ASSERT_EQ(ss.str(), "10(2)10(2)11(3)");
+}
+
+TEST(gatedlatch_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector bits(sys, 3);
+   sim::wireconnector enable(sys);
+   sim::wireconnector reset(sys);
+   sim::gatedlatch latch(bits, enable, reset);
+
+   // act
+   auto ir = latch.generateC()(latch._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "if (get(7))\n"
+      "{\n"
+      "   set(10,0);\n"
+      "   set(9,0);\n"
+      "   set(8,0);\n"
+      "}\n"
+      "else\n"
+      "{\n"
+      "   if (get(6))\n"
+      "   {\n"
+      "      set(10,get(5));\n"
+      "      set(9,get(4));\n"
+      "      set(8,get(3));\n"
+      "   }\n"
+      "}\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }
 

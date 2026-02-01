@@ -1,6 +1,6 @@
 
-#ifndef _CPU_TEST_H_
-#define _CPU_TEST_H_
+#ifndef _TESTHELPERS_H_
+#define _TESTHELPERS_H_
 
 #include "cpu.h"
 
@@ -81,7 +81,8 @@ void verifyRegisters(cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int 
 void verifyRegisters(const char* tst, cpview::cpu& cpu, int pc, int sp, int a, int x, int y, int flags);
 
 /**
- * @brief Execute a block of code until the PC is at the address just behind the provided code.
+ * @brief Execute a block of code until the PC is at the address just behind the 
+ * highest addresss of the provided code.
  * @param cpu the cpu to execute it on
  * @param ram the memory that is used to store the code in.
  * @param assembly the code to execute

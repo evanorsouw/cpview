@@ -4,11 +4,15 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "input.h"
 #include "memory.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "vectorconnector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -266,5 +270,92 @@ TEST(memory_tests, process_write_undefined_address)
    EXPECT_EQ(mem.getword(5), 0x5);
    EXPECT_EQ(mem.getword(6), 0xE);
    EXPECT_EQ(mem.getword(7), 0xE);
+}
+
+TEST(memory_tests, generateC_allzero_memory)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector cs(sys);
+   sim::wireconnector oe(sys);
+   sim::wireconnector we(sys);
+   sim::vectorconnector addr(sys, 2);
+   sim::vectorconnector data(sys, 4);
+   sim::memory mem(2, 4, oe, we, cs);
+   mem.setaddress(addr);
+   mem.setdata(data);
+
+   // act
+   auto ir = mem.generateC()(mem._elementstate.get());
+   auto code = ir.code->toC(0);
+   auto init = ir.init->toC(0);
+   auto vars = ir.vars->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_THAT(code,
+      "uint32_t address5 = 0b00;\n"
+      "if (get(7)) address5 |= 0b10;\n"
+      "if (get(6)) address5 |= 0b01;\n"
+      "address5 *= 1;\n"
+      "uint64_t word5 = 0;\n"
+      "if (((1-get(3))&(1-get(4))&get(5)))\n"
+      "{\n"
+      "   set(15,mem5[address5] & 0b00001000);\n"
+      "   set(14,mem5[address5] & 0b00000100);\n"
+      "   set(13,mem5[address5] & 0b00000010);\n"
+      "   set(12,mem5[address5++] & 0b00000001);\n"
+      "}\n"
+      "else\n"
+      "{\n"
+      "   set(15,0);\n"
+      "   set(14,0);\n"
+      "   set(13,0);\n"
+      "   set(12,0);\n"
+      "}\n"
+      "if (((1-get(3))&(1-get(5))))\n"
+      "{\n"
+      "   uint8_t word;\n"
+      "   word = 0;\n"
+      "   if (get(11)) word |= 0b00001000;\n"
+      "   if (get(10)) word |= 0b00000100;\n"
+      "   if (get(9)) word |= 0b00000010;\n"
+      "   if (get(8)) word |= 0b00000001;\n"
+      "   mem5[address5++] = word;\n"
+      "}\n");
+   EXPECT_EQ(init, "");
+   EXPECT_THAT(vars, "static uint8_t mem5[4];");
+}
+
+TEST(memory_tests, generateC_memory_filled_with_data)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector cs(sys);
+   sim::wireconnector oe(sys);
+   sim::wireconnector we(sys);
+   sim::vectorconnector addr(sys, 4);
+   sim::vectorconnector data(sys, 8);
+   sim::memory mem(4, 8, oe, we, cs);
+   mem.setaddress(addr);
+   mem.setdata(data);
+   mem.setword(0, 0x00);
+   mem.setword(1, 0x55);
+   mem.setword(2, 0xAA);
+   mem.setword(3, 0xFF);
+   mem.setword(15, 0x01);
+
+   // act
+   auto ir = mem.generateC()(mem._elementstate.get());
+   auto init = ir.init->toC(0);
+
+   // assert
+   // init should contain initialization for non-zero bytes
+   EXPECT_THAT(init,
+      "static const uint8_t delta5_1[] = {\n"
+      "   0x55,0xAA,0xFF\n"
+      "};\n"
+      "memcpy(mem5 + 1, delta5_1, 3);\n"
+      "mem5[15] = 0x01;\n");
 }
 

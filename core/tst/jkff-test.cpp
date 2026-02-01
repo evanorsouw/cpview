@@ -2,12 +2,15 @@
 #include <string>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "clock.h"
 #include "input.h"
 #include "jkff.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -154,4 +157,45 @@ TEST(jkff_tests, wire_extensions_prepend)
    EXPECT_EQ(v0.getvalue().value(), 0b01101);
    EXPECT_EQ(v1.size(), 5u);
    EXPECT_EQ(v1.getvalue().value(), 0b11101);
+}
+
+TEST(jkff_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector clk(sys);
+   sim::wireconnector j(sys);
+   sim::wireconnector k(sys);
+   sim::jkff ff(clk, j, k);
+
+   // act
+   auto ir = ff.generateC()(ff._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, (int)clk.q().id());
+   EXPECT_EQ(code,
+      "if ((get(4)&get(5)))\n"
+      "{\n"
+      "   set(6,(1-get(6)));\n"
+      "   set(7,get(6));\n"
+      "}\n"
+      "else\n"
+      "{\n"
+      "   if ((get(4)&(1-get(5))))\n"
+      "   {\n"
+      "      set(6,1);\n"
+      "      set(7,0);\n"
+      "   }\n"
+      "   else\n"
+      "   {\n"
+      "      if (((1-get(4))&get(5)))\n"
+      "      {\n"
+      "         set(6,0);\n"
+      "         set(7,1);\n"
+      "      }\n"
+      "   }\n"
+      "}\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

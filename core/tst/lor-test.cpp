@@ -2,11 +2,14 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "input.h"
 #include "logic_operators.h"
 #include "lor.h"
 #include "system.h"
 #include "vector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -265,5 +268,41 @@ TEST(lor_tests, stream_out)
    ASSERT_EQ(ss.str(), "..01");
 }
 
+TEST(lor_tests, generateC_1_input)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector i1(sys);
+   sim::lor gate({ i1 });
 
+   // act
+   auto ir = gate.generateC()(gate._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code, "set(4,(get(3)));");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(lor_tests, generateC_multiple_inputs)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector i1(sys);
+   sim::wireconnector i2(sys);
+   sim::wireconnector i3(sys);
+   sim::lor gate(i1, i2, i3);
+
+   // act
+   auto ir = gate.generateC()(gate._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code, "set(6,(get(3)|get(4)|get(5)));");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
 

@@ -2,12 +2,15 @@
 #include <string>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "clock.h"
 #include "input.h"
 #include "dff.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -168,4 +171,25 @@ TEST(dff_tests, wire_extensions_prepend)
    EXPECT_EQ(v0.getvalue().value(), 0b01101);
    EXPECT_EQ(v1.size(), 5u);
    EXPECT_EQ(v1.getvalue().value(), 0b11101);
+}
+
+TEST(dff_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys,2);
+   sim::wireconnector d(sys);
+   sim::dff ff(clk, d);
+
+   // act
+   auto ir = ff.generateC()(ff._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, clk.q().id());
+   EXPECT_EQ(code,
+      "set(5,get(4));\n"
+      "set(6,(1-get(4)));\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

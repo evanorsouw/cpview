@@ -10,7 +10,7 @@
 #include <assembler.h>
 
 #include "cpu.h"
-#include "cpu_test.h"
+#include "testhelpers.h"
 #include "digitalsim.h"
 
 using namespace cpview;

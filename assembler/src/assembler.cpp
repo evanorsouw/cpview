@@ -33,6 +33,7 @@ bool Assembler::assemble(std::string assembly)
       _tok = std::make_shared<shared::Tokenizer>(assembly);
       _tok->eolIsToken(true);
       _tok->ignorecase(true);
+      _tok->linecomment(";");
 
       do
       {

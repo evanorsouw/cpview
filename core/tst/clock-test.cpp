@@ -2,6 +2,8 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "clock.h"
 #include "system.h"
 #include "testhelper.h"
@@ -55,4 +57,20 @@ TEST(clock_tests, stream_out)
 
    // assert
    ASSERT_EQ(ss.str(), "00110");
+}
+
+
+TEST(clock_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 3);
+
+   // act
+   auto ir = clk.generateC()(clk._elementstate.get());
+
+   // assert
+   EXPECT_EQ(ir.code, nullptr);
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

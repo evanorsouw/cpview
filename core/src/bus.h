@@ -114,13 +114,14 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::bus::generateC(
             inputs.push_back(std::make_shared<codegen::getnode>(element->inputs[j]));
          }
          pnode n;
-         if (inputs.size() == 1)
+         switch (inputs.size())
          {
+         case 1:
             n = std::make_shared<codegen::setnode>(element->outputs[i], inputs[0]);
-         }
-         else
-         {
+            break;
+         default:
             n = std::make_shared<codegen::setnode>(element->outputs[i], std::make_shared<codegen::ornode>(inputs));
+            break;
          }
          blk->add(n);
       }

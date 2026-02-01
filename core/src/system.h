@@ -71,8 +71,9 @@ namespace sim
       /* @brief generate C file that can run the current model stand-alone.
        * @param dst the destination for the generate C code
        * @param clk the wire that is interpreted as clock
+       * @param optimize when true, the generated code is optimized
        */
-      void generateC(std::ostream& dst, const wire& clk);
+      void generateC(std::ostream& dst, const wire& clk, bool optimize = true);
 
    private:
       void processAllElements();
@@ -220,7 +221,7 @@ inline std::shared_ptr<sim::systemstate> sim::system::state() const
    return _state;
 }
 
-inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
+inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bool optimize)
 {
    _state->verifySame(clock.system().state());
 
@@ -281,16 +282,19 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock)
       ccodes.push_back(std::make_pair(element.get(), data));
    }
 
-   std::vector<std::pair<bool,codegen::pnode>> nodes;
-   for (int i=0; i<ccodes.size(); ++i)
+   if (optimize)
    {
-      auto conditional = ccodes[i].second.clockid != 0;
-      nodes.push_back(std::make_pair(conditional, ccodes[i].second.code));
-   }
-   optimizeIRCode(nodes);
-   for (int i = 0; i < ccodes.size(); ++i)
-   {
-      ccodes[i].second.code = nodes[i].second;
+      std::vector<std::pair<bool, codegen::pnode>> nodes;
+      for (int i = 0; i < ccodes.size(); ++i)
+      {
+         auto conditional = ccodes[i].second.clockid != 0;
+         nodes.push_back(std::make_pair(conditional, ccodes[i].second.code));
+      }
+      optimizeIRCode(nodes);
+      for (int i = 0; i < ccodes.size(); ++i)
+      {
+         ccodes[i].second.code = nodes[i].second;
+      }
    }
 
    // Generate the shared variables

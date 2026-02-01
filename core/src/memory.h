@@ -258,7 +258,7 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::memory::generat
          {
             auto mask = std::string(7 - (i & 7), '0') + "1" + std::string(i & 7, '0');
             auto increment = ((i % 8) == 0) ? "++" : "";
-            auto memread = std::make_shared<codegen::rawnode>("mem" + id + "[address" + id + increment + "]&0b" + mask);
+            auto memread = std::make_shared<codegen::rawnode>("mem" + id + "[address" + id + increment + "] & 0b" + mask);
             fullread->add(std::make_shared<codegen::setnode>(element->outputs[i], memread));
             noread->add(std::make_shared<codegen::setnode>(element->outputs[i], std::make_shared<codegen::constnode>(0)));
          }

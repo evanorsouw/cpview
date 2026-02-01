@@ -2,11 +2,14 @@
 #include <memory>
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "input.h"
 #include "demux.h"
 #include "system.h"
 #include "testhelper.h"
 #include "vector.h"
+#include "vectorconnector.h"
 
 using namespace sim;
 
@@ -90,3 +93,26 @@ TEST(demux_tests, select_input_undefined)
    EXPECT_THAT(v0, "LxHL");
    EXPECT_THAT(v1, "LLLL");
 }
+
+//TEST(demux_tests, generateC)
+//{
+//   // arrange
+//   sim::system sys;
+//   sim::vectorconnector selector(sys, 2);
+//   sim::vectorconnector bits(sys, 12);
+//   sim::demux mux(selector, 3);
+//   mux.(0, bits.sub(0, 3));
+//
+//   // act
+//   auto ir = latch.generateC()(latch._elementstate.get());
+//   auto code = ir.code->toC(0);
+//
+//   // assert
+//   EXPECT_EQ(ir.clockid, clk.q().id());
+//   EXPECT_EQ(code,
+//      "set(9,get(6));\n"
+//      "set(8,get(5));\n"
+//      "set(7,get(4));\n");
+//   EXPECT_EQ(ir.init, nullptr);
+//   EXPECT_EQ(ir.vars, nullptr);
+//}

@@ -3,10 +3,12 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
+#define private public
 #include "adder.h"
+#include "clock.h"
 #include "input.h"
 #include "extensions.h"
-
+#include "vectorconnector.h"
 TEST(adder_test, construct)
 {
    // arrange
@@ -123,4 +125,72 @@ TEST(adder_test, process_undefined)
    verifyProcessUndefined(-1, 0, 0, undef, -1);
    verifyProcessUndefined(0, -1, 0, undef, -1);
    verifyProcessUndefined(0, 0, -1, undef, -1);
+}
+
+TEST(adder_test, generateC_all_literal)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 4, 3), sim::vector::fromLiteral(sys, 4, 8), sys.high());
+
+   // act
+   auto ir = add.generateC()(add._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "uint32_t a0 = 0b00011;\n"
+      "uint32_t b0 = 0b01000;\n"
+      "uint32_t c0 = 0b1;\n"
+      "auto sum0 = a0 + b0 + c0;\n"
+      "set(7,(sum0 & 0b10000)?1:0);\n"
+      "set(6,(sum0 & 0b01000)?1:0);\n"
+      "set(5,(sum0 & 0b00100)?1:0);\n"
+      "set(4,(sum0 & 0b00010)?1:0);\n"
+      "set(3,(sum0 & 0b00001)?1:0);\n"
+      "auto sign0 = 0b1000;\n"
+      "auto overflow0 = (((a0&sign0)==(b0&sign0)) && ((a0&sign0)!=(sum0&sign0)))?1:0;\n"
+      "set(8,overflow0);\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(adder_test, generateC_all_wires)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector bits(sys, 9);
+   auto add = sim::adder(bits.sub(0, 4), bits.sub(4, 4), bits[8]);
+
+   // act
+   auto ir = add.generateC()(add._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "uint32_t a1 = 0b00000;\n"
+      "if (get(6)) a1 |= 0b01000;\n"
+      "if (get(5)) a1 |= 0b00100;\n"
+      "if (get(4)) a1 |= 0b00010;\n"
+      "if (get(3)) a1 |= 0b00001;\n"
+      "uint32_t b1 = 0b00000;\n"
+      "if (get(10)) b1 |= 0b01000;\n"
+      "if (get(9)) b1 |= 0b00100;\n"
+      "if (get(8)) b1 |= 0b00010;\n"
+      "if (get(7)) b1 |= 0b00001;\n"
+      "uint32_t c1 = 0b0;\n"
+      "if (get(11)) c1 |= 0b1;\n"
+      "auto sum1 = a1 + b1 + c1;\n"
+      "set(16,(sum1 & 0b10000)?1:0);\n"
+      "set(15,(sum1 & 0b01000)?1:0);\n"
+      "set(14,(sum1 & 0b00100)?1:0);\n"
+      "set(13,(sum1 & 0b00010)?1:0);\n"
+      "set(12,(sum1 & 0b00001)?1:0);\n"
+      "auto sign1 = 0b1000;\n"
+      "auto overflow1 = (((a1&sign1)==(b1&sign1)) && ((a1&sign1)!=(sum1&sign1)))?1:0;\n"
+      "set(17,overflow1);\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

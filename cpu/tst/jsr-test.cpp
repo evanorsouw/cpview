@@ -5,7 +5,7 @@
 
 #include "cpu.h"
 #include "digitalsim.h"
-#include "cpu_test.h"
+#include "testhelpers.h"
 
 using namespace cpview;
 

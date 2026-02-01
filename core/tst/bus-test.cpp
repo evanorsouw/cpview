@@ -1,8 +1,11 @@
 
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "bus.h"
 #include "input.h"
+#include "vectorconnector.h"
 
 using namespace sim;
 
@@ -32,4 +35,70 @@ TEST(bus_tests, combine)
    verifyBusCombine(wirestate::low(), wirestate::high(), wirestate::shorted());
    verifyBusCombine(wirestate::low(true), wirestate::high(false), wirestate::low());
    verifyBusCombine(wirestate::low(false), wirestate::high(true), wirestate::high());
+}
+
+TEST(bus_tests, generateC_empty_bus)
+{
+   // arrange
+   sim::system sys;
+   auto bus = sim::bus(sys, 3);
+
+   // act
+   auto ir = bus.generateC()(bus._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "set(3,0);\n"
+      "set(4,0);\n"
+      "set(5,0);\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(bus_tests, generateC_1_client)
+{
+   // arrange
+   sim::system sys;
+   auto bus = sim::bus(sys, 3);
+   sim::vectorconnector bits(sys, 3);
+   bus.connect(bits);
+
+   // act
+   auto ir = bus.generateC()(bus._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "set(3,get(6));\n"
+      "set(4,get(7));\n"
+      "set(5,get(8));\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(bus_tests, generateC_multiple_clients)
+{
+   // arrange
+   sim::system sys;
+   auto bus = sim::bus(sys, 3);
+   sim::vectorconnector bits(sys, 9);
+   bus.connect(bits.sub(0,3));
+   bus.connect(bits.sub(3,3));
+   bus.connect(bits.sub(6,3));
+
+   // act
+   auto ir = bus.generateC()(bus._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "set(3,(get(12)|get(9)|get(6)));\n"
+      "set(4,(get(13)|get(10)|get(7)));\n"
+      "set(5,(get(14)|get(11)|get(8)));\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

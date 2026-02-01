@@ -2,6 +2,7 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
+#define private public
 #include "input.h"
 #include "testhelper.h"
 #include "wireconnector.h"
@@ -72,4 +73,40 @@ TEST(wireconnector_tests, reconnect)
 
    // assert 
    EXPECT_TRUE(s.isLogicLow());
+}
+
+TEST(wireconnector_tests, generateC_unconnected)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector con(sys);
+
+   // act
+   auto ir = con.generateC()(con._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code, "set(3,get(2));");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(wireconnector_tests, generateC_connected)
+{
+   // arrange
+   sim::system sys;
+   sim::wireconnector conin(sys);
+   sim::wireconnector con(sys);
+   con.connect(conin);
+
+   // act
+   auto ir = con.generateC()(con._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code, "set(4,get(3));");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }

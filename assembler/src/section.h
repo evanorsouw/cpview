@@ -29,7 +29,7 @@ namespace assembler
        */
       bool add(uint8_t b)
       {
-         if (_offset + _data.size() >= _maxaddr)
+         if (_offset + _data.size() > _maxaddr)
             return false;
          _data.push_back(b);
          return true;

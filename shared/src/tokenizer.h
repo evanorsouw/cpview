@@ -20,6 +20,7 @@ namespace shared
         int _head;
         bool _eolistoken;
         bool _ignorecase;
+        std::string _linecomment;
 
     public:
         /** Construct instance from a string.
@@ -37,6 +38,14 @@ namespace shared
 
         Tokenizer& eolIsToken(bool istoken = true) { _eolistoken = istoken; return *this; }
         Tokenizer& ignorecase(bool ignore = true) { _ignorecase = ignore; return *this; }
+
+        /* @brief set the character sequence that denotes a line-comment
+         * When set and the stream contains the start sequence, all characters up to end-of-line 
+         * are treated as whitespace
+         * @param start the character sequence, e.g. ";" or "//"
+         * @return this for chaining.
+         */
+        Tokenizer& linecomment(const std::string &start) { _linecomment = start; return *this; }
 
         /** @return indication if the tokenizer is at the end of the stream. */
         bool isEof()
@@ -94,11 +103,11 @@ namespace shared
         {
             while (!isEof())
             {
-                if ((!_eolistoken || head() != 0xA) && ::isspace(head()))
+                if ((!_eolistoken || head() != '\n') && ::isspace(head()))
                 {
                     advance();
                 }
-                else if (head() == ';')
+                else if (!_linecomment.empty() && matchesLineComment())
                 {
                     while (!isEof() && head() != '\n')
                         next();
@@ -106,6 +115,17 @@ namespace shared
                 else
                     break;
             }
+        }
+
+        /** @return true if the stream at the current position starts with the line comment sequence. */
+        bool matchesLineComment()
+        {
+            for (size_t i = 0; i < _linecomment.size(); ++i)
+            {
+                if (_head + (int)i >= (int)_s.size() || _s[_head + i] != _linecomment[i])
+                    return false;
+            }
+            return true;
         }
 
         /**

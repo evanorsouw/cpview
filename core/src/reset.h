@@ -21,17 +21,17 @@ namespace sim
       reset(const reset& rhs) = default;
 
       /* @brief create an instance that is low for an amount of clocks
-       * @param sys the system this clock belong to
+       * @param clock the clock to use for disabling the reset
        * @param delay the amount of clocks after which the reset is de-asserted
        */
-      reset(sim::system& sys, const sim::wire& clock, uint32_t delay) : reset(sys, "", clock, delay) {}
+      reset(const sim::wire& clock, uint32_t delay) : reset("", clock, delay) {}
 
       /* @brief create an instance with a name that is low for an amount of clocks
-       * @param sys the system this clock belong to
-       * @param synbolic name for diagnostic purposes.
+       * @param clock the clock to use for disabling the reset
+       * @param symbolic name for diagnostic purposes.
        * @param delay the amount of clocks after which the reset is de-asserted
        */
-      reset(sim::system& sys, const std::string& name, const sim::wire& clock, uint32_t delay);
+      reset(const std::string& name, const sim::wire& clock, uint32_t delay);
 
       /* @returns the output state of the reset signal (low = active reset) */
       wire q() const { return _getoutput(0); }
@@ -45,8 +45,8 @@ namespace sim
    };
 }
 
-inline sim::reset::reset(sim::system& sys, const std::string& name, const sim::wire& clock, uint32_t delay)
-   : element(sys.state(), name, 0, 1, 1, "reset", process(), generateC())
+inline sim::reset::reset(const std::string& name, const sim::wire& clock, uint32_t delay)
+   : element(clock.system().state(), name, 0, 1, 1, "reset", process(), generateC())
 {
    auto data = new resetdata();
    data->delay = delay;
@@ -83,7 +83,7 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::reset::generate
          auto data = static_cast<const reset::resetdata*>(element->data);
          auto countername = "countdown" + std::to_string(element->id);
          auto codenode = std::make_shared<codegen::rawnode>(
-            "static int " + countername + " = " + std::to_string(data->delay) + ";"
+            "static int " + countername + " = " + std::to_string(data->delay) + ";\n"
             "if (" + countername + " > 0)\n   " + countername + "--;\n"
             "set(" + std::to_string(element->outputs[0]) + ", " + countername + " == 0);");
          return irdata()

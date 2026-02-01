@@ -1,7 +1,11 @@
 
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
+
+#define private public
 #include "driver.h"
+#include "vectorconnector.h"
+#include "wireconnector.h"
 
 using namespace sim;
 
@@ -34,4 +38,36 @@ TEST(driver_tests, out)
    verifyDriverState(sys.high(), outputtype::PullDown, wirestate::high(), wirestate::high(true));
    verifyDriverState(sys.high(), outputtype::PullUp, wirestate::high(), wirestate::high(false));
    verifyDriverState(sys.high(), outputtype::PushPull, wirestate::high(), wirestate::high(true));
+}
+
+TEST(driver_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector bits(sys, 3);
+   sim::wireconnector oe(sys);
+   sim::driver drv(bits);
+   drv.setoe(oe);
+
+   // act
+   auto ir = drv.generateC()(drv._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "if (get(6))\n"
+      "{\n"
+      "   set(9,get(5));\n"
+      "   set(8,get(4));\n"
+      "   set(7,get(3));\n"
+      "}\n"
+      "else\n"
+      "{\n"
+      "   set(9,0);\n"
+      "   set(8,0);\n"
+      "   set(7,0);\n"
+      "}\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
 }
