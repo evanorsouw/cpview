@@ -73,6 +73,7 @@ void runCPU()
    auto reset = sim::reset("RESET", clk, 5);
    auto irq = sim::input(sys, wirestate::high()).importas("irq");
 
+   sys.createwire();
    // create CPU
    cpu cpu(sys, ucode);
 
@@ -229,12 +230,11 @@ void runCPU()
          assembler.disassemble(section, pc, std::cout);
          std::cout << "\n";
       }
-      //irq = wirestate::high();
-      //if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
-      //{
-      //   irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
-      //}
-      irq = wirestate::low();
+      irq = wirestate::high();
+      if (cpu.cycles().getvalue<int>().has_value() && cpu.cycles().getvalue<int>() > 0)
+      {
+         irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
+      }
       sys.stepRisingEdges(clk);
       //sys.step(1);
    }
@@ -327,9 +327,9 @@ void runDemux()
 
 int main()
 {
-   //runCPU();
+   runCPU();
    //run4bitcounter();
-   runDemux();
+   //runDemux();
 }
 
 

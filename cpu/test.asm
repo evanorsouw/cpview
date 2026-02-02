@@ -14,13 +14,13 @@ ILLEGAL_VECTOR = 0x1200
 
 .org RESET_VECTOR
 mov sp,#$800
-.byte 0xfe
-mov x,#$1234
-mov a,#$20
-psh a
-pop f
-leax 1+x
-nop
+mov a,pc-5
+sei
+beq skip
+mov a,#1
+skip:
+mov a,#2
+
 
 .org IRQ_VECTOR
 mov a,#$55

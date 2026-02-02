@@ -52,6 +52,7 @@ uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t addr
       return ins.opcode == opcode;
       });
    dst << std::hex << std::uppercase << std::setfill('0');
+   dst << std::setw(4) << address << " ";
    if (it == _instructions.end())
    {
       dst << "...";
@@ -74,7 +75,7 @@ uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t addr
    return address;
 }
 
-void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, uint64_t pc, std::ostream &dst)
+void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, uint64_t pc, std::ostream& dst)
 {
    if (shared::iequals(operand, "x"))
    {
@@ -106,12 +107,12 @@ void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, 
       dst << "ALL";
       return;
    }
-   if (operand== "#8")
+   if (operand == "#8")
    {
       dst << "#$" << std::setw(2) << (uint32_t)o1;
       return;
    }
-   if (operand== "#16")
+   if (operand == "#16")
    {
       dst << "#$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2;
       return;
@@ -126,9 +127,16 @@ void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, 
       dst << "[$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "]";
       return;
    }
+   if (shared::iequals(operand, "pcrel"))
+   {
+      auto address = pc + (int8_t)o1 + 1;
+      dst << "$" << std::setw(4) << address;
+      return;
+   }
    if (shared::iequals(operand, "pc+8"))
    {
-      dst << "$" << std::setw(2) << pc + (int8_t)o1;
+      auto offset = (int8_t)o1;
+      dst << "PC" << (offset >= 0 ? "+" : "") << std::dec << (int)offset;
       return;
    }
    if (shared::iequals(operand, "sp+8"))
@@ -334,11 +342,13 @@ bool Assembler::parseInstruction(const std::string& mnemonic)
 
    if (!ins.operand1.empty())
    {
-      addOperandBytes(ins.operand1, operands[0]);
+      if (!addOperandBytes(ins.operand1, operands[0]))
+         return false;
    }
    if (!ins.operand2.empty())
    {
-      addOperandBytes(ins.operand2, operands[1]);
+      if (!addOperandBytes(ins.operand2, operands[1]))
+         return false;
    }
 
    return true;
@@ -369,21 +379,36 @@ bool Assembler::parseOperand(operand& op)
       }
       return true;
    }
-   if (_tok->match("SP"))
+   if (_tok->trymatch("SP") || _tok->trymatch("PC"))
    {
+      _tok->identifier(op.type);
+      op.type = shared::toupper(op.type);
+
+      auto negate = false;
       if (!_tok->match("+"))
       {
-         op.type = "SP";
-         return true;
+         if (!_tok->match("-"))
+         {
+            op.value = 0;
+            return true;
+         }
+         negate = true;
       }
       int64_t value;
       if (!parseExpression(value))
          return false;
+      if (negate)
+         value = -value;
 
-      if (!inRange(value, 0, 255))
-         return error("offset='" + std::to_string(value) + "' out of range [0,255]");
+      if (op.type == "SP")
+      {
+         if (!inRange(value, 0, 255))
+            return error("offset='" + std::to_string(value) + "' out of range [0,255]");
+      }
+      else if (!inRange(value, -128, 127))
+         return error("offset='" + std::to_string(value) + "' out of range [-128,127]");
 
-      op.type = "SP+8";
+      op.type += "+8";
       op.value = (uint16_t)value;
       return true;
    }
@@ -508,6 +533,15 @@ bool Assembler::addOperandBytes(const std::string& type, const operand& parsed)
    {
       int64_t pc;
       currentAddress(pc);
+      auto offset = (int16_t)parsed.value;
+      if (_pass == 2 && (offset > 127 || offset < -128))
+         return error("offset exceed 1 byte range [-128,127]");
+      return addByte((uint8_t)offset);
+   }
+   if (shared::iequals(type, "pcrel"))
+   {
+      int64_t pc;
+      currentAddress(pc);
       auto offset = parsed.value - (pc + 1);
       if (_pass == 2 && (offset > 127 || offset < -128))
          return error("offset exceed 1 byte range [-128,127]");
@@ -628,7 +662,10 @@ bool Assembler::parseIdentifier(int64_t& value)
    if (_pass == 2)
       return getIdentifier(identifier, value);
 
-   value = 0;
+   // during pass 1, retrieve value best-effort. 
+   if (!getIdentifier(identifier, value))
+      value = 0;
+
    return true;
 }
 
@@ -710,7 +747,7 @@ bool Assembler::isMatchingOperand(const std::string& expected, const std::string
       return true;
    if (expected == "#16" && actual == "#8")
       return true;
-   if (expected == "pc+8" && (actual == "8" || actual == "16"))
+   if (expected == "pcrel" && (actual == "8" || actual == "16"))
       return true;
 
    return false;

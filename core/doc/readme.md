@@ -2,22 +2,34 @@
 
 This library allows the creation of digital circuits from simple gates
 to complete CPUs.
-The basic block are gates. From this anything can be created. 
+The basic block are gates (and, or, xor, not). From this anything can be 
+created. 
 For convenience, reasoning and performance additional basic components 
 are also available like flipflops, muxes, latches and general memory 
 elements.
 
-Combinatorial circuits will update their outputs instantly 
-as their input changes. In reality circuits have a certain 
-latency and it takes a small amount of time before input 
-changes ripple through to the outputs. 
-This also what limit the maximum clockspeed for digital circuits.
-It is possible to assign a latency to components to mimic this behaviour.
+With digital gates, 2 kinds of circuit can be created, combinatorial 
+or clocked circuits. With a combinatorial circuit, changes in inputs
+ripple through the various gates until all gates have reached their final
+state. In real circuits each gate has a delay before the output reflects
+changes in the input. The number of gates between inputs and
+the used outputs varies. As a result a change in input will be reflected
+on the outputs with different delays. This is often undesirable because
+intermediate states will appear on the outputs before they all stabilize.
+Clocked circuits solve this by capturing the state at a fixed moments in time.
+During transitions, inputs may changes but after everything stabilizes
+will the outputs be captured. Flip-flops are the basic clock elements.
+Its input that is copied to its output at the rising edge of a clock 
+signal transition. The propagation delay imposed by gates is also what limits
+the rate of the maximum clockspeed. This also implies that more complex
+will require more time to stabilize hence have lower maximum clock speed.
+
+This library allows both combinatorial and clocked circuits.
 
 ## 1.1 Wires and outputs
 
-Wires are the glue between digital elements wire represent the
-output value of a gate. A wire connects an output with an input.
+Wires are the glue between digital elements. A wire represent the
+output value of a gate. A wire connects an output with one or more inputs.
 The wire gets the value/state that the output has.
 
 Normally in a digital circuit the value of an output is either

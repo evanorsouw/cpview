@@ -82,19 +82,19 @@ TEST(branch_tests, bcc_not_taken)
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$0102\n"
-      "mov x,#$0304\n"
-      "mov y,#$0506\n"
-      "mov a,#$07\n"
-      "sec\n"
-      "bcc end\n"
-      "mov a,#5\n"
-      "end:"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$0102
+      mov x,#$0304
+      mov y,#$0506
+      mov a,#$07
+      sec
+      bcc end
+      mov a,#5
+      end:
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1010, 0x0102, 5, 0x0304, 0x0506, FLAGS_C);
