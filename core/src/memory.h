@@ -136,6 +136,8 @@ namespace sim
        */
       wire operator[](int idx) const { return _getoutput(idx); }
 
+      VECTOR_EXTENSIONS_DECL();
+
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -439,5 +441,7 @@ inline sim::memory& sim::memory::setdata(vector word)
    }
    return *this;
 }
+
+VECTOR_EXTENSIONS_IMPL(sim::memory);
 
 #endif

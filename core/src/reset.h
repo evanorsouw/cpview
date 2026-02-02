@@ -39,6 +39,8 @@ namespace sim
       /* @returns the output state of the reset signal (low = active reset) */
       operator wire() const { return q(); }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -91,6 +93,8 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::reset::generate
             .withcode(codenode);
       };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::reset)
 
 #endif
 

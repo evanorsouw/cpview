@@ -8,6 +8,7 @@
 #include "clockedlatch.h"
 #include "dff.h"
 #include "driver.h"
+#include "demux.h"
 #include "gatedlatch.h"
 #include "input.h"
 #include "jkff.h"

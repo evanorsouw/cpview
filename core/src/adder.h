@@ -84,6 +84,8 @@ namespace sim
       wire cout() const { return _getoutput(getnoutputs() - 2); }
       wire overflow() const { return _getoutput(getnoutputs() - 1); }
 
+      VECTOR_EXTENSIONS_DECL();
+
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -199,5 +201,7 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::adder::generate
                std::vector<codegen::pnode>({ vara, varb, varc, sum, writeresult, ovf, writeovf })));
       };
 }
+
+VECTOR_EXTENSIONS_IMPL(sim::adder);
 
 #endif

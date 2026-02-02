@@ -286,10 +286,50 @@ void run4bitcounter()
 #endif
 }
 
+void runDemux()
+{
+   sim::system sys;
+   sim::clock clk(sys, 20);
+
+   auto v1 = sim::vector::fromLiteral(sys, 4, 0b1001);
+
+   sim::input s0(sys, 0);
+   sim::input s1(sys, 0);
+   auto selector = s0.append(s1);
+   auto dem = sim::demux(selector, 4);
+   dem.setin(v1);
+
+   selector.exportas("sel");
+   dem[0].exportas("q0");
+   dem[1].exportas("q1");
+   dem[2].exportas("q2");
+   dem[3].exportas("q3");
+
+#if 1
+   std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
+   sys.generateC(gen, clk, true);
+   gen.close();
+#else
+   ds_init();
+   for (;;)
+   {
+      auto n = ds_clock();
+      std::cout << n
+         << ":sel=" << ds_get_sel()
+         << ":Q0=" << ds_get_q0()
+         << ":Q1=" << ds_get_q1()
+         << ":Q2=" << ds_get_q2()
+         << ":Q3=" << ds_get_q3()
+         << "\n";
+   }
+#endif
+}
+
 int main()
 {
-   runCPU();
+   //runCPU();
    //run4bitcounter();
+   runDemux();
 }
 
 

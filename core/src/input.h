@@ -81,6 +81,8 @@ namespace sim
        */
       input& importas(const std::string& name);
 
+      WIRE_EXTENSIONS_DECL()
+
    protected:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -123,5 +125,7 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::input::generate
          return irdata().withinitcode(code);
       };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::input)
 
 #endif

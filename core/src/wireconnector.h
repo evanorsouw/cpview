@@ -52,6 +52,8 @@ namespace sim
       /* @brief convenience method to connect a wire as source */
       wireconnector& operator=(const wire& w) { connect(w); return *this; }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(sim::systemstate*, sim::elementstate*)> process();
       std::function<irdata(const elementstate*)> generateC();
@@ -76,6 +78,8 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::wireconnector::
          return irdata().withcode(stmt);
       };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::wireconnector)
 
 #endif
 

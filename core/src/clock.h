@@ -40,6 +40,8 @@ namespace sim
       operator wire() const { return q(); }
       wire q() const { return _getoutput(0); }
 
+      WIRE_EXTENSIONS_DECL()
+
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -72,5 +74,7 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::clock::generate
 {
    return [](const sim::elementstate* element) { return irdata(); };
 }
+
+WIRE_EXTENSIONS_IMPL(sim::clock)
 
 #endif

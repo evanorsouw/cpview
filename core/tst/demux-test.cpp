@@ -94,25 +94,85 @@ TEST(demux_tests, select_input_undefined)
    EXPECT_THAT(v1, "LLLL");
 }
 
-//TEST(demux_tests, generateC)
-//{
-//   // arrange
-//   sim::system sys;
-//   sim::vectorconnector selector(sys, 2);
-//   sim::vectorconnector bits(sys, 12);
-//   sim::demux mux(selector, 3);
-//   mux.(0, bits.sub(0, 3));
-//
-//   // act
-//   auto ir = latch.generateC()(latch._elementstate.get());
-//   auto code = ir.code->toC(0);
-//
-//   // assert
-//   EXPECT_EQ(ir.clockid, clk.q().id());
-//   EXPECT_EQ(code,
-//      "set(9,get(6));\n"
-//      "set(8,get(5));\n"
-//      "set(7,get(4));\n");
-//   EXPECT_EQ(ir.init, nullptr);
-//   EXPECT_EQ(ir.vars, nullptr);
-//}
+TEST(demux_tests, generateC)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector selector(sys, 2);
+   sim::vectorconnector input(sys, 3);
+   sim::demux demux(selector, 3);
+   demux.setin(input);
+
+   // act
+   auto ir = demux.generateC()(demux._elementstate.get());
+   auto code = ir.code->toC(0);
+
+   // assert
+   EXPECT_EQ(ir.clockid, 0);
+   EXPECT_EQ(code,
+      "uint32_t selector2 = 0b00;\n"
+      "if (get(4)) selector2 |= 0b10;\n"
+      "if (get(3)) selector2 |= 0b01;\n"
+      "switch (selector2)\n"
+      "{\n"
+      "case 0:\n"
+      "   set(8,get(5));\n"
+      "   set(9,get(6));\n"
+      "   set(10,get(7));\n"
+      "   set(11,0);\n"
+      "   set(12,0);\n"
+      "   set(13,0);\n"
+      "   set(14,0);\n"
+      "   set(15,0);\n"
+      "   set(16,0);\n"
+      "   set(17,0);\n"
+      "   set(18,0);\n"
+      "   set(19,0);\n"
+      "   break;\n"
+      "case 1:\n"
+      "   set(8,0);\n"
+      "   set(9,0);\n"
+      "   set(10,0);\n"
+      "   set(11,get(5));\n"
+      "   set(12,get(6));\n"
+      "   set(13,get(7));\n"
+      "   set(14,0);\n"
+      "   set(15,0);\n"
+      "   set(16,0);\n"
+      "   set(17,0);\n"
+      "   set(18,0);\n"
+      "   set(19,0);\n"
+      "   break;\n"
+      "case 2:\n"
+      "   set(8,0);\n"
+      "   set(9,0);\n"
+      "   set(10,0);\n"
+      "   set(11,0);\n"
+      "   set(12,0);\n"
+      "   set(13,0);\n"
+      "   set(14,get(5));\n"
+      "   set(15,get(6));\n"
+      "   set(16,get(7));\n"
+      "   set(17,0);\n"
+      "   set(18,0);\n"
+      "   set(19,0);\n"
+      "   break;\n"
+      "case 3:\n"
+      "   set(8,0);\n"
+      "   set(9,0);\n"
+      "   set(10,0);\n"
+      "   set(11,0);\n"
+      "   set(12,0);\n"
+      "   set(13,0);\n"
+      "   set(14,0);\n"
+      "   set(15,0);\n"
+      "   set(16,0);\n"
+      "   set(17,get(5));\n"
+      "   set(18,get(6));\n"
+      "   set(19,get(7));\n"
+      "   break;\n"
+      "}\n");
+   EXPECT_EQ(ir.init, nullptr);
+   EXPECT_EQ(ir.vars, nullptr);
+}
+

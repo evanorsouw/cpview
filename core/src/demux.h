@@ -89,6 +89,7 @@ namespace sim
 
    private:
       std::function<void(systemstate*, elementstate*)> process() override;
+      std::function<irdata(const sim::elementstate*)> generateC() const;
    };
 }
 
@@ -168,5 +169,50 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::demux::pr
          }
       };
 }
+
+inline std::function<sim::irdata(const sim::elementstate*)> sim::demux::generateC() const
+{
+   return [](const sim::elementstate* element)
+      {
+         auto id = std::to_string(element->id);
+         auto data = static_cast<const demux::muxdata*>(element->data);
+         std::vector<uint32_t> selectorwires;
+         for (auto i = 0u; i < data->nselector; i++)
+         {
+            selectorwires.push_back(element->inputs[i]);
+         }
+         auto selector = std::make_shared<codegen::getvaluenode>("selector" + id, selectorwires);
+
+         auto size = element->inputs.size() - data->nselector;
+         std::map<int, codegen::pnode> cases;
+         for (auto i = 0u; i < 1llu << data->nselector; i++)
+         {
+            auto casenode = std::make_shared<codegen::blocknode>();
+            cases[i] = casenode;
+            for (auto j = 0u; j < element->outputs.size(); j++)
+            {
+               auto iin = j % size;
+               auto isel = j / size;
+               codegen::pnode value;
+               if (isel == i)
+               {
+                  value = std::make_shared<codegen::getnode>(element->inputs[iin + data->nselector]);
+               }
+               else
+               {
+                  value = std::make_shared<codegen::constnode>(0);
+               }
+               casenode->add(std::make_shared<codegen::setnode>(element->outputs[j], value));
+            }
+         }
+         auto fullswitch = std::make_shared<codegen::blocknode>(
+            std::vector<codegen::pnode>({
+               selector,
+               std::make_shared<codegen::switchnode>("selector" + id, cases)
+               }));
+         return irdata().withcode(fullswitch);
+      };
+}
+
 
 #endif

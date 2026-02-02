@@ -91,6 +91,8 @@ namespace sim
        */
       wire operator[](int idx) const { return _getoutput(idx); }
 
+      VECTOR_EXTENSIONS_DECL();
+
    private:
       std::function<void(systemstate*, elementstate*)> process();
       std::function<irdata(const sim::elementstate*)> generateC() const;
@@ -175,6 +177,8 @@ inline std::ostream& operator <<(std::ostream& s, const sim::driver& rhs)
    }
    return s;
 }
+
+VECTOR_EXTENSIONS_IMPL(sim::driver);
 
 #endif
 
