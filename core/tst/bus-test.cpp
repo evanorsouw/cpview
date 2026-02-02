@@ -5,6 +5,7 @@
 #define private public
 #include "bus.h"
 #include "input.h"
+#include "vector.h"
 #include "vectorconnector.h"
 
 using namespace sim;
@@ -101,4 +102,91 @@ TEST(bus_tests, generateC_multiple_clients)
       "set(5,(get(14)|get(11)|get(8)));\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(bus_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::bus bus(sys, 4);
+   bus.connect(sim::vector::fromLiteral(sys, 4, 0b1010));
+   sys.stepTillStable();
+
+   // act
+   auto v = bus.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(bus_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::bus bus(sys, 4);
+   bus.connect(sim::vector::fromLiteral(sys, 4, 0b1010));
+   sys.stepTillStable();
+
+   // act
+   auto v = bus.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(bus_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::bus bus(sys, 4);
+   bus.connect(sim::vector::fromLiteral(sys, 4, 0b0011));
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = bus.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(bus_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::bus bus(sys, 4);
+   bus.connect(sim::vector::fromLiteral(sys, 4, 0b0011));
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = bus.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(bus_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::bus bus(sys, 8);
+   bus.connect(sim::vector::fromLiteral(sys, 8, 0b10110011));
+   sys.stepTillStable();
+
+   // act
+   auto v1 = bus.sub(0, 4);
+   auto v2 = bus.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
 }

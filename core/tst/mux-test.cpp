@@ -182,3 +182,100 @@ TEST(mux_tests, generateC)
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
 }
+
+TEST(mux_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 4, 1);
+   mux.setin(0, sim::vector::fromLiteral(sys, 4, 0b1010));
+   mux.setin(1, sim::vector::fromLiteral(sys, 4, 0b0101));
+   mux.setselector(sim::vector::fromLiteral(sys, 1, 0));
+   sys.stepTillStable();
+
+   // act
+   auto v = mux.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(mux_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 4, 1);
+   mux.setin(0, sim::vector::fromLiteral(sys, 4, 0b1010));
+   mux.setin(1, sim::vector::fromLiteral(sys, 4, 0b0101));
+   mux.setselector(sim::vector::fromLiteral(sys, 1, 0));
+   sys.stepTillStable();
+
+   // act
+   auto v = mux.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(mux_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 4, 1);
+   mux.setin(0, sim::vector::fromLiteral(sys, 4, 0b0011));
+   mux.setin(1, sim::vector::fromLiteral(sys, 4, 0b0000));
+   mux.setselector(sim::vector::fromLiteral(sys, 1, 0));
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = mux.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(mux_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 4, 1);
+   mux.setin(0, sim::vector::fromLiteral(sys, 4, 0b0011));
+   mux.setin(1, sim::vector::fromLiteral(sys, 4, 0b0000));
+   mux.setselector(sim::vector::fromLiteral(sys, 1, 0));
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = mux.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(mux_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::mux mux(sys, 8, 1);
+   mux.setin(0, sim::vector::fromLiteral(sys, 8, 0b10110011));
+   mux.setin(1, sim::vector::fromLiteral(sys, 8, 0));
+   mux.setselector(sim::vector::fromLiteral(sys, 1, 0));
+   sys.stepTillStable();
+
+   // act
+   auto v1 = mux.sub(0, 4);
+   auto v2 = mux.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
+}

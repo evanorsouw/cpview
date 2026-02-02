@@ -359,3 +359,110 @@ TEST(memory_tests, generateC_memory_filled_with_data)
       "mem5[15] = 0x01;\n");
 }
 
+TEST(memory_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::memory mem(sys, 2, 4);
+   mem.setword(0, 0b1010);
+   mem.setcs(sys.low());
+   mem.setoe(sys.low());
+   mem.setwe(sys.high());
+   mem.setaddress(0);
+   sys.stepTillStable();
+
+   // act
+   auto v = mem.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(memory_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::memory mem(sys, 2, 4);
+   mem.setword(0, 0b1010);
+   mem.setcs(sys.low());
+   mem.setoe(sys.low());
+   mem.setwe(sys.high());
+   mem.setaddress(0);
+   sys.stepTillStable();
+
+   // act
+   auto v = mem.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(memory_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::memory mem(sys, 2, 4);
+   mem.setword(0, 0b0011);
+   mem.setcs(sys.low());
+   mem.setoe(sys.low());
+   mem.setwe(sys.high());
+   mem.setaddress(0);
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = mem.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(memory_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::memory mem(sys, 2, 4);
+   mem.setword(0, 0b0011);
+   mem.setcs(sys.low());
+   mem.setoe(sys.low());
+   mem.setwe(sys.high());
+   mem.setaddress(0);
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = mem.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(memory_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::memory mem(sys, 2, 8);
+   mem.setword(0, 0b10110011);
+   mem.setcs(sys.low());
+   mem.setoe(sys.low());
+   mem.setwe(sys.high());
+   mem.setaddress(0);
+   sys.stepTillStable();
+
+   // act
+   auto v1 = mem.sub(0, 4);
+   auto v2 = mem.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
+}
+

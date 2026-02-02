@@ -4,6 +4,7 @@
 
 #define private public
 #include "testhelper.h"
+#include "vector.h"
 #include "vectorconnector.h"
 
 using namespace sim;
@@ -197,4 +198,91 @@ TEST(vectorconnector_tests, generateC_connected)
       "set(12,get(7));\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(vectorconnector_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector vc(sys, 4);
+   vc.connect(sim::vector::fromLiteral(sys, 4, 0b1010));
+   sys.stepTillStable();
+
+   // act
+   auto v = vc.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(vectorconnector_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector vc(sys, 4);
+   vc.connect(sim::vector::fromLiteral(sys, 4, 0b1010));
+   sys.stepTillStable();
+
+   // act
+   auto v = vc.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(vectorconnector_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector vc(sys, 4);
+   vc.connect(sim::vector::fromLiteral(sys, 4, 0b0011));
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = vc.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(vectorconnector_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector vc(sys, 4);
+   vc.connect(sim::vector::fromLiteral(sys, 4, 0b0011));
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = vc.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(vectorconnector_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::vectorconnector vc(sys, 8);
+   vc.connect(sim::vector::fromLiteral(sys, 8, 0b10110011));
+   sys.stepTillStable();
+
+   // act
+   auto v1 = vc.sub(0, 4);
+   auto v2 = vc.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
 }

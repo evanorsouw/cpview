@@ -135,10 +135,97 @@ TEST(clockedlatch_tests, generateC)
 
    // assert
    EXPECT_EQ(ir.clockid, clk.q().id());
-   EXPECT_EQ(code, 
+   EXPECT_EQ(code,
       "set(9,get(6));\n"
       "set(8,get(5));\n"
       "set(7,get(4));\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(clockedlatch_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 2);
+   sim::clockedlatch latch(vector::fromLiteral(sys, 4, 0b1010), clk);
+   sys.stepRisingEdges(clk, 2);
+
+   // act
+   auto v = latch.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(clockedlatch_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 2);
+   sim::clockedlatch latch(vector::fromLiteral(sys, 4, 0b1010), clk);
+   sys.stepRisingEdges(clk, 2);
+
+   // act
+   auto v = latch.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(clockedlatch_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 2);
+   sim::clockedlatch latch(vector::fromLiteral(sys, 4, 0b0011), clk);
+   sys.stepRisingEdges(clk, 2);
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = latch.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(clockedlatch_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 2);
+   sim::clockedlatch latch(vector::fromLiteral(sys, 4, 0b0011), clk);
+   sys.stepRisingEdges(clk, 2);
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = latch.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(clockedlatch_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::clock clk(sys, 2);
+   sim::clockedlatch latch(vector::fromLiteral(sys, 8, 0b10110011), clk);
+   sys.stepRisingEdges(clk, 2);
+
+   // act
+   auto v1 = latch.sub(0, 4);
+   auto v2 = latch.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
 }

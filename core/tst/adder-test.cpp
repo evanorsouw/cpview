@@ -194,3 +194,85 @@ TEST(adder_test, generateC_all_wires)
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
 }
+
+TEST(adder_test, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 4, 5), sim::vector::fromLiteral(sys, 4, 3));
+   sys.stepTillStable();  // q = 8 (0b1000)
+
+   // act
+   auto v = add.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001000);
+}
+
+TEST(adder_test, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 4, 5), sim::vector::fromLiteral(sys, 4, 3));
+   sys.stepTillStable();  // q = 8 (0b1000), MSB = 1
+
+   // act
+   auto v = add.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111000);
+}
+
+TEST(adder_test, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 4, 1), sim::vector::fromLiteral(sys, 4, 2));
+   sys.stepTillStable();  // q = 3 (0b0011)
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = add.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(adder_test, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 4, 1), sim::vector::fromLiteral(sys, 4, 2));
+   sys.stepTillStable();  // q = 3 (0b0011)
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = add.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(adder_test, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   auto add = sim::adder(sim::vector::fromLiteral(sys, 8, 0b10110011), sim::vector::fromLiteral(sys, 8, 0));
+   sys.stepTillStable();
+
+   // act
+   auto v1 = add.sub(0, 4);
+   auto v2 = add.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
+}

@@ -4,6 +4,7 @@
 
 #define private public
 #include "driver.h"
+#include "vector.h"
 #include "vectorconnector.h"
 #include "wireconnector.h"
 
@@ -70,4 +71,91 @@ TEST(driver_tests, generateC)
       "}\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(driver_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::driver drv(sim::vector::fromLiteral(sys, 4, 0b1010));
+   drv.setoe(sys.high());
+   sys.stepTillStable();
+
+   // act
+   auto v = drv.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(driver_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::driver drv(sim::vector::fromLiteral(sys, 4, 0b1010));
+   drv.setoe(sys.high());
+   sys.stepTillStable();
+
+   // act
+   auto v = drv.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(driver_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::driver drv(sim::vector::fromLiteral(sys, 4, 0b0011));
+   drv.setoe(sys.high());
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = drv.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(driver_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::driver drv(sim::vector::fromLiteral(sys, 4, 0b0011));
+   drv.setoe(sys.high());
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = drv.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(driver_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::driver drv(sim::vector::fromLiteral(sys, 8, 0b10110011));
+   drv.setoe(sys.high());
+   sys.stepTillStable();
+
+   // act
+   auto v1 = drv.sub(0, 4);
+   auto v2 = drv.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
 }

@@ -196,3 +196,85 @@ TEST(gatedlatch_tests, generateC)
    EXPECT_EQ(ir.vars, nullptr);
 }
 
+TEST(gatedlatch_tests, vector_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   sim::gatedlatch latch(vector::fromLiteral(sys, 4, 0b1010), sys.high(), sys.low());
+   sys.stepTillStable();
+
+   // act
+   auto v = latch.extend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00001010);
+}
+
+TEST(gatedlatch_tests, vector_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   sim::gatedlatch latch(vector::fromLiteral(sys, 4, 0b1010), sys.high(), sys.low());
+   sys.stepTillStable();
+
+   // act
+   auto v = latch.signextend(8);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11111010);
+}
+
+TEST(gatedlatch_tests, vector_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   sim::gatedlatch latch(vector::fromLiteral(sys, 4, 0b0011), sys.high(), sys.low());
+   sys.stepTillStable();
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = latch.append(va);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b11010011);
+}
+
+TEST(gatedlatch_tests, vector_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   sim::gatedlatch latch(vector::fromLiteral(sys, 4, 0b0011), sys.high(), sys.low());
+   sys.stepTillStable();
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v = latch.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v.size(), 8u);
+   EXPECT_EQ(v.getvalue().value(), 0b00111101);
+}
+
+TEST(gatedlatch_tests, vector_extensions_sub)
+{
+   // arrange
+   sim::system sys;
+   sim::gatedlatch latch(vector::fromLiteral(sys, 8, 0b10110011), sys.high(), sys.low());
+   sys.stepTillStable();
+
+   // act
+   auto v1 = latch.sub(0, 4);
+   auto v2 = latch.sub(4, 4);
+
+   // assert
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0011);
+   EXPECT_EQ(v2.size(), 4u);
+   EXPECT_EQ(v2.getvalue().value(), 0b1011);
+}
+
