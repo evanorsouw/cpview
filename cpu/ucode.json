@@ -215,6 +215,19 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "a",
+      "op2": "16+x",
+      "opcode": "0x12",
+      "description": "load A with value from address 1000+X",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t, addroff=x, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "leax",
       "op1": "16+X",
       "opcode": "0x70",
