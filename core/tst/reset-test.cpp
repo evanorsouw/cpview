@@ -5,6 +5,7 @@
 #define private public
 #include "clock.h"
 #include "reset.h"
+#include "vector.h"
 
 using namespace sim;
 
@@ -71,4 +72,88 @@ TEST(reset_tests, generateC)
       "set(4, countdown1 == 0);\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
+}
+
+TEST(reset_tests, wire_extensions_extend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto res0 = sim::reset(clk, 0);  // immediately high
+   auto res1 = sim::reset(clk, 10); // stays low
+   sys.step(2);
+
+   // act
+   auto v0 = res0.extend(4);
+   auto v1 = res1.extend(4);
+
+   // assert
+   EXPECT_EQ(v0.size(), 4u);
+   EXPECT_EQ(v0.getvalue().value(), 0b0001);
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0000);
+}
+
+TEST(reset_tests, wire_extensions_signextend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto res0 = sim::reset(clk, 0);  // immediately high
+   auto res1 = sim::reset(clk, 10); // stays low
+   sys.step(2);
+
+   // act
+   auto v0 = res0.signextend(4);
+   auto v1 = res1.signextend(4);
+
+   // assert
+   EXPECT_EQ(v0.size(), 4u);
+   EXPECT_EQ(v0.getvalue().value(), 0b1111);
+   EXPECT_EQ(v1.size(), 4u);
+   EXPECT_EQ(v1.getvalue().value(), 0b0000);
+}
+
+TEST(reset_tests, wire_extensions_append)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto res0 = sim::reset(clk, 0);  // immediately high
+   auto res1 = sim::reset(clk, 10); // stays low
+   sys.step(2);
+
+   auto va = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v0 = res0.append(va);
+   auto v1 = res1.append(va);
+
+   // assert
+   EXPECT_EQ(v0.size(), 5u);
+   EXPECT_EQ(v0.getvalue().value(), 0b11011);
+   EXPECT_EQ(v1.size(), 5u);
+   EXPECT_EQ(v1.getvalue().value(), 0b11010);
+}
+
+TEST(reset_tests, wire_extensions_prepend)
+{
+   // arrange
+   sim::system sys;
+   auto clk = sim::clock(sys, 2);
+   auto res0 = sim::reset(clk, 0);  // immediately high
+   auto res1 = sim::reset(clk, 10); // stays low
+   sys.step(2);
+
+   auto vp = sim::vector::fromLiteral(sys, 4, 0b1101);
+
+   // act
+   auto v0 = res0.prepend(vp);
+   auto v1 = res1.prepend(vp);
+
+   // assert
+   EXPECT_EQ(v0.size(), 5u);
+   EXPECT_EQ(v0.getvalue().value(), 0b11101);
+   EXPECT_EQ(v1.size(), 5u);
+   EXPECT_EQ(v1.getvalue().value(), 0b01101);
 }
