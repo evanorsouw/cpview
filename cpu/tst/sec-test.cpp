@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,17 +10,17 @@ using namespace cpview;
 
 TEST(flag_tests, sec_cycles)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "sec\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      sec
+   )");
 
    // assert
    EXPECT_EQ(cycles, 1);
@@ -29,23 +28,24 @@ TEST(flag_tests, sec_cycles)
 
 TEST(flag_tests, sec)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov a,#0\n"
-      "psh a\n"
-      "pop f\n"
-      "sec\n"
-      "nop\n"     // sec combines final load with additional actions
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov a,#0
+      psh a
+      pop f
+      sec
+      nop
+   )");  // sec combines final load with additional actions
 
    // assert
    verifyRegisters(cpu, 0x1009, -1, -1, -1, -1, FLAGS_C);
 }
+

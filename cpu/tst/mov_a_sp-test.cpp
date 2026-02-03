@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,17 +10,17 @@ using namespace cpview;
 
 TEST(mov_tests, mov_a_sp_cycles)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,sp+23\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,sp+23
+   )");
 
    // assert
    EXPECT_EQ(cycles, 4);
@@ -29,20 +28,20 @@ TEST(mov_tests, mov_a_sp_cycles)
 
 TEST(mov_tests, mov_a_sp)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x8F0, 0x23);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov a,sp+0xF0\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov a,sp+0xF0
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1005, 0x800, 0x23, -1, -1, FLAGS_NONE);
@@ -50,20 +49,20 @@ TEST(mov_tests, mov_a_sp)
 
 TEST(mov_tests, mov_a_sp_zero)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x8F0, 0x00);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov a,sp+0xF0\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov a,sp+0xF0
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1005, 0x800, 0x00, -1, -1, FLAGS_Z);
@@ -71,20 +70,20 @@ TEST(mov_tests, mov_a_sp_zero)
 
 TEST(mov_tests, mov_a_sp_negative)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    ram.setword(0x8F0, 0x85);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov a,sp+0xF0\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov a,sp+0xF0
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1005, 0x800, 0x85, -1, -1, FLAGS_N);

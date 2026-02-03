@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,7 +10,7 @@ using namespace cpview;
 
 TEST(jmp_tests, reti_cycles)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
@@ -22,13 +21,13 @@ TEST(jmp_tests, reti_cycles)
    const int cycles_mov_sp = 3;
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$7FD\n"
-      "reti\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$7FD
+      reti
+   )");
 
    // assert
    EXPECT_EQ(cycles, 4 + cycles_mov_sp);
@@ -36,7 +35,7 @@ TEST(jmp_tests, reti_cycles)
 
 TEST(jmp_tests, reti)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
@@ -45,13 +44,13 @@ TEST(jmp_tests, reti)
    ram.setword(0x7FD, 0x10);      // PCH
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$7FD\n"
-      "reti\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$7FD
+      reti
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1004, -1, -1, -1, -1, FLAGS_NZ);
@@ -59,7 +58,7 @@ TEST(jmp_tests, reti)
 
 TEST(jmp_tests, reti_no_sideeffects)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
@@ -68,19 +67,20 @@ TEST(jmp_tests, reti_no_sideeffects)
    ram.setword(0x7FD, 0x10);      // PCH
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$7FD\n"
-      "mov x,#$0102\n"
-      "mov y,#$0304\n"
-      "mov a,#$ff\n"
-      "psh a\n"
-      "pop f\n"
-      "reti\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$7FD
+      mov x,#$0102
+      mov y,#$0304
+      mov a,#$ff
+      psh a
+      pop f
+      reti
+   )");
 
    // assert
    verifyRegisters(cpu, 0x100E, 0x800, 0xFF, 0x0102, 0x0304, FLAGS_NZ);
 }
+

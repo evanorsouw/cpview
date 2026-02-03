@@ -1,6 +1,4 @@
 
-
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -17,12 +15,12 @@ TEST(mov_tests, mov_a_dir_y_cycles)
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,$1234+y\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,$1234+y
+   )");
 
    // assert
    EXPECT_EQ(cycles, 4);

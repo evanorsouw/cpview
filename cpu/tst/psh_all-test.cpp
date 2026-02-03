@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,17 +10,17 @@ using namespace cpview;
 
 TEST(psh_tests, psh_all_cycles)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "psh all\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      psh all
+   )");
 
    // assert
    EXPECT_EQ(cycles, 9);
@@ -29,23 +28,23 @@ TEST(psh_tests, psh_all_cycles)
 
 TEST(psh_tests, psh_all)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov x,#0x0405\n"
-      "mov y,#0x0607\n"
-      "mov a,#$FF\n"
-      "psh a\n"
-      "pop f\n"
-      "psh all\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov x,#0x0405
+      mov y,#0x0607
+      mov a,#$FF
+      psh a
+      pop f
+      psh all
+   )");
 
    // assert
    EXPECT_EQ(ram.getword(0x7FF), 0xFF);	 // A
@@ -60,23 +59,23 @@ TEST(psh_tests, psh_all)
 
 TEST(psh_tests, psh_all_no_sideeffects)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$800\n"
-      "mov x,#0x0405\n"
-      "mov y,#0x0607\n"
-      "mov a,#$FF\n"
-      "psh a\n"
-      "pop f\n"
-      "psh all\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$800
+      mov x,#0x0405
+      mov y,#0x0607
+      mov a,#$FF
+      psh a
+      pop f
+      psh all
+   )");
 
    // assert
    verifyRegisters(cpu, 0x100E, 0x07F8, 0xFF, 0x0405, 0x0607, FLAGS_EVCNZ);

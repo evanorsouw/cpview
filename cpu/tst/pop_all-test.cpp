@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,7 +10,7 @@ using namespace cpview;
 
 TEST(pop_tests, pop_all_cycles)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
@@ -27,13 +26,13 @@ TEST(pop_tests, pop_all_cycles)
    const int cycles_mov_sp = 3;
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$7F8\n"
-      "pop all\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$7F8
+      pop all
+   )");
 
    // assert
    EXPECT_EQ(cycles, 9 + cycles_mov_sp);
@@ -41,7 +40,7 @@ TEST(pop_tests, pop_all_cycles)
 
 TEST(pop_tests, pop_all)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
@@ -55,14 +54,15 @@ TEST(pop_tests, pop_all)
    ram.setword(0x7F8, 0x04);  // PCL
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$7F8\n"
-      "pop all\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$7F8
+      pop all
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1004, 0x800, 0x06, 0x0504, 0x0302, FLAGS_NZ);
 }
+

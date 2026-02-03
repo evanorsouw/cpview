@@ -10,18 +10,18 @@ using namespace cpview;
 
 TEST(cpu_tests, reset_vector)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
    const int expected_reset_clocks = 4;
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "nop\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      nop
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1001, -1, 0, 0, 0, FLAGS_Z);

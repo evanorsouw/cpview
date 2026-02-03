@@ -15,12 +15,12 @@ TEST(mov_tests, mov_a_pc_cycles)
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,pc+23\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,pc+23
+   )");
 
    // assert
    EXPECT_EQ(cycles, 3);
@@ -32,16 +32,16 @@ TEST(mov_tests, mov_a_pc)
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
-   // PC after fetching instruction and operand is 0x1002, so pc+0x20 = 0x1014
+   // PC after fetching instruction and operand is 0x1002, so pc+0x20 = 0x1022
    ram.setword(0x1002+0x20, 0x23);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,pc+0x20\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,pc+0x20
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1002, -1, 0x23, -1, -1, FLAGS_NONE);
@@ -56,12 +56,12 @@ TEST(mov_tests, mov_a_pc_zero)
    ram.setword(0x1002+0x7F, 0x00);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,pc+0x7F\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,pc+0x7F
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1002, -1, 0x00, -1, -1, FLAGS_Z);
@@ -76,12 +76,12 @@ TEST(mov_tests, mov_a_pc_negative)
    ram.setword(0x1002-0x80, 0x85);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,pc-0x80\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,pc-0x80
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1002, -1, 0x85, -1, -1, FLAGS_N);

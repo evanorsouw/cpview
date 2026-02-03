@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -11,20 +10,20 @@ using namespace cpview;
 
 TEST(jsr_tests, jsr_direct)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
    const int cycle_mov_sp_and_nop = 4;
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word start\n"
-      ".org $0FFA\n"
-      "start: mov sp,#$800\n"
-      "jsr sub\n"
-      "sub: nop\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word start
+      .org $0FFA
+      start: mov sp,#$800
+      jsr sub
+      sub: nop
+   )");
 
    // assert
    EXPECT_EQ(cycles, 5 + cycle_mov_sp_and_nop);
@@ -35,25 +34,26 @@ TEST(jsr_tests, jsr_direct)
 
 TEST(jsr_tests, jsr_direct_no_sideeffects)
 {
-   // arrange  
+   // arrange
    auto cpu = createCPU();
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word start\n"
-      ".org $1000\n"
-      "start: mov sp,#$0102\n"
-      "mov x,#$0304\n"
-      "mov y,#$0506\n"
-      "mov a,#$ff\n"
-      "psh a\n"
-      "pop f\n"
-      "jsr sub\n"
-      "sub: nop\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word start
+      .org $1000
+      start: mov sp,#$0102
+      mov x,#$0304
+      mov y,#$0506
+      mov a,#$ff
+      psh a
+      pop f
+      jsr sub
+      sub: nop
+   )");
 
    // assert
    verifyRegisters(cpu, 0x1011, 0x0100, 0xFF, 0x0304, 0x0506, FLAGS_EVCNZ);
 }
+
