@@ -160,6 +160,19 @@ namespace shared
             return true;
         }
 
+        /* @brief check if the next token in the stream is an identifier.
+         * After the check possible whitespace have been skipped.
+         * @return true if the next token is an identifier, false otherwise.
+         */
+        bool tryidentifier()
+        {
+           auto pos = save();
+           std::string id;
+           auto isidentifier = identifier(id);
+           restore(pos);
+           return isidentifier;
+        }
+
         /**
          * Check if head() matches c, if so advance the stream. in case of a mismatch the stream is untouched.
          * @param c the character to match

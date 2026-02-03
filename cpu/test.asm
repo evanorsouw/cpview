@@ -1,29 +1,38 @@
 
-RESET_VECTOR = 0x1000
-IRQ_VECTOR = 0x1100
-ILLEGAL_VECTOR = 0x1200
+   RESET_VECTOR = 0x1000
+   IRQ_VECTOR = 0x1100
+   ILLEGAL_VECTOR = 0x1200
 
-.org $FFFE
-.word RESET_VECTOR
+   .org $FFFE
+   .word RESET_VECTOR
 
-.org $FFFC
-.word IRQ_VECTOR
+   .org $FFFC
+   .word IRQ_VECTOR
 
-.org $FFFA
-.word ILLEGAL_VECTOR
+   .org $FFFA
+   .word ILLEGAL_VECTOR
 
-.org RESET_VECTOR
-mov a,[$FFFA]
-nop
-nop
-nop
-nop
+   .org RESET_VECTOR
+   mov x,#4
+   mov a,[vecs+x]
+   nop
+   nop
+   nop
+   nop
 
-.org IRQ_VECTOR
-mov a,#$55
-reti
+   .org $1040
+vecs:
+   .word data, data+1, data+2, data+3, data+4, data+5
 
-.org ILLEGAL_VECTOR
-.byte 0x81
-nop
-reti
+   .org $1050
+data:
+   .byte 0,1,2,3,4,5,6,7,8
+
+   .org IRQ_VECTOR
+   mov a,#$55
+   reti
+
+   .org ILLEGAL_VECTOR
+   .byte 0x81
+   nop
+   reti

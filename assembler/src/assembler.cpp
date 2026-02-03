@@ -127,6 +127,16 @@ void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, 
       dst << "[$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "]";
       return;
    }
+   if (shared::iequals(operand, "[16+X]"))
+   {
+      dst << "[$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "+X]";
+      return;
+   }
+   if (shared::iequals(operand, "[16+Y]"))
+   {
+      dst << "[$" << std::setw(2) << (uint32_t)o1 << std::setw(2) << (uint32_t)o2 << "+Y]";
+      return;
+   }
    if (shared::iequals(operand, "pcrel"))
    {
       auto address = pc + (int8_t)o1 + 1;
@@ -554,10 +564,24 @@ bool Assembler::addOperandBytes(const std::string& type, const operand& parsed)
    return true;
 }
 
-bool Assembler::parseExpression(int64_t& value)
+bool Assembler::parseAddressExpression(int64_t& value)
 {
-   if (!parsePrimaryExpression(value))
-      return error("expression expected");
+   if (!parsePrimaryAddress(value))
+      return false;
+
+   if (_tok->trymatch("+") || _tok->trymatch("-"))
+   {
+      auto pos = _tok->save();
+      bool negate = !_tok->match("+") || _tok->match("-");
+      int64_t offset;
+      if (!parsePrimaryAddress(offset))
+      {
+         // failed, assume it is +X or +Y
+         _tok->restore(pos);
+         return true;
+      }
+      value += negate ? (-offset) : offset;
+   }
    return true;
 }
 
@@ -565,24 +589,28 @@ bool Assembler::parsePrimaryExpression(int64_t& value)
 {
    if (_tok->match("("))
    {
-      if (!parseExpression(value))
+      if (parseExpression(value))
          return false;
       if (!_tok->match(")"))
-         return error("')' expected");
+         return error("missing ')'");
       return true;
    }
 
-   int pos = _tok->save();
-   std::string identifier;
-   if (!_tok->identifier(identifier))
-      return parseNumber(value);
-   auto functioncall = _tok->match("(");
-   _tok->restore(pos);
+   if (_tok->tryidentifier())
+      return parseIdentifier(value);
 
-   if (functioncall)
-      return parseFunctionCall(value);
+   return parseNumber(value);
+}
 
-   return parseIdentifier(value);
+bool Assembler::parseExpression(int64_t& value)
+{
+   if (!parsePrimaryExpression(value))
+      return error("expression expected");
+
+
+
+
+   return true;
 }
 
 bool Assembler::parseFunctionCall(int64_t& value)
@@ -599,6 +627,8 @@ bool Assembler::parseFunctionCall(int64_t& value)
 
    if (!_tok->match(")"))
       return error("')' expected");
+
+   throw std::runtime_error("function calls not yet supported");
 
    return true;
 }
@@ -619,22 +649,6 @@ bool Assembler::parseArguments(std::vector<int64_t> args)
    return true;
 }
 
-bool Assembler::parseAddressExpression(int64_t& value)
-{
-   if (!parsePrimaryAddress(value))
-      return false;
-
-   //if (_tok->trymatch("+") || _tok->trymatch("-"))
-   //{
-   //   bool negate = _tok->trymatch("-");
-   //   _tok->advance();
-   //   int64_t offset;
-   //   if (!parsePrimaryAddress(offset))
-   //      return false;
-   //   value += negate ? (-offset) : offset;
-   //}
-   return true;
-}
 
 bool Assembler::parsePrimaryAddress(int64_t& value)
 {
