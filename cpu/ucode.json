@@ -283,6 +283,21 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "a",
+      "op2": "[16+y]",
+      "opcode": "0x17",
+      "description": "load A with value from a Y-indexed indirect address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, func=r, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "leax",
       "op1": "16+X",
       "opcode": "0x70",
