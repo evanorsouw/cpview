@@ -312,10 +312,11 @@ bool Assembler::parseInstruction(const std::string& mnemonic)
 
    auto mnemonic_found = false;
    auto it = std::find_if(_instructions.begin(), _instructions.end(), [&](const instruction& ins) {
-      mnemonic_found |= shared::iequals(ins.mnemonic, mnemonic);
+      auto mnemonic_ok = shared::iequals(ins.mnemonic, mnemonic);
+      mnemonic_found |= mnemonic_ok;
       auto op1_ok = isMatchingOperand(ins.operand1, (operands.size() > 0 ? operands[0].type : ""));
       auto op2_ok = isMatchingOperand(ins.operand2, (operands.size() > 1 ? operands[1].type : ""));
-      return mnemonic_found && op1_ok && op2_ok;
+      return mnemonic_ok && op1_ok && op2_ok;
       });
 
    if (it == _instructions.end())
@@ -577,12 +578,11 @@ bool Assembler::parsePrimaryExpression(int64_t& value)
       return true;
    }
 
-   if (_tok->tryidentifier())
-      return parseIdentifier(value);
+   if (parseNonXYIdentifier(value))
+      return true;
 
    return parseNumber(value);
 }
-
 
 bool Assembler::parseExpression(int64_t& value)
 {
@@ -904,10 +904,22 @@ bool Assembler::parsePrimaryAddress(int64_t& value)
       return true;
    }
 
-   if (_tok->isidentifier(_tok->head(), true))
-      return parseIdentifier(value);
+   if (parseNonXYIdentifier(value))
+      return true;
 
    return parseNumber(value);
+}
+
+bool Assembler::parseNonXYIdentifier(int64_t& value)
+{ 
+   std::string id;
+   if (!_tok->tryidentifier(id))
+      return false;
+
+   if (shared::iequals(id, "x") || shared::iequals(id, "y"))
+      return false;
+
+   return parseIdentifier(value);
 }
 
 bool Assembler::parseIdentifier(int64_t& value)

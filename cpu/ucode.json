@@ -261,7 +261,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t1, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,th2]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
         "addr=t1, busrd, srcat=bus, clock=[tl]",
         "addr=t2, busrd, func=r, srcat=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
@@ -276,7 +276,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
         "addr=t1, addroff=x, busrd, srcat=bus, clock=[tl]",
         "addr=t2, busrd, func=r, srcat=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
@@ -291,7 +291,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
         "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
         "addr=t2, busrd, func=r, srcat=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
@@ -360,6 +360,84 @@
       "description": "decrement Y then load A from address in Y",
       "ucode": [
         "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, func=r, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "inc",
+      "op1": "16",
+      "opcode": "0x1E",
+      "description": "increment the byte at address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "dec",
+      "op1": "16",
+      "opcode": "0x1F",
+      "description": "decrement the byte at address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=-1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "inc",
+      "op1": "16+X",
+      "opcode": "0x2E",
+      "description": "increment the byte at address offset by X",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, addroff=x, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "inc",
+      "op1": "16+Y",
+      "opcode": "0x2F",
+      "description": "increment the byte at address offset by Y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, addroff=y, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "dec",
+      "op1": "16+X",
+      "opcode": "0x3E",
+      "description": "decrement the byte at address offset by X",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=-1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, addroff=x, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "dec",
+      "op1": "16+Y",
+      "opcode": "0x3F",
+      "description": "decrement the byte at address offset by Y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=-1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
+        "addr=t1, addroff=y, buswr, alul=th2, func=l, aluoe",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },

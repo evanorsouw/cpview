@@ -162,13 +162,13 @@ namespace shared
 
         /* @brief check if the next token in the stream is an identifier.
          * After the check possible whitespace have been skipped.
+         * @param store if an identifier was found it is stored here
          * @return true if the next token is an identifier, false otherwise.
          */
-        bool tryidentifier()
+        bool tryidentifier(std::string &store)
         {
            auto pos = save();
-           std::string id;
-           auto isidentifier = identifier(id);
+           auto isidentifier = identifier(store);
            restore(pos);
            return isidentifier;
         }
@@ -221,6 +221,14 @@ namespace shared
             return found;
         }
 
+        /* @brief check if the net token in the stream is an integer. The position
+         * in the stream is behind the integer if found. If skipwhites is enabled
+         * then any whitespace is skipped in the stream upoin return.
+         * @param store here the integer token value is stored upon return
+         * @param base the base of the expected token
+         * @param skipwhites when true, preceding whitespaces are skipped.
+         * @return true if an integer was found.
+         */
         bool integer(int64_t& store, int base = 10, bool skipwhites=true)
         {
             if (skipwhites)
@@ -243,6 +251,21 @@ namespace shared
 
             _head = save;
             return false;
+        }
+
+        /* @brief check if the net token in the stream is an integer. The position
+         * in the stream is not affected by this call.
+         * @param store here the integer token value is stored upon return
+         * @param base the base of the expected token
+         * @param skipwhites when true, preceding whitespaces are skipped.
+         * @return true if the next token iis an integer, false otherwise.
+         */
+        bool tryinteger(int64_t& store, int base = 10, bool skipwhites = true)
+        {
+           auto pos = save();
+           auto ok = integer(store, base, skipwhites);
+           restore(pos);
+           return ok;
         }
 
         bool token(std::string &store, const std::string &charset, bool skipwhites=true)

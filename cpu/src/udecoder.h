@@ -114,6 +114,7 @@ namespace cpview
       sim::vector srcpc() const { return getUCodeVector("srcpc"); }
       sim::vector srcsp() const { return getUCodeVector("srcsp"); }
       sim::vector srcxy() const { return getUCodeVector("srcxy"); }
+      sim::vector srct2() const { return getUCodeVector("srct2"); }
       sim::vector srcat() const { return getUCodeVector("srcat"); }
       sim::vector srcnext() const { return getUCodeVector("srcnext"); }
       sim::vector carry() const { return getUCodeVector("carry"); }

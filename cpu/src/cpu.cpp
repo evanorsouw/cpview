@@ -42,6 +42,7 @@ void cpview::cpu::buildCPULogic()
    mux srcspl("MUXSRCSPL", _udecoder.srcsp(), 8);
    mux srcxyh("MUXSRCXH", _udecoder.srcxy(), 8);
    mux srcxyl("MUXSRCXL", _udecoder.srcxy(), 8);
+   mux srct2("MUXSRCT2", _udecoder.srct2(), 8);
    mux srcah("MUXSRCAH", _udecoder.srcat(), 8);
    mux srcal("MUXSRCAL", _udecoder.srcat(), 8);
    mux muxaddr("MUXADDR", _udecoder.srcnext(), 16);
@@ -56,7 +57,7 @@ void cpview::cpu::buildCPULogic()
    clockedlatch yl("YL", srcxyl, clockenable(clk, _udecoder.enclkyl()));
    clockedlatch a("A", srcal, clockenable(clk, _udecoder.enclka()));
    clockedlatch th1("TH1", srcah, clockenable(clk, _udecoder.enclkth1()));
-   clockedlatch th2("TH2", srcpch, clockenable(clk, _udecoder.enclkth2()));
+   clockedlatch th2("TH2", srct2, clockenable(clk, _udecoder.enclkth2()));
    clockedlatch tl("TL", srcal, clockenable(clk, _udecoder.enclktl()));
 
    auto pc = pcl.append(pch);
@@ -71,10 +72,10 @@ void cpview::cpu::buildCPULogic()
    mux emux("EMUX", _udecoder.srce(), { _udecoder.nxte(), _databus[5] });
    dff flge("E", clockenable(clk, _udecoder.enclke()), emux[0]);
 
-   mux fmux("FMUX", _udecoder.srcf(), { 
+   mux fmux("FMUX", _udecoder.srcf(), {
       alu.q()[7].append(alu.cout()).append(low()),//).append(alu.vout()),
       _databus.sub(1,3)
-   });
+      });
    dff flgn("N", clockenable(clk, _udecoder.enclkn()), fmux[0]);
    dff flgc("C", clockenable(clk, _udecoder.enclkc()), fmux[1]);
    dff flgv("V", clockenable(clk, _udecoder.enclkv()), fmux[2]);
@@ -85,7 +86,7 @@ void cpview::cpu::buildCPULogic()
    vector flags = flgz.append(flgn).append(flgc).append(flgv).append(!_udecoder.irq()).append(flge).extend(8);
    _udecoder.setflags(flags);
 
-   mux alulmux("ALUMUXL", _udecoder.alul(), { pch, pcl, sph, spl, xh, xl, yh, yl, a, flags, low().extend(8), high().signextend(8) });
+   mux alulmux("ALUMUXL", _udecoder.alul(), { pch, pcl, sph, spl, xh, xl, yh, yl, a, flags, th2, high().signextend(8),low().extend(8), high().extend(8) });
    mux alucinmux("ALUCIN", _udecoder.carry(), { low(), high(), flgc.q(), flgn.q() });
 
    alu.setfunc(_udecoder.func());
@@ -129,6 +130,7 @@ void cpview::cpu::buildCPULogic()
    srcspl.setin({ nextaddrl, _databus });
    srcxyh.setin({ nextaddrh, _databus, alu });
    srcxyl.setin({ nextaddrl, _databus, alu });
+   srct2.setin({ _databus, alu });
    srcah.setin({ nextaddrh, _databus, alu });
    srcal.setin({ nextaddrl, _databus, alu });
 

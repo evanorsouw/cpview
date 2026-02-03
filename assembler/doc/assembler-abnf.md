@@ -52,7 +52,8 @@ HEXDIG                 = DIGIT /
                          "A" / "B" / "C" / "D" / "E" / "F" /
                          "a" / "b" / "c" / "d" / "e" / "f"
 address-expr           = primary-addr [("+" / "-") primary-addr]
-primary-addr           = number / identifier / "(" expression ")"
+primary-addr           = number / non_xy_identifier / "(" expression ")"
+non_xy_identifier      = identifier
 expression             = logical-or-expr
 logical-or-expr        = logical-and-expr *(("||") logical-and-expr)
 logical-and-expr       = bitwise-or-expr *(("&&") bitwise-or-expr)

@@ -13,9 +13,10 @@
    .word ILLEGAL_VECTOR
 
    .org RESET_VECTOR
-   mov x,#0
-   mov a,[-x]
-   nop
+   mov x,#3
+loop:
+   dec $1054+X
+   bne loop 
    nop
    nop
    nop
@@ -26,7 +27,7 @@ vecs:
 
    .org $1050
 data:
-   .byte 0,1,2,3,4,5,6,7,8
+   .byte 0,1,2,3,0x84,0xf5,6,7,8
 
    .org IRQ_VECTOR
    mov a,#$55

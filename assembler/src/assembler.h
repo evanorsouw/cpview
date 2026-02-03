@@ -85,6 +85,7 @@ namespace assembler
       bool parseAddressExpression(int64_t& value);
       bool parsePrimaryAddress(int64_t& value);
       bool parseAddExpression(int64_t& value);
+      bool parseNonXYIdentifier(int64_t& value);
       bool parseIdentifier(int64_t& value);
       bool parseNumber(int64_t& value);
 
