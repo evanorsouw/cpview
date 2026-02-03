@@ -56,7 +56,7 @@ void cpview::cpu::buildCPULogic()
    clockedlatch yl("YL", srcxyl, clockenable(clk, _udecoder.enclkyl()));
    clockedlatch a("A", srcal, clockenable(clk, _udecoder.enclka()));
    clockedlatch th1("TH1", srcah, clockenable(clk, _udecoder.enclkth1()));
-   clockedlatch th2("TH2", srcah, clockenable(clk, _udecoder.enclkpch()));
+   clockedlatch th2("TH2", srcpch, clockenable(clk, _udecoder.enclkth2()));
    clockedlatch tl("TL", srcal, clockenable(clk, _udecoder.enclktl()));
 
    auto pc = pcl.append(pch);

@@ -13,20 +13,17 @@ ILLEGAL_VECTOR = 0x1200
 .word ILLEGAL_VECTOR
 
 .org RESET_VECTOR
-mov sp,#$800
-mov a,pc-5
-sei
-beq skip
-mov a,#1
-skip:
-mov a,#2
-
+mov a,[$FFFA]
+nop
+nop
+nop
+nop
 
 .org IRQ_VECTOR
 mov a,#$55
 reti
 
 .org ILLEGAL_VECTOR
-nop
+.byte 0x81
 nop
 reti

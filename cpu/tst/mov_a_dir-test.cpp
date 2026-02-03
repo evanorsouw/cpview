@@ -1,5 +1,4 @@
 
-
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -18,12 +17,12 @@ TEST(mov_tests, mov_a_dir)
    ram.setword(0x1234, 0x23);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,$1234\n"
-   );
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,$1234
+   )");
 
    // assert
    EXPECT_EQ(cycles, 4);
@@ -39,12 +38,12 @@ TEST(mov_tests, mov_a_dir_zero)
    ram.setword(0x1234, 0x00);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,$1234\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,$1234
+   )");
 
    // assert
    verifyRegisters(cpu, -1, -1, 0x00, -1, -1, FLAGS_Z);
@@ -59,12 +58,12 @@ TEST(mov_tests, mov_a_dir_negative)
    ram.setword(0x1234, 0x9F);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov a,$1234\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov a,$1234
+   )");
 
    // assert
    verifyRegisters(cpu, -1, -1, 0x9F, -1, -1, FLAGS_N);
@@ -79,16 +78,19 @@ TEST(mov_tests, mov_a_dir_no_sideeffects)
    ram.setword(0x1234, 0x12);
 
    // act
-   executeTillEnd(cpu, ram,
-      ".org $FFFE\n"
-      ".word 0x1000\n"
-      ".org $1000\n"
-      "mov sp,#$0102\n"
-      "mov x,#$0405\n"
-      "mov y,#$0607\n"
-      "mov a,$1234\n"
-   );
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov sp,#$0102
+      mov x,#$0405
+      mov y,#$0607
+      mov a,#$ff
+      psh a
+      pop f
+      mov a,$1234
+   )");
 
    // assert
-   verifyRegisters(cpu, 0x100C, 0x0102, -1, 0x0405, 0x0607, FLAGS_NONE);
+   verifyRegisters(cpu, 0x1010, 0x0102, -1, 0x0405, 0x0607, FLAGS_EVC);
 }

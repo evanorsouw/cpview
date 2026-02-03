@@ -257,11 +257,13 @@
       "op1": "a",
       "op2": "[16]",
       "opcode": "0x15",
-      "description": "load A with value from address",
+      "description": "load A with value from an indirect address",
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t1, srcat=alu, func=r, busrd, clock=[a,n,z]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, func=r, srcat=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
