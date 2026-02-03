@@ -77,36 +77,16 @@ uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t addr
 
 void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, uint64_t pc, std::ostream& dst)
 {
-   if (shared::iequals(operand, "x"))
+   std::vector<std::string> fixedmappings = { "x","[x]","[-x]","[x+]","y","[y]","[-y]","[y+]","a","f","sp","all" };
+   auto it = std::find_if(fixedmappings.begin(), fixedmappings.end(), [&](const std::string &s) {
+      return shared::iequals(s, operand);
+   });
+   if (it != fixedmappings.end())
    {
-      dst << "X";
+      dst << shared::toupper(operand);
       return;
    }
-   if (shared::iequals(operand, "y"))
-   {
-      dst << "Y";
-      return;
-   }
-   if (shared::iequals(operand, "a"))
-   {
-      dst << "A";
-      return;
-   }
-   if (shared::iequals(operand, "sp"))
-   {
-      dst << "SP";
-      return;
-   }
-   if (shared::iequals(operand, "f"))
-   {
-      dst << "F";
-      return;
-   }
-   if (shared::iequals(operand, "all"))
-   {
-      dst << "ALL";
-      return;
-   }
+
    if (operand == "#8")
    {
       dst << "#$" << std::setw(2) << (uint32_t)o1;
@@ -449,34 +429,35 @@ bool Assembler::parseOperand(operand& op)
    }
    if (_tok->match('['))
    {
-      if (_tok->match("X+"))
+      if (_tok->trymatch("X") || _tok->trymatch("Y"))
       {
-         op.type = "[X+]";
+         if (_tok->match("X"))
+         {
+            op.type = _tok->match("+") ? "[X+]" : "[X]";
+         }
+         else if (_tok->match("Y"))
+         {
+            op.type = _tok->match("+") ? "[Y+]" : "[Y]";
+         }
+         if (!_tok->match("]"))
+            return error("']' expected");
          return true;
       }
-      if (_tok->match("Y+"))
+      while (_tok->trymatch("-"))
       {
-         op.type = "[Y+]";
-         return true;
-      }
-      if (_tok->match("X"))
-      {
-         op.type = "[X]";
-         return true;
-      }
-      if (_tok->match("Y"))
-      {
-         op.type = "[Y]";
-         return true;
-      }
-      if (_tok->match("-X"))
-      {
-         op.type = "[-X]";
-         return true;
-      }
-      if (_tok->match("-Y"))
-      {
-         op.type = "[-Y]";
+         auto pos = _tok->save();
+         if (_tok->match("X"))
+         {
+            op.type = "[-X]";
+         }
+         else if (_tok->match("Y"))
+         {
+            op.type = "[-Y]";
+         }
+         else
+            break;
+         if (!_tok->match("]"))
+            return error("']' expected");
          return true;
       }
       if (!parseAddressExpression(value))

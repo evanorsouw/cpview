@@ -111,7 +111,7 @@ int executeTill(cpview::cpu& cpu, uint32_t startAddress, uint32_t endAddress)
             {
                 cyclesStart = cycles;
             }
-            return (pc >= (int)endAddress && cpu.load()) || cycles > 1000;
+            return (pc >= (int)endAddress && load) || cycles > 1000;
         });
     return (int)(cycles - cyclesStart);
 }
