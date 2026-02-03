@@ -13,8 +13,8 @@
    .word ILLEGAL_VECTOR
 
    .org RESET_VECTOR
-   mov y,#data+5
-   mov a,[y]
+   mov x,#data+5
+   mov a,[x+]
    nop
    nop
    nop

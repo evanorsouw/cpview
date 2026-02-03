@@ -320,6 +320,28 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "a",
+      "op2": "[x+]",
+      "opcode": "0x1A",
+      "description": "load A from address in X and increment X",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, func=r, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "a",
+      "op2": "[y+]",
+      "opcode": "0x1B",
+      "description": "load A from address in Y and increment Y",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, func=r, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "leax",
       "op1": "16+X",
       "opcode": "0x70",

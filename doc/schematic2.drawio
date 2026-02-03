@@ -1731,7 +1731,7 @@
         </mxCell>
         <mxCell id="hNVxIymRfJZB8hLv5iSR-67" style="edgeStyle=orthogonalEdgeStyle;shape=connector;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;strokeWidth=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=blockThin;endFill=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" parent="1" source="hNVxIymRfJZB8hLv5iSR-52" edge="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="795" y="1220" as="targetPoint" />
+            <mxPoint x="800" y="1220" as="targetPoint" />
             <mxPoint x="960" y="1284" as="sourcePoint" />
             <Array as="points">
               <mxPoint x="970" y="1260" />
