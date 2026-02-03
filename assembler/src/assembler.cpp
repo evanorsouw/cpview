@@ -589,7 +589,7 @@ bool Assembler::parsePrimaryExpression(int64_t& value)
 {
    if (_tok->match("("))
    {
-      if (parseExpression(value))
+      if (!parseExpression(value))
          return false;
       if (!_tok->match(")"))
          return error("missing ')'");
@@ -602,15 +602,278 @@ bool Assembler::parsePrimaryExpression(int64_t& value)
    return parseNumber(value);
 }
 
+
 bool Assembler::parseExpression(int64_t& value)
 {
-   if (!parsePrimaryExpression(value))
+   if (!parseLogicalOrExpression(value))
       return error("expression expected");
 
-
-
-
    return true;
+}
+
+bool Assembler::parseLogicalOrExpression(int64_t& value)
+{
+   if (!parseLogicalAndExpression(value))
+      return false;
+
+   while (_tok->match("||"))
+   {
+      int64_t rhs;
+      if (!parseLogicalAndExpression(rhs))
+         return false;
+      value = (value || rhs) ? 1 : 0;
+   }
+   return true;
+}
+
+bool Assembler::parseLogicalAndExpression(int64_t& value)
+{
+   if (!parseBitwiseOrExpression(value))
+      return false;
+
+   while (_tok->match("&&"))
+   {
+      int64_t rhs;
+      if (!parseBitwiseOrExpression(rhs))
+         return false;
+      value = (value && rhs) ? 1 : 0;
+   }
+   return true;
+}
+
+bool Assembler::parseBitwiseOrExpression(int64_t& value)
+{
+   if (!parseBitwiseXorExpression(value))
+      return false;
+
+   while (_tok->match("|"))
+   {
+      int64_t rhs;
+      if (!parseBitwiseXorExpression(rhs))
+         return false;
+      value |= rhs;
+   }
+   return true;
+}
+
+bool Assembler::parseBitwiseXorExpression(int64_t& value)
+{
+   if (!parseBitwiseAndExpression(value))
+      return false;
+
+   while (_tok->match("^"))
+   {
+      int64_t rhs;
+      if (!parseBitwiseAndExpression(rhs))
+         return false;
+      value ^= rhs;
+   }
+   return true;
+}
+
+bool Assembler::parseBitwiseAndExpression(int64_t& value)
+{
+   if (!parseEqualityExpression(value))
+      return false;
+
+   while (_tok->match("&"))
+   {
+      int64_t rhs;
+      if (!parseEqualityExpression(rhs))
+         return false;
+      value &= rhs;
+   }
+   return true;
+}
+
+bool Assembler::parseEqualityExpression(int64_t& value)
+{
+   if (!parseRelationalExpression(value))
+      return false;
+
+   while (true)
+   {
+      if (_tok->match("=="))
+      {
+         int64_t rhs;
+         if (!parseRelationalExpression(rhs))
+            return false;
+         value = value == rhs ? 1 : 0;
+      }
+      else if (_tok->match("!="))
+      {
+         int64_t rhs;
+         if (!parseRelationalExpression(rhs))
+            return false;
+         value = value != rhs ? 1 : 0;
+      }
+      else
+         break;
+   }
+   return true;
+}
+
+bool Assembler::parseRelationalExpression(int64_t& value)
+{
+   if (!parseShiftExpression(value))
+      return false;
+
+   while (true)
+   {
+      if (_tok->match("<="))
+      {
+         int64_t rhs;
+         if (!parseShiftExpression(rhs))
+            return false;
+         value = value <= rhs ? 1 : 0;
+      }
+      else if (_tok->match(">="))
+      {
+         int64_t rhs;
+         if (!parseShiftExpression(rhs))
+            return false;
+         value = value >= rhs ? 1 : 0;
+      }
+      else if (_tok->match("<"))
+      {
+         int64_t rhs;
+         if (!parseShiftExpression(rhs))
+            return false;
+         value = value < rhs ? 1 : 0;
+      }
+      else if (_tok->match(">"))
+      {
+         int64_t rhs;
+         if (!parseShiftExpression(rhs))
+            return false;
+         value = value > rhs ? 1 : 0;
+      }
+      else
+         break;
+   }
+   return true;
+}
+
+bool Assembler::parseShiftExpression(int64_t& value)
+{
+   if (!parseAdditiveExpression(value))
+      return false;
+
+   while (true)
+   {
+      if (_tok->match("<<"))
+      {
+         int64_t rhs;
+         if (!parseAdditiveExpression(rhs))
+            return false;
+         value <<= rhs;
+      }
+      else if (_tok->match(">>"))
+      {
+         int64_t rhs;
+         if (!parseAdditiveExpression(rhs))
+            return false;
+         value >>= rhs;
+      }
+      else
+         break;
+   }
+   return true;
+}
+
+bool Assembler::parseAdditiveExpression(int64_t& value)
+{
+   if (!parseMultiplicativeExpression(value))
+      return false;
+
+   while (true)
+   {
+      if (_tok->match("+"))
+      {
+         int64_t rhs;
+         if (!parseMultiplicativeExpression(rhs))
+            return false;
+         value += rhs;
+      }
+      else if (_tok->match("-"))
+      {
+         int64_t rhs;
+         if (!parseMultiplicativeExpression(rhs))
+            return false;
+         value -= rhs;
+      }
+      else
+         break;
+   }
+   return true;
+}
+
+bool Assembler::parseMultiplicativeExpression(int64_t& value)
+{
+   if (!parseUnaryExpression(value))
+      return false;
+
+   while (true)
+   {
+      if (_tok->match("*"))
+      {
+         int64_t rhs;
+         if (!parseUnaryExpression(rhs))
+            return false;
+         value *= rhs;
+      }
+      else if (_tok->match("/"))
+      {
+         int64_t rhs;
+         if (!parseUnaryExpression(rhs))
+            return false;
+         if (rhs == 0)
+            return error("division by zero");
+         value /= rhs;
+      }
+      else if (_tok->match("%"))
+      {
+         int64_t rhs;
+         if (!parseUnaryExpression(rhs))
+            return false;
+         if (rhs == 0)
+            return error("modulo by zero");
+         value %= rhs;
+      }
+      else
+         break;
+   }
+   return true;
+}
+
+bool Assembler::parseUnaryExpression(int64_t& value)
+{
+   if (_tok->match("-"))
+   {
+      if (!parseUnaryExpression(value))
+         return false;
+      value = -value;
+      return true;
+   }
+   if (_tok->match("+"))
+   {
+      return parseUnaryExpression(value);
+   }
+   if (_tok->match("~"))
+   {
+      if (!parseUnaryExpression(value))
+         return false;
+      value = ~value;
+      return true;
+   }
+   if (_tok->match("!"))
+   {
+      if (!parseUnaryExpression(value))
+         return false;
+      value = !value;
+      return true;
+   }
+   return parsePrimaryExpression(value);
 }
 
 bool Assembler::parseFunctionCall(int64_t& value)
@@ -648,7 +911,6 @@ bool Assembler::parseArguments(std::vector<int64_t> args)
 
    return true;
 }
-
 
 bool Assembler::parsePrimaryAddress(int64_t& value)
 {

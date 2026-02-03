@@ -68,6 +68,17 @@ namespace assembler
       bool parseOperand(operand& op);
       bool addOperandBytes(const std::string& type, const operand& parsed);
       bool parsePrimaryExpression(int64_t& value);
+      bool parseUnaryExpression(int64_t& value);
+      bool parseMultiplicativeExpression(int64_t& value);
+      bool parseAdditiveExpression(int64_t& value);
+      bool parseShiftExpression(int64_t& value);
+      bool parseRelationalExpression(int64_t& value);
+      bool parseEqualityExpression(int64_t& value);
+      bool parseBitwiseAndExpression(int64_t& value);
+      bool parseBitwiseXorExpression(int64_t& value);
+      bool parseBitwiseOrExpression(int64_t& value);
+      bool parseLogicalAndExpression(int64_t& value);
+      bool parseLogicalOrExpression(int64_t& value);
       bool parseExpression(int64_t& value);
       bool parseFunctionCall(int64_t& value);
       bool parseArguments(std::vector<int64_t> args);

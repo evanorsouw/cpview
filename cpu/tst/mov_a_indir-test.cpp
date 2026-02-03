@@ -15,7 +15,7 @@ TEST(mov_tests, mov_a_indir_cycles)
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
-   auto cycles = executeTillEnd(cpu, ram, R"(
+   auto cycles = executeTillEnd(cpu, ram, R"( 
       .org $FFFE
       .word 0x1000
       .org $1000

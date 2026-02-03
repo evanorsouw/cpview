@@ -2516,9 +2516,29 @@ void ds_init()
    memcpy(mem14 + 1159, delta14_1159, 9);
    // memory (RAM) init
    static const uint8_t delta206_4096[] = {
-      0x02,0x00,0x04,0x15
+      0x02,0x00,0x04,0x16,0x10,0x40
    };
-   memcpy(mem206 + 4096, delta206_4096, 4);
+   memcpy(mem206 + 4096, delta206_4096, 6);
+   static const uint8_t delta206_4160[] = {
+      0x10,0x50,0x10,0x51,0x10,0x52,0x10,0x53,0x10,0x54,0x10,0x55
+   };
+   memcpy(mem206 + 4160, delta206_4160, 12);
+   static const uint8_t delta206_4177[] = {
+      0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08
+   };
+   memcpy(mem206 + 4177, delta206_4177, 8);
+   static const uint8_t delta206_4352[] = {
+      0x01,0x55,0xDE
+   };
+   memcpy(mem206 + 4352, delta206_4352, 3);
+   static const uint8_t delta206_4608[] = {
+      0x81,0x00,0xDE
+   };
+   memcpy(mem206 + 4608, delta206_4608, 3);
+   static const uint8_t delta206_65530[] = {
+      0x12,0x00,0x11,0x00,0x10
+   };
+   memcpy(mem206 + 65530, delta206_65530, 5);
 }
 
 int ds_get_busrd()
