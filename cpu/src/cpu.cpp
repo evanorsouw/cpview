@@ -111,6 +111,7 @@ void cpview::cpu::buildCPULogic()
            low().extend(16),
            _udecoder.ujmp().signextend(16),
            tl.signextend(16),
+           tl.extend(16),
            t1,
            t2,
            x,

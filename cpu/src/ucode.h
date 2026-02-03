@@ -31,7 +31,7 @@ namespace cpview
          /*  1 */ { "buswr",{"0","1"} },
          /*  2 */ { "addr",{"pc","sp","x","y","t1","t2","0"}},
          /*  5 */ { "addrinc",{"0","1","2","-1","-2","bus"} },
-         /*  8 */ { "addroff",{"0","ujmp","tl","t1","t2","x","y"} },
+         /*  8 */ { "addroff",{"0","ujmp","tls","tlu","t1","t2","x","y"} },
          /* 11 */ { "srcpc",{"nxt","bus"} },
          /* 12 */ { "srcsp",{"nxt","bus"} },
          /* 13 */ { "srcxy",{"nxt","bus","alu"} },

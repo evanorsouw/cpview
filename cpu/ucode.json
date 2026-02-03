@@ -248,7 +248,7 @@
       "description": "load A with value from address PC + 8bit signed offset",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=pc, addroff=tl, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addroff=tls, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -386,6 +386,31 @@
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
         "addr=t1, busrd, alul=-1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
         "addr=t1, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "16",
+      "op2": "a",
+      "opcode": "0x20",
+      "description": "write a to address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "SP+8",
+      "op2": "a",
+      "opcode": "0x21",
+      "description": "write a to address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, buswr, alul=a, func=l, aluoe",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -603,7 +628,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=1, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tl, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -614,7 +639,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=2, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tl, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -625,7 +650,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=5, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tl, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -636,7 +661,7 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=6, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tl, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
     }
   ]

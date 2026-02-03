@@ -13,13 +13,12 @@
    .word ILLEGAL_VECTOR
 
    .org RESET_VECTOR
-   mov x,#3
-loop:
-   dec $1054+X
-   bne loop 
-   nop
-   nop
-   nop
+      mov sp,#$0800
+      mov a,#$9F
+      mov sp+255,a
+      nop
+      nop
+
 
    .org $1040
 vecs:
