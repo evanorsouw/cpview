@@ -27,11 +27,11 @@ namespace cpview
    private:
       inline static bool _staticinitialized;
       inline static std::vector<ustepfield> _ucodefields{
-         /*  0 */ { "busrd",{ "0","1" } },
+         /*  0 */ { "busrd",{"0","1"} },
          /*  1 */ { "buswr",{"0","1"} },
-         /*  2 */ { "addr",{"0","pc","sp","x","y","t"}},
+         /*  2 */ { "addr",{"pc","sp","x","y","t1","t2","0"}},
          /*  5 */ { "addrinc",{"0","1","2","-1","-2","bus"} },
-         /*  8 */ { "addroff",{"0","ujmp","tl","t","x","y"} },
+         /*  8 */ { "addroff",{"0","ujmp","tl","t1","t2","x","y"} },
          /* 11 */ { "srcpc",{"nxt","bus"} },
          /* 12 */ { "srcsp",{"nxt","bus"} },
          /* 13 */ { "srcxy",{"nxt","bus","alu"} },
@@ -58,14 +58,15 @@ namespace cpview
          /* 49 */ { "clkyh",{"0","1"} },
          /* 50 */ { "clkyl",{"0","1"} },
          /* 51 */ { "clka",{"0","1"} },
-         /* 52 */ { "clkth",{"0","1"} },
-         /* 53 */ { "clktl",{"0","1"} },
-         /* 54 */ { "clkn",{"0","1"} },
-         /* 55 */ { "clkz",{"0","1"} },
-         /* 56 */ { "clkc",{"0","1"} },
-         /* 57 */ { "clkv",{"0","1"} },
-         /* 58 */ { "clke",{"0","1"} },
-         /* 59 */ { "clkuaddr",{"0","1"} }
+         /* 52 */ { "clkth1",{"0","1"} },
+         /* 53 */ { "clkth2",{"0","1"} },
+         /* 54 */ { "clktl",{"0","1"} },
+         /* 55 */ { "clkn",{"0","1"} },
+         /* 56 */ { "clkz",{"0","1"} },
+         /* 57 */ { "clkc",{"0","1"} },
+         /* 58 */ { "clkv",{"0","1"} },
+         /* 59 */ { "clke",{"0","1"} },
+         /* 60 */ { "clkuaddr",{"0","1"} }
       };
       std::vector<uint64_t> _ucode;
 
@@ -207,8 +208,8 @@ namespace cpview
       uint64_t getmask(const char* field, const char* value) const
       {
          auto itfield = std::find_if(_ucodefields.begin(), _ucodefields.end(), [&](ustepfield ip) {
-            return shared::iequals(ip.field, field); 
-         });
+            return shared::iequals(ip.field, field);
+            });
          if (itfield == _ucodefields.end())
             throw std::runtime_error((std::string("step field='") + field + "' is unknown").c_str());
 

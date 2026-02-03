@@ -55,14 +55,16 @@ void cpview::cpu::buildCPULogic()
    clockedlatch yh("YH", srcxyh, clockenable(clk, _udecoder.enclkyh()));
    clockedlatch yl("YL", srcxyl, clockenable(clk, _udecoder.enclkyl()));
    clockedlatch a("A", srcal, clockenable(clk, _udecoder.enclka()));
-   clockedlatch th("TH", srcah, clockenable(clk, _udecoder.enclkth()));
+   clockedlatch th1("TH1", srcah, clockenable(clk, _udecoder.enclkth1()));
+   clockedlatch th2("TH2", srcah, clockenable(clk, _udecoder.enclkpch()));
    clockedlatch tl("TL", srcal, clockenable(clk, _udecoder.enclktl()));
 
    auto pc = pcl.append(pch);
    auto sp = spl.append(sph);
    auto x = xl.append(xh);
    auto y = yl.append(yh);
-   auto t = tl.append(th);
+   auto t1 = tl.append(th1);
+   auto t2 = tl.append(th2);
 
    cpview::alu alu(sys, "ALU", 8);
 
@@ -108,11 +110,12 @@ void cpview::cpu::buildCPULogic()
            low().extend(16),
            _udecoder.ujmp().signextend(16),
            tl.signextend(16),
-           t,
+           t1,
+           t2,
            x,
            y
       });
-   mux baseaddrmux("BASEADDR", _udecoder.addr(), { vector::fromLiteral(sys,16,0), pc, sp, x, y, t });
+   mux baseaddrmux("BASEADDR", _udecoder.addr(), { pc, sp, x, y, t1, t2, low().extend(16) });
    auto addr = adder("ADDADR", baseaddrmux, addroffmux);
    _addrbus = driver("ADDR", addr);
    _addrbus.setoe(_udecoder.busrd() | _udecoder.buswr());
@@ -141,7 +144,8 @@ void cpview::cpu::buildCPULogic()
    _internals.push_back(alu.vout());
    _internals.push_back(pc);
    _internals.push_back(sp);
-   _internals.push_back(t);
+   _internals.push_back(t1);
+   _internals.push_back(t2);
    _internals.push_back(x);
    _internals.push_back(y);
    _internals.push_back(a);

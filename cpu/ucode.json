@@ -195,9 +195,9 @@
       "opcode": "0x10",
       "description": "load A with value from address",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t, srcat=alu, func=r, busrd, clock=[a,n,z]",
+        "addr=t1, srcat=alu, func=r, busrd, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -208,9 +208,9 @@
       "opcode": "0x11",
       "description": "load A with value from [sp+offset]",
       "ucode": [
-        "alul=0, func=l, srcat=alu, clock=[th]",
+        "alul=0, func=l, srcat=alu, clock=[th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=sp, srcat=alu, addroff=t, func=r, busrd, clock=[a,n,z]",
+        "addr=sp, srcat=alu, addroff=t1, func=r, busrd, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -221,9 +221,9 @@
       "opcode": "0x12",
       "description": "load A with value from address 1000+X",
       "ucode": [
-        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=t, addroff=x, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=t1, addroff=x, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -234,9 +234,9 @@
       "opcode": "0x13",
       "description": "load A with value from address 1000+Y",
       "ucode": [
-        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=t, addroff=y, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=t1, addroff=y, busrd, func=r, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -259,9 +259,9 @@
       "opcode": "0x15",
       "description": "load A with value from address",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t, srcat=alu, func=r, busrd, clock=[a,n,z]",
+        "addr=t1, srcat=alu, func=r, busrd, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -271,9 +271,9 @@
       "opcode": "0x70",
       "description": "load effective address X=<offset>+X",
       "ucode": [
-        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=x, addroff=t, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
+        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
         "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
       ]
     },
@@ -283,9 +283,9 @@
       "opcode": "0x78",
       "description": "load effective address Y=<offset>+Y",
       "ucode": [
-        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=y, addroff=t, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
+        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
         "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
       ]
     },
@@ -296,9 +296,9 @@
       "opcode": "0x7F",
       "description": "exchange X and Y registers",
       "ucode": [
-        "addr=y, clock=[th,tl]",
+        "addr=y, clock=[th1,tl]",
         "addr=x, clock=[yh,yl]",
-        "addr=t, clock=[xh,xl]",
+        "addr=t1, clock=[xh,xl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -388,8 +388,8 @@
       "op1": "16",
       "description": "jmp to address",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th,tl,pch]",
-        "addr=t, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pch]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pcl]",
         "addr=pc, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
       ]
     },
@@ -399,10 +399,10 @@
       "op1": "[16]",
       "description": "jmp to indirect address",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
-        "addr=t, addrinc=1, busrd, srcpc=bus, clock=[pch]",
-        "addr=t, addrinc=1, busrd, srcpc=bus, clock=[pcl]",
+        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pch]",
+        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -412,11 +412,11 @@
       "op1": "16",
       "description": "jump to subroutine",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[th,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[th1,pch,pcl]",
         "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[tl,pch,pcl]",
         "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
         "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
-        "addr=t, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
+        "addr=t1, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
       ]
     },
     {

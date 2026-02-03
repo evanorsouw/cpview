@@ -136,7 +136,8 @@ namespace cpview
       sim::wire enclkyh() const { return getUCodeWire("clkyh"); }
       sim::wire enclkyl() const { return getUCodeWire("clkyl"); }
       sim::wire enclka() const { return getUCodeWire("clka"); }
-      sim::wire enclkth() const { return getUCodeWire("clkth"); }
+      sim::wire enclkth1() const { return getUCodeWire("clkth1"); }
+      sim::wire enclkth2() const { return getUCodeWire("clkth2"); }
       sim::wire enclktl() const { return getUCodeWire("clktl"); }
       sim::wire enclkz() const { return getUCodeWire("clkz"); }
       sim::wire enclkn() const { return getUCodeWire("clkn"); }

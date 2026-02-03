@@ -115,7 +115,8 @@ void runCPU()
    cpu.x().exportas("Y");
    cpu.y().exportas("X");
    cpu.a().exportas("A");
-   cpu.t().exportas("T");
+   cpu.t1().exportas("T1");
+   cpu.t2().exportas("T2");
    cpu.flags().exportas("flags");
    cpu.irq().exportas("irq");
    cpu.clk().exportas("clk");
@@ -170,7 +171,8 @@ void runCPU()
          << " X:" << std::setw(4) << ds_get_X()
          << " Y:" << std::setw(4) << ds_get_Y()
          << " A:" << std::setw(2) << ds_get_A()
-         << " T:" << std::setw(4) << ds_get_T()
+         << " T1:" << std::setw(4) << ds_get_T1()
+         << " T2:" << std::setw(4) << ds_get_T2()
          << " flags:"
          << ((ds_get_flags() & 0b100000) ? "E" : "-")
          << ((ds_get_flags() & 0b010000) ? "I" : "-")
@@ -205,7 +207,8 @@ void runCPU()
          << " X:" << ashex(cpu.x())
          << " Y:" << ashex(cpu.y())
          << " A:" << ashex(cpu.a())
-         << " T:" << ashex(cpu.t())
+         << " T1:" << ashex(cpu.t1())
+         << " T2:" << ashex(cpu.t2())
          << " flags:"
          << (cpu.flags()[5].state().isLogicHigh() ? "E" : (cpu.flags()[5].state().isLogicLow() ? "-" : "?"))
          << (cpu.flags()[4].state().isLogicHigh() ? "I" : (cpu.flags()[4].state().isLogicLow() ? "-" : "?"))

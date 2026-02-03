@@ -28,7 +28,8 @@ namespace cpview
          VOUT,
          PC,
          SP,
-         T,
+         T1,
+         T2,
          X,
          Y,
          A,
@@ -80,7 +81,8 @@ namespace cpview
       sim::vector vout() const { return _internals[internal::VOUT]; }
       sim::vector pc() const { return _internals[internal::PC]; }
       sim::vector sp() const { return _internals[internal::SP]; }
-      sim::vector t() const { return _internals[internal::T]; }
+      sim::vector t1() const { return _internals[internal::T1]; }
+      sim::vector t2() const { return _internals[internal::T2]; }
       sim::vector x() const { return _internals[internal::X]; }
       sim::vector y() const { return _internals[internal::Y]; }
       sim::vector a() const { return _internals[internal::A]; }
