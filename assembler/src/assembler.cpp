@@ -78,9 +78,9 @@ uint64_t assembler::Assembler::disassemble(const Section& section, uint64_t addr
 void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, uint64_t pc, std::ostream& dst)
 {
    std::vector<std::string> fixedmappings = { "x","[x]","[-x]","[x+]","y","[y]","[-y]","[y+]","a","f","sp","all" };
-   auto it = std::find_if(fixedmappings.begin(), fixedmappings.end(), [&](const std::string &s) {
+   auto it = std::find_if(fixedmappings.begin(), fixedmappings.end(), [&](const std::string& s) {
       return shared::iequals(s, operand);
-   });
+      });
    if (it != fixedmappings.end())
    {
       dst << shared::toupper(operand);
@@ -123,15 +123,15 @@ void Assembler::disassemble(const std::string& operand, uint8_t o1, uint8_t o2, 
       dst << "$" << std::setw(4) << address;
       return;
    }
-   if (shared::iequals(operand, "pc+8"))
+   if (shared::iequals(operand, "[pc+8]"))
    {
       auto offset = (int8_t)o1;
-      dst << "PC" << (offset >= 0 ? "+" : "") << std::dec << (int)offset;
+      dst << "[PC" << (offset >= 0 ? "+" : "") << std::dec << (int)offset << "]";
       return;
    }
-   if (shared::iequals(operand, "sp+8"))
+   if (shared::iequals(operand, "[sp+8]"))
    {
-      dst << "SP+" << std::setw(2) << (int32_t)o1;
+      dst << "[SP+" << std::dec << (int32_t)o1 << "]";
       return;
    }
    if (shared::iequals(operand, "16+x"))
@@ -155,7 +155,14 @@ bool Assembler::error(std::string msg)
 bool Assembler::parseEOL()
 {
    if (!_tok->match("\n") && !_tok->isEof())
-      return error("expected eol-of-line");
+   {
+      std::string next;
+      while (!std::isspace(_tok->head()))
+      {
+         next += _tok->next();
+      }
+      return error("unexpected characters: '" + next + "', expected eol-of-line");
+   }
    return true;
 }
 
@@ -370,37 +377,10 @@ bool Assembler::parseOperand(operand& op)
       }
       return true;
    }
-   if (_tok->trymatch("SP") || _tok->trymatch("PC"))
+   if (_tok->match("SP"))
    {
-      _tok->identifier(op.type);
-      op.type = shared::toupper(op.type);
-
-      auto negate = false;
-      if (!_tok->match("+"))
-      {
-         if (!_tok->match("-"))
-         {
-            op.value = 0;
-            return true;
-         }
-         negate = true;
-      }
-      int64_t value;
-      if (!parseExpression(value))
-         return false;
-      if (negate)
-         value = -value;
-
-      if (op.type == "SP")
-      {
-         if (!inRange(value, 0, 255))
-            return error("offset='" + std::to_string(value) + "' out of range [0,255]");
-      }
-      else if (!inRange(value, -128, 127))
-         return error("offset='" + std::to_string(value) + "' out of range [-128,127]");
-
-      op.type += "+8";
-      op.value = (uint16_t)value;
+      op.type = "SP";
+      op.value = 0;
       return true;
    }
    if (_tok->match("X"))
@@ -457,6 +437,43 @@ bool Assembler::parseOperand(operand& op)
          }
          else
             break;
+         if (!_tok->match("]"))
+            return error("']' expected");
+         return true;
+      }
+      if (_tok->trymatch("SP") || _tok->trymatch("PC"))
+      {
+         std::string regname;
+         _tok->identifier(regname);
+         regname = shared::toupper(regname);
+
+         auto negate = false;
+         if (!_tok->match("+"))
+         {
+            if (!_tok->match("-"))
+               return error("'+' or '-' expected after " + regname);
+            negate = true;
+         }
+         int64_t offset;
+         if (!parseExpression(offset))
+            return false;
+         if (negate)
+            offset = -offset;
+
+         if (regname == "SP")
+         {
+            if (!inRange(offset, 0, 255))
+               return error("offset='" + std::to_string(offset) + "' out of range [0,255]");
+            op.type = "[SP+8]";
+         }
+         else
+         {
+            if (!inRange(offset, -128, 127))
+               return error("offset='" + std::to_string(offset) + "' out of range [-128,127]");
+            op.type = "[PC+8]";
+         }
+         op.value = (uint16_t)offset;
+
          if (!_tok->match("]"))
             return error("']' expected");
          return true;
@@ -521,7 +538,7 @@ bool Assembler::parseOperand(operand& op)
 
 bool Assembler::addOperandBytes(const std::string& type, const operand& parsed)
 {
-   if (shared::iequals(type, "pc+8"))
+   if (shared::iequals(type, "[pc+8]"))
    {
       int64_t pc;
       currentAddress(pc);
@@ -530,6 +547,8 @@ bool Assembler::addOperandBytes(const std::string& type, const operand& parsed)
          return error("offset exceed 1 byte range [-128,127]");
       return addByte((uint8_t)offset);
    }
+   if (shared::iequals(type, "[sp+8]"))
+      return addByte((uint8_t)parsed.value);
    if (shared::iequals(type, "pcrel"))
    {
       int64_t pc;
@@ -911,7 +930,7 @@ bool Assembler::parsePrimaryAddress(int64_t& value)
 }
 
 bool Assembler::parseNonXYIdentifier(int64_t& value)
-{ 
+{
    std::string id;
    if (!_tok->tryidentifier(id))
       return false;

@@ -19,7 +19,7 @@ TEST(mov_tests, mov_pc_a_cycles)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov pc+0,a
+      mov [pc+0],a
    )");
 
    // assert
@@ -39,7 +39,7 @@ TEST(mov_tests, mov_pc_a)
       .org $1000
       mov sp,#$0800
       mov a,#$42
-      mov pc+5,a
+      mov [pc+5],a
    )");
 
    // assert
@@ -60,7 +60,7 @@ TEST(mov_tests, mov_pc_a_min_offset)
       .org $1000
       mov sp,#$0800
       mov a,#$23
-      mov pc-128,a
+      mov [pc-128],a
    )");
 
    // assert
@@ -81,7 +81,7 @@ TEST(mov_tests, mov_pc_a_max_offset)
       .org $1000
       mov sp,#$0800
       mov a,#$9F
-      mov pc+127,a
+      mov [pc+127],a
    )");
 
    // assert
@@ -106,7 +106,7 @@ TEST(mov_tests, mov_pc_a_no_sideeffects)
       mov a,#$ff
       psh a
       pop f
-      mov pc+10,a
+      mov [pc+10],a
    )");
 
    // assert

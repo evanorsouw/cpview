@@ -204,13 +204,12 @@
     {
       "mnemonic": "mov",
       "op1": "a",
-      "op2": "sp+8",
+      "op2": "[sp+8]",
       "opcode": "0x11",
-      "description": "load A with value from [sp+offset]",
+      "description": "load A with value from stackframe",
       "ucode": [
-        "alul=0, func=l, srcat=alu, clock=[th1]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=sp, srcat=alu, addroff=t1, func=r, busrd, clock=[a,n,z]",
+        "addr=sp, srcat=alu, addroff=tlu, func=r, busrd, clock=[a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -243,7 +242,7 @@
     {
       "mnemonic": "mov",
       "op1": "a",
-      "op2": "pc+8",
+      "op2": "[pc+8]",
       "opcode": "0x14",
       "description": "load A with value from address PC + 8bit signed offset",
       "ucode": [
@@ -404,7 +403,7 @@
     },
     {
       "mnemonic": "mov",
-      "op1": "SP+8",
+      "op1": "[SP+8]",
       "op2": "a",
       "opcode": "0x21",
       "description": "write a to address",
@@ -442,7 +441,7 @@
     },
     {
       "mnemonic": "mov",
-      "op1": "PC+8",
+      "op1": "[PC+8]",
       "op2": "a",
       "opcode": "0x24",
       "description": "write a to PC + signed offset",
@@ -606,7 +605,7 @@
     {
       "mnemonic": "mov",
       "op1": "X",
-      "op2": "SP+8",
+      "op2": "[SP+8]",
       "opcode": "0x31",
       "description": "load X with the 16bit value relative to the SP",
       "ucode": [

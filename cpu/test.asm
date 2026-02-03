@@ -14,16 +14,19 @@
 
    .org RESET_VECTOR
       mov sp,#$800
-      jsr $5678
-      mov A,#10
+      mov a,#1
+      psh a
+      mov a,#2
+      psh a
+      mov a,#3
+      psh a
+      mov a,#4
+      psh a
+      mov x,[sp+0]
+      mov a,[sp+1]
+      mov a,[sp+2]
       nop
       nop
-
-.org $5678
-   mov a, #$34
-   psh a
-   mov x,SP+1
-   ret
 
    .org $1040
 vecs:

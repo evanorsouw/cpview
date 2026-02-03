@@ -19,11 +19,11 @@ TEST(mov_tests, mov_a_sp_cycles)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov a,sp+23
+      mov a,[sp+23]
    )");
 
    // assert
-   EXPECT_EQ(cycles, 4);
+   EXPECT_EQ(cycles, 3);
 }
 
 TEST(mov_tests, mov_a_sp)
@@ -40,7 +40,7 @@ TEST(mov_tests, mov_a_sp)
       .word 0x1000
       .org $1000
       mov sp,#$800
-      mov a,sp+0xF0
+      mov a,[sp+0xF0]
    )");
 
    // assert
@@ -61,7 +61,7 @@ TEST(mov_tests, mov_a_sp_zero)
       .word 0x1000
       .org $1000
       mov sp,#$800
-      mov a,sp+0xF0
+      mov a,[sp+0xF0]
    )");
 
    // assert
@@ -82,7 +82,7 @@ TEST(mov_tests, mov_a_sp_negative)
       .word 0x1000
       .org $1000
       mov sp,#$800
-      mov a,sp+0xF0
+      mov a,[sp+0xF0]
    )");
 
    // assert

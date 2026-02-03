@@ -19,7 +19,7 @@ TEST(mov_tests, mov_a_pc_cycles)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov a,pc+23
+      mov a,[pc+23]
    )");
 
    // assert
@@ -40,7 +40,7 @@ TEST(mov_tests, mov_a_pc)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov a,pc+0x20
+      mov a,[pc+0x20]
    )");
 
    // assert
@@ -60,7 +60,7 @@ TEST(mov_tests, mov_a_pc_zero)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov a,pc+0x7F
+      mov a,[pc+0x7F]
    )");
 
    // assert
@@ -80,7 +80,7 @@ TEST(mov_tests, mov_a_pc_negative)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov a,pc-0x80
+      mov a,[pc-0x80]
    )");
 
    // assert
