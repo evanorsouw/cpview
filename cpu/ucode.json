@@ -441,6 +441,21 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "[16]",
+      "op2": "a",
+      "opcode": "0x25",
+      "description": "write a to indirect address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "inc",
       "op1": "16+X",
       "opcode": "0x2E",
