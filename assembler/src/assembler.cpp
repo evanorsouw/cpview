@@ -443,7 +443,7 @@ bool Assembler::parseOperand(operand& op)
             return error("']' expected");
          return true;
       }
-      while (_tok->trymatch("-"))
+      while (_tok->match("-"))
       {
          auto pos = _tok->save();
          if (_tok->match("X"))

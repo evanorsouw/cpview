@@ -1,5 +1,5 @@
 
-   RESET_VECTOR = 0x1000
+   RESET_VECTOR = 0x1005
    IRQ_VECTOR = 0x1100
    ILLEGAL_VECTOR = 0x1200
 
@@ -13,8 +13,8 @@
    .word ILLEGAL_VECTOR
 
    .org RESET_VECTOR
-   mov x,#data+5
-   mov a,[x+]
+   mov x,#0
+   mov a,[-x]
    nop
    nop
    nop
