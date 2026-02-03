@@ -13,12 +13,17 @@
    .word ILLEGAL_VECTOR
 
    .org RESET_VECTOR
-      mov sp,#$0800
-      mov a,#$9F
-      mov sp+255,a
+      mov sp,#$800
+      jsr $5678
+      mov A,#10
       nop
       nop
 
+.org $5678
+   mov a, #$34
+   psh a
+   mov x,SP+1
+   ret
 
    .org $1040
 vecs:
@@ -36,3 +41,4 @@ data:
    .byte 0x81
    nop
    reti
+

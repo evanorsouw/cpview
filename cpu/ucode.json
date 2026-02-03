@@ -442,6 +442,18 @@
     },
     {
       "mnemonic": "mov",
+      "op1": "PC+8",
+      "op2": "a",
+      "opcode": "0x24",
+      "description": "write a to PC + signed offset",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
       "op1": "[16]",
       "op2": "a",
       "opcode": "0x25",
@@ -486,6 +498,72 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "[x]",
+      "op2": "a",
+      "opcode": "0x28",
+      "description": "write a to address in X",
+      "ucode": [
+        "addr=x, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[y]",
+      "op2": "a",
+      "opcode": "0x29",
+      "description": "write a to address in Y",
+      "ucode": [
+        "addr=y, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[x+]",
+      "op2": "a",
+      "opcode": "0x2A",
+      "description": "write a to address in X and increment X",
+      "ucode": [
+        "addr=x, addrinc=1, buswr, alul=a, func=l, aluoe, clock=[xh,xl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[y+]",
+      "op2": "a",
+      "opcode": "0x2B",
+      "description": "write a to address in Y and increment Y",
+      "ucode": [
+        "addr=y, addrinc=1, buswr, alul=a, func=l, aluoe, clock=[yh,yl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[-x]",
+      "op2": "a",
+      "opcode": "0x2C",
+      "description": "decrement X then write a to address in X",
+      "ucode": [
+        "addr=x, addrinc=-1, addroff=ujmp, ujmp=-1, buswr, alul=a, func=l, aluoe, clock=[xh,xl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[-y]",
+      "op2": "a",
+      "opcode": "0x2D",
+      "description": "decrement Y then write a to address in Y",
+      "ucode": [
+        "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, buswr, alul=a, func=l, aluoe, clock=[yh,yl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "inc",
       "op1": "16+X",
       "opcode": "0x2E",
@@ -509,6 +587,33 @@
         "addr=t1, addroff=y, busrd, alul=1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
         "addr=t1, addroff=y, buswr, alul=th2, func=l, aluoe",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "16",
+      "opcode": "0x30",
+      "description": "load X with the 16bit value from an address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcxy=bus, clock=[th1,tl,xh]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "SP+8",
+      "opcode": "0x31",
+      "description": "load X with the 16bit value relative to the SP",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=SP, addroff=tlu, srcnext=ea, addrinc=1, busrd, srcxy=bus, clock=[xh,th1,tl]",
+        "addr=T1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
       ]
     },
     {
