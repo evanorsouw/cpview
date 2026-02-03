@@ -415,6 +415,32 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "16+x",
+      "op2": "a",
+      "opcode": "0x22",
+      "description": "write a to address+X",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "16+y",
+      "op2": "a",
+      "opcode": "0x23",
+      "description": "write a to address+Y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, buswr, alul=a, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "inc",
       "op1": "16+X",
       "opcode": "0x2E",
