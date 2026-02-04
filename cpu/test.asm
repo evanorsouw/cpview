@@ -1,5 +1,5 @@
 
-   RESET_VECTOR = 0x1005
+   RESET_VECTOR = 0x1000
    IRQ_VECTOR = 0x1100
    ILLEGAL_VECTOR = 0x1200
 
@@ -12,21 +12,12 @@
    .org $FFFA
    .word ILLEGAL_VECTOR
 
+   .org RESET_VECTOR-4
+   .word $1234
+
    .org RESET_VECTOR
-      mov sp,#$800
-      mov a,#1
-      psh a
-      mov a,#2
-      psh a
-      mov a,#3
-      psh a
-      mov a,#4
-      psh a
-      mov x,[sp+0]
-      mov a,[sp+1]
-      mov a,[sp+2]
-      nop
-      nop
+      mov X,[pc-6]
+      mov X,vecs+Y
 
    .org $1040
 vecs:

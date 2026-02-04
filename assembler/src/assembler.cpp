@@ -239,7 +239,7 @@ bool Assembler::parseOrgDirective()
    if (!parseExpression(value))
       return false;
 
-   if (!inRange(value, 0, 0xFFFF))
+   if (_pass ==2 && !inRange(value, 0, 0xFFFF))
       return error("origin='" + std::to_string(value) + "' must be in range [0x0000, 0xFFFF]");
 
    addSection(value);

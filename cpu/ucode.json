@@ -616,6 +616,65 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "16+y",
+      "opcode": "0x33",
+      "description": "load X with the 16bit value from address $1000+Y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcxy=bus, clock=[th1,tl,xh]",
+        "addr=t1, addroff=y, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "[pc+8]",
+      "opcode": "0x34",
+      "description": "load X with the 16bit value relative to PC",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, addrinc=1, busrd, srcnext=ea, srcat=nxt, srcxy=bus, clock=[th1,tl,xh]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "[16]",
+      "opcode": "0x35",
+      "description": "load X with the 16bit value from an indirect address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, addrinc=1, busrd, srcxy=bus, clock=[th1,tl,xh]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "X",
+      "op2": "[16+y]",
+      "opcode": "0x36",
+      "description": "load X with the 16bit value from a Y-indexed indirect address",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, addrinc=1, busrd, srcxy=bus, clock=[th1,tl,xh]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
       "mnemonic": "dec",
       "op1": "16+X",
       "opcode": "0x3E",
