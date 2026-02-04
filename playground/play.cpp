@@ -239,7 +239,7 @@ void runCPU()
          irq = (cpu.cycles().getvalue<int>().value() % 38 < 3) ? wirestate::low() : wirestate::high();
       }
       sys.stepRisingEdges(clk);
-      //sys.step(1);~
+      //sys.step(1);
    }
 #endif
 }

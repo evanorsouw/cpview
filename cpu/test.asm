@@ -16,10 +16,7 @@
    .word $1234
 
    .org RESET_VECTOR
-      mov y,#0xFFFA
-      mov x,#$2345
-      mov [Y],X
-      nop
+      mov y,$fffa
 
    .org $1040
 vecs:

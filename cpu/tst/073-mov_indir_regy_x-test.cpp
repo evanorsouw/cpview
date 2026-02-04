@@ -8,7 +8,7 @@
 
 using namespace cpview;
 
-TEST(mov_tests, mov_y_x_cycles)
+TEST(mov_tests, mov_indir_regy_x_cycles)
 {
    // arrange
    auto cpu = createCPU();
@@ -26,7 +26,7 @@ TEST(mov_tests, mov_y_x_cycles)
    EXPECT_EQ(cycles, 3);
 }
 
-TEST(mov_tests, mov_y_x)
+TEST(mov_tests, mov_indir_regy_x)
 {
    // arrange
    auto cpu = createCPU();
@@ -47,7 +47,7 @@ TEST(mov_tests, mov_y_x)
    EXPECT_EQ(ram.getword(0x2001), 0x34);
 }
 
-TEST(mov_tests, mov_y_x_no_sideeffects)
+TEST(mov_tests, mov_indir_regy_x_no_sideeffects)
 {
    // arrange
    auto cpu = createCPU();
