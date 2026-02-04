@@ -16,7 +16,8 @@
    .word $1234
 
    .org RESET_VECTOR
-      jmp [$FFFA]
+      mov x,#0x10
+      clr $1040+x
       nop
 
    .org $1040

@@ -675,6 +675,54 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "x",
+      "op2": "[x]",
+      "opcode": 56,
+      "description": "load X with the 16bit value from the address in X",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, srcxy=bus, srcat=nxt, clock=[xh,th1,tl]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "x",
+      "op2": "[y]",
+      "opcode": 57,
+      "description": "load X with the 16bit value from the address in Y",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, srcxy=bus, srcat=nxt, clock=[xh,th1,tl]",
+        "addr=t1, busrd, srcxy=bus, clock=[xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "clr",
+      "op1": "16+x",
+      "opcode": 58,
+      "description": "clear the byte addressed by 16 bit address + x",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, buswr, alul=0, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "clr",
+      "op1": "16+y",
+      "opcode": 60,
+      "description": "clear the byte addressed by 16 bit address + y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, buswr, alul=0, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "dec",
       "op1": "16+X",
       "opcode": 62,
