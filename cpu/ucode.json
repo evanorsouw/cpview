@@ -660,26 +660,10 @@
     },
     {
       "mnemonic": "mov",
-      "op1": "X",
-      "op2": "[16+y]",
-      "opcode": 55,
-      "description": "load X with the 16bit value from a Y-indexed indirect address",
-      "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
-        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
-        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
-        "addr=t2, addrinc=1, busrd, srcxy=bus, clock=[th1,tl,xh]",
-        "addr=t1, busrd, srcxy=bus, clock=[xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
-      ]
-    },
-    {
-      "mnemonic": "mov",
       "op1": "x",
       "op2": "[x]",
       "opcode": 56,
-      "description": "load X with the 16bit value from the address in X",
+      "description": "X<=[X], Z<=X==0",
       "ucode": [
         "addr=x, addrinc=1, busrd, srcxy=bus, srcat=nxt, clock=[xh,th1,tl]",
         "addr=t1, busrd, srcxy=bus, clock=[xl]",
@@ -691,7 +675,7 @@
       "op1": "x",
       "op2": "[y]",
       "opcode": 57,
-      "description": "load X with the 16bit value from the address in Y",
+      "description": "X<=[Y], Z=X==0",
       "ucode": [
         "addr=y, addrinc=1, busrd, srcxy=bus, srcat=nxt, clock=[xh,th1,tl]",
         "addr=t1, busrd, srcxy=bus, clock=[xl]",
@@ -745,6 +729,88 @@
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
         "addr=t1, addroff=y, busrd, alul=-1, func=adc, carry=0, srct2=alu, clock=[th2,n,z]",
         "addr=t1, addroff=y, buswr, alul=th2, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "16",
+      "op2": "X",
+      "opcode": 64,
+      "description": "[address]<=hi(X), [address+1]<=lo(X)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=0, buswr, alul=xh, func=l, aluoe",
+        "addr=t1, addroff=ujmp, ujmp=1, buswr, alul=xl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[SP+8]",
+      "op2": "X",
+      "opcode": 65,
+      "description": "[SP+<offset>]<=hi(X), [SP+<offset>+1]<=lo(X)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addrinc=1, addroff=tlu, srcnext=ea, buswr, alul=xh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=xl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "16+y",
+      "op2": "X",
+      "opcode": 67,
+      "description": "[address+Y]<=hi(X), [address+Y+1]<=lo(X)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, srcnext=ea, buswr, alul=xh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=xl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[PC+8]",
+      "op2": "X",
+      "opcode": 68,
+      "description": "[PC+<offset>]<=hi(X), [PC+<offset>+1]<=lo(X)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, addrinc=1, srcnext=ea, buswr, alul=xh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=xl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[16]",
+      "op2": "X",
+      "opcode": 69,
+      "description": "[[address]]<=hi(X), [[address]+1]<=lo(X)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, buswr, alul=xh, func=l, aluoe",
+        "addr=t2, addroff=ujmp, ujmp=1, buswr, alul=xl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[Y]",
+      "op2": "X",
+      "opcode": 73,
+      "description": "[Y]<=lo(X), [Y+1]<=hi(X)",
+      "ucode": [
+        "addr=y, buswr, alul=xh, func=l, aluoe",
+        "addr=y, addroff=ujmp, ujmp=1, buswr, alul=xl, func=l, aluoe",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },

@@ -1,7 +1,7 @@
 
    RESET_VECTOR = 0x1000
    IRQ_VECTOR = 0x1100
-   ILLEGAL_VECTOR = 0x1200
+   ILLEGAL_VECTOR = 0x1203
 
    .org $FFFE
    .word RESET_VECTOR
@@ -16,8 +16,9 @@
    .word $1234
 
    .org RESET_VECTOR
-      mov x,#0x10
-      clr $1040+x
+      mov y,#0xFFFA
+      mov x,#$2345
+      mov [Y],X
       nop
 
    .org $1040
