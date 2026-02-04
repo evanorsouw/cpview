@@ -16,8 +16,8 @@
    .word $1234
 
    .org RESET_VECTOR
-      mov X,[pc-6]
-      mov X,vecs+Y
+      jmp [$FFFA]
+      nop
 
    .org $1040
 vecs:

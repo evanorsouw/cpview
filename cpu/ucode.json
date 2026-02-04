@@ -836,8 +836,8 @@
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
-        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pch]",
-        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pcl]",
+        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pch,th1,tl]",
+        "addr=t1, busrd, srcpc=bus, clock=[pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
