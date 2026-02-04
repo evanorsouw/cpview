@@ -921,6 +921,88 @@
       ]
     },
     {
+      "mnemonic": "mov",
+      "op1": "16",
+      "op2": "Y",
+      "opcode": 96,
+      "description": "[address]<=hi(Y), [address+1]<=lo(Y)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=0, buswr, alul=yh, func=l, aluoe",
+        "addr=t1, addroff=ujmp, ujmp=1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[SP+8]",
+      "op2": "Y",
+      "opcode": 97,
+      "description": "[SP+<offset>]<=hi(Y), [SP+<offset>+1]<=lo(Y)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addrinc=1, addroff=tlu, srcnext=ea, buswr, alul=yh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "16+X",
+      "op2": "Y",
+      "opcode": 98,
+      "description": "[address+X]<=hi(Y), [address+X+1]<=lo(Y)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, addrinc=1, srcnext=ea, buswr, alul=yh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[PC+8]",
+      "op2": "y",
+      "opcode": 100,
+      "description": "[PC+<offset>]<=hi(Y), [PC+<offset>+1]<=lo(Y)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, addrinc=1, srcnext=ea, buswr, alul=yh, func=l, aluoe, clock=[th1,tl]",
+        "addr=t1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[16]",
+      "op2": "Y",
+      "opcode": 101,
+      "description": "[[address]]<=hi(Y), [[address]+1]<=lo(Y)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, buswr, alul=yh, func=l, aluoe",
+        "addr=t2, addroff=ujmp, ujmp=1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "mov",
+      "op1": "[X]",
+      "op2": "Y",
+      "opcode": 104,
+      "description": "[X]<=lo(Y), [X+1]<=hi(Y)",
+      "ucode": [
+        "addr=x, buswr, alul=yh, func=l, aluoe",
+        "addr=x, addroff=ujmp, ujmp=1, buswr, alul=yl, func=l, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "leax",
       "op1": "16+X",
       "opcode": 112,
