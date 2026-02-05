@@ -8,7 +8,7 @@
 
 using namespace cpview;
 
-TEST(lea_tests, leax_cycles)
+TEST(lea_tests, leay_dir_y_cycles)
 {
    // arrange
    auto cpu = createCPU();
@@ -19,14 +19,14 @@ TEST(lea_tests, leax_cycles)
       .org $FFFE
       .word 0x1000
       .org $1000
-      leax $1234+x
+      leay $1234+y
    )");
 
    // assert
    EXPECT_EQ(cycles, 4);
 }
 
-TEST(lea_tests, leax)
+TEST(lea_tests, leay_dir_y)
 {
    // arrange
    auto cpu = createCPU();
@@ -37,35 +37,36 @@ TEST(lea_tests, leax)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov x,#$0100
-      leax $1234+x
-   )");
-
-   // assert
-   verifyRegisters(cpu, 0x1006, -1, -1, 0x1334, -1, FLAGS_NONE);
-}
-
-TEST(lea_tests, leax_zero)
-{
-   // arrange
-   auto cpu = createCPU();
-   sim::memory ram(cpu.system(), 16, 8);
-
-   // act
-   executeTillEnd(cpu, ram, R"(
-      .org $FFFE
-      .word 0x1000
-      .org $1000
-      mov x,#$EDCC
-      leax $1234+x
+      mov y,#$0100
+      leay $1234+y
       nop
    )");
 
    // assert
-   verifyRegisters(cpu, 0x1007, -1, -1, 0x0000, -1, FLAGS_Z);
+   verifyRegisters(cpu, 0x1007, -1, -1, -1, 0x1334, FLAGS_NONE);
 }
 
-TEST(lea_tests, leax_no_sideeffects)
+TEST(lea_tests, leay_dir_y_zero)
+{
+   // arrange
+   auto cpu = createCPU();
+   sim::memory ram(cpu.system(), 16, 8);
+
+   // act
+   executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word 0x1000
+      .org $1000
+      mov y,#$EDCC
+      leay $1234+y
+      nop
+   )");
+
+   // assert
+   verifyRegisters(cpu, 0x1007, -1, -1, -1, 0x0000, FLAGS_Z);
+}
+
+TEST(lea_tests, leay_dir_y_no_sideeffects)
 {
    // arrange
    auto cpu = createCPU();
@@ -82,11 +83,11 @@ TEST(lea_tests, leax_no_sideeffects)
       mov a,#$ff
       psh a
       pop f
-      leax $1000+x
+      leay $1000+y
       nop
    )");
 
    // assert
-   verifyRegisters(cpu, 0x1011, 0x0102, 0xFF, 0x1405, 0x0607, FLAGS_EVCN);
+   verifyRegisters(cpu, 0x1011, 0x0102, 0xFF, 0x0405, 0x1607, FLAGS_EVCN);
 }
 

@@ -1006,7 +1006,7 @@
       "mnemonic": "leax",
       "op1": "16+X",
       "opcode": 112,
-      "description": "load effective address X=<offset>+X",
+      "description": "X<=<address>+X, Z<=X==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
@@ -1015,14 +1015,82 @@
       ]
     },
     {
+      "mnemonic": "leax",
+      "op1": "16+Y",
+      "opcode": 113,
+      "description": "X<=<address>+Y, Z<=X==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "leax",
+      "op1": "[SP+8]",
+      "opcode": 114,
+      "description": "X<=SP+<offset>, Z<=X==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "leax",
+      "op1": "[PC+8]",
+      "opcode": 115,
+      "description": "X<=PC+<offset>, Z<=X==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
       "mnemonic": "leay",
-      "op1": "16+y",
+      "op1": "16+X",
       "opcode": 120,
-      "description": "load effective address Y=<offset>+Y",
+      "description": "Y<=address+X, Z<=Y==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "leay",
+      "op1": "16+Y",
+      "opcode": 121,
+      "description": "Y<=<address>+Y, Z<=Y==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
         "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "leay",
+      "op1": "[SP+8]",
+      "opcode": 122,
+      "description": "X<=SP+<offset>, Z<=Y==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
+        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+      ]
+    },
+    {
+      "mnemonic": "leay",
+      "op1": "[PC+8]",
+      "opcode": 123,
+      "description": "Y<=PC+<offset>, Z<=Y==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
         "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
       ]
     },
