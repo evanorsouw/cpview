@@ -97,6 +97,7 @@ TEST(adder_test, process_signed)
    verifyProcessOk(10, 12, 0, 22, 0, 0);
    verifyProcessOk(30, 20, 0, 50, 0, 1);
    verifyProcessOk(30, -20, 0, 10, 1, 0);
+   verifyProcessOk(31, 1, 0, 32, 0, 1);
 }
 
 static void verifyProcessUndefined(

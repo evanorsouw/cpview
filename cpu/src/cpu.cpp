@@ -73,7 +73,7 @@ void cpview::cpu::buildCPULogic()
    dff flge("E", clockenable(clk, _udecoder.enclke()), emux[0]);
 
    mux fmux("FMUX", _udecoder.srcf(), {
-      alu.q()[7].append(alu.cout()).append(low()),//).append(alu.vout()),
+      alu.q()[7].append(alu.cout()).append(alu.vout()),
       _databus.sub(1,3)
       });
    dff flgn("N", clockenable(clk, _udecoder.enclkn()), fmux[0]);
