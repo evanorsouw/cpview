@@ -1003,8 +1003,9 @@
       ]
     },
     {
-      "mnemonic": "leax",
-      "op1": "16+X",
+      "mnemonic": "lea",
+      "op1": "x",
+      "op2": "16+X",
       "opcode": 112,
       "description": "X<=<address>+X, Z<=X==0",
       "ucode": [
@@ -1015,8 +1016,9 @@
       ]
     },
     {
-      "mnemonic": "leax",
-      "op1": "16+Y",
+      "mnemonic": "lea",
+      "op1": "x",
+      "op2": "16+Y",
       "opcode": 113,
       "description": "X<=<address>+Y, Z<=X==0",
       "ucode": [
@@ -1027,8 +1029,9 @@
       ]
     },
     {
-      "mnemonic": "leax",
-      "op1": "[SP+8]",
+      "mnemonic": "lea",
+      "op1": "x",
+      "op2": "[SP+8]",
       "opcode": 114,
       "description": "X<=SP+<offset>, Z<=X==0",
       "ucode": [
@@ -1038,8 +1041,9 @@
       ]
     },
     {
-      "mnemonic": "leax",
-      "op1": "[PC+8]",
+      "mnemonic": "lea",
+      "op1": "x",
+      "op2": "[PC+8]",
       "opcode": 115,
       "description": "X<=PC+<offset>, Z<=X==0",
       "ucode": [
@@ -1049,8 +1053,9 @@
       ]
     },
     {
-      "mnemonic": "leay",
-      "op1": "16+X",
+      "mnemonic": "lea",
+      "op1": "y",
+      "op2": "16+X",
       "opcode": 120,
       "description": "Y<=address+X, Z<=Y==0",
       "ucode": [
@@ -1061,8 +1066,9 @@
       ]
     },
     {
-      "mnemonic": "leay",
-      "op1": "16+Y",
+      "mnemonic": "lea",
+      "op1": "y",
+      "op2": "16+Y",
       "opcode": 121,
       "description": "Y<=<address>+Y, Z<=Y==0",
       "ucode": [
@@ -1073,8 +1079,9 @@
       ]
     },
     {
-      "mnemonic": "leay",
-      "op1": "[SP+8]",
+      "mnemonic": "lea",
+      "op1": "y",
+      "op2": "[SP+8]",
       "opcode": 122,
       "description": "X<=SP+<offset>, Z<=Y==0",
       "ucode": [
@@ -1084,8 +1091,9 @@
       ]
     },
     {
-      "mnemonic": "leay",
-      "op1": "[PC+8]",
+      "mnemonic": "lea",
+      "op1": "y",
+      "op2": "[PC+8]",
       "opcode": 123,
       "description": "Y<=PC+<offset>, Z<=Y==0",
       "ucode": [

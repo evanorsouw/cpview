@@ -8,7 +8,7 @@
 
 using namespace cpview;
 
-TEST(lea_tests, leay_dir_y_cycles)
+TEST(lea_tests, lea_y_dir_x_cycles)
 {
    // arrange
    auto cpu = createCPU();
@@ -19,14 +19,14 @@ TEST(lea_tests, leay_dir_y_cycles)
       .org $FFFE
       .word 0x1000
       .org $1000
-      leay $1234+y
+      lea y,$1234+x
    )");
 
    // assert
    EXPECT_EQ(cycles, 4);
 }
 
-TEST(lea_tests, leay_dir_y)
+TEST(lea_tests, lea_y_dir_x)
 {
    // arrange
    auto cpu = createCPU();
@@ -37,16 +37,15 @@ TEST(lea_tests, leay_dir_y)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov y,#$0100
-      leay $1234+y
-      nop
+      mov x,#$0100
+      lea y,$1234+x
    )");
 
    // assert
-   verifyRegisters(cpu, 0x1007, -1, -1, -1, 0x1334, FLAGS_NONE);
+   verifyRegisters(cpu, 0x1006, -1, -1, -1, 0x1334, FLAGS_NONE);
 }
 
-TEST(lea_tests, leay_dir_y_zero)
+TEST(lea_tests, lea_y_dir_x_zero)
 {
    // arrange
    auto cpu = createCPU();
@@ -57,8 +56,8 @@ TEST(lea_tests, leay_dir_y_zero)
       .org $FFFE
       .word 0x1000
       .org $1000
-      mov y,#$EDCC
-      leay $1234+y
+      mov x,#$EDCC
+      lea y,$1234+x
       nop
    )");
 
@@ -66,7 +65,7 @@ TEST(lea_tests, leay_dir_y_zero)
    verifyRegisters(cpu, 0x1007, -1, -1, -1, 0x0000, FLAGS_Z);
 }
 
-TEST(lea_tests, leay_dir_y_no_sideeffects)
+TEST(lea_tests, lea_y_dir_x_no_sideeffects)
 {
    // arrange
    auto cpu = createCPU();
@@ -83,11 +82,11 @@ TEST(lea_tests, leay_dir_y_no_sideeffects)
       mov a,#$ff
       psh a
       pop f
-      leay $1000+y
+      lea y,$1000+x
       nop
    )");
 
    // assert
-   verifyRegisters(cpu, 0x1011, 0x0102, 0xFF, 0x0405, 0x1607, FLAGS_EVCN);
+   verifyRegisters(cpu, 0x1011, 0x0102, 0xFF, 0x0405, 0x1405, FLAGS_EVCN);
 }
 
