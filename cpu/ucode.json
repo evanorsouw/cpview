@@ -1639,6 +1639,180 @@
       ]
     },
 
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "16",
+      "opcode": 176,
+      "description": "A<=A^[address], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[sp+8]",
+      "opcode": 177,
+      "description": "A<=A^[SP+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "16+x",
+      "opcode": 178,
+      "description": "A<=A^[address+X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=a, func=xor, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "16+y",
+      "opcode": 179,
+      "description": "A<=A^[address+Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=a, func=xor, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[pc+8]",
+      "opcode": 180,
+      "description": "A<=A^[PC+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, busrd, alul=a, func=xor, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[16]",
+      "opcode": 181,
+      "description": "A<=A^[[address]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[16+x]",
+      "opcode": 182,
+      "description": "A<=A^[[address+X]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=x, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[16+y]",
+      "opcode": 183,
+      "description": "A<=A^[[address+Y]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[x]",
+      "opcode": 184,
+      "description": "A<=A^[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[y]",
+      "opcode": 185,
+      "description": "A<=A^[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, busrd, alul=a, func=xor, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[x+]",
+      "opcode": 186,
+      "description": "A<=A^[X], X<=X+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, alul=a, func=xor, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[y+]",
+      "opcode": 187,
+      "description": "A<=A^[Y], Y<=Y+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, alul=a, func=xor, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[-x]",
+      "opcode": 188,
+      "description": "X<=X-1, A<=A^[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=xor, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "[-y]",
+      "opcode": 189,
+      "description": "Y<=Y-1, A<=A^[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=xor, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
 
 
 
