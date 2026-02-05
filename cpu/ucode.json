@@ -1290,6 +1290,372 @@
       ]
     },
     {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "16",
+      "opcode": 144,
+      "description": "A<=A&[address]+C, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[sp+8]",
+      "opcode": 145,
+      "description": "A<=A&[SP+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "16+x",
+      "opcode": 146,
+      "description": "A<=A&[address+X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=a, func=and, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "16+y",
+      "opcode": 147,
+      "description": "A<=A&[address+Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=a, func=and, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[pc+8]",
+      "opcode": 148,
+      "description": "A<=A&[PC+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, busrd, alul=a, func=and, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[16]",
+      "opcode": 149,
+      "description": "A<=A&[[address]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[16+x]",
+      "opcode": 150,
+      "description": "A<=A&[[address+X]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=x, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[16+y]",
+      "opcode": 151,
+      "description": "A<=A&[[address+Y]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[x]",
+      "opcode": 152,
+      "description": "A<=A&[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[y]",
+      "opcode": 153,
+      "description": "A<=A&[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, busrd, alul=a, func=and, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[x+]",
+      "opcode": 154,
+      "description": "A<=A&[X], X<=X+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, alul=a, func=and, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[y+]",
+      "opcode": 155,
+      "description": "A<=A&[Y], Y<=Y+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, alul=a, func=and, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[-x]",
+      "opcode": 156,
+      "description": "X<=X-1, A<=A&[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=and, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "[-y]",
+      "opcode": 157,
+      "description": "Y<=Y-1, A<=A&[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=and, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "16",
+      "opcode": 160,
+      "description": "A<=A|[address], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[sp+8]",
+      "opcode": 161,
+      "description": "A<=A|[SP+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "16+x",
+      "opcode": 162,
+      "description": "A<=A|[address+X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=a, func=or, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "16+y",
+      "opcode": 163,
+      "description": "A<=A|[address+Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=a, func=or, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[pc+8]",
+      "opcode": 164,
+      "description": "A<=A|[PC+offset], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, busrd, alul=a, func=or, srcat=alu, srcf=alu, srcz=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[16]",
+      "opcode": 165,
+      "description": "A<=A|[[address]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[16+x]",
+      "opcode": 166,
+      "description": "A<=A|[[address+X]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=x, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[16+y]",
+      "opcode": 167,
+      "description": "A<=A|[[address+Y]], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[x]",
+      "opcode": 168,
+      "description": "A<=A|[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[y]",
+      "opcode": 169,
+      "description": "A<=A|[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, busrd, alul=a, func=or, srcat=alu, clock=[a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[x+]",
+      "opcode": 170,
+      "description": "A<=A|[X], X<=X+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, alul=a, func=or, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[y+]",
+      "opcode": 171,
+      "description": "A<=A|[Y], Y<=Y+1, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, alul=a, func=or, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[-x]",
+      "opcode": 172,
+      "description": "X<=X-1, A<=A|[X], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=x, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=or, srcat=alu, clock=[xh,xl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "[-y]",
+      "opcode": 173,
+      "description": "Y<=Y-1, A<=A|[Y], N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=or, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    {
       "mnemonic": "lsl",
       "opcode": 208,
       "op1": "a",
