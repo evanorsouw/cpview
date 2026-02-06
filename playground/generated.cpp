@@ -2,8 +2,8 @@
 #include <cstdint>
 #include <string>
 
-uint8_t wires1[365];
-uint8_t wires2[365];
+uint8_t wires1[364];
+uint8_t wires2[364];
 uint8_t* wiresnow = wires1;
 uint8_t* wiresnxt = wires2;
 static bool stable;
@@ -43,7 +43,7 @@ static inline void set(uint16_t idx, int state)
 
 static uint8_t mem13[512];
 static uint8_t mem14[8192];
-static uint8_t mem207[65536];
+static uint8_t mem206[65536];
 
 static void ds_step()
 {
@@ -65,13 +65,13 @@ static void ds_step()
       set(19,0);
       break;
    case 1:
-      set(19,get(606));
+      set(19,get(605));
       break;
    case 2:
       set(19,get(20));
       break;
    case 3:
-      set(19,get(581));
+      set(19,get(580));
       break;
    case 4:
       set(19,get(21));
@@ -79,7 +79,7 @@ static void ds_step()
    case 5:
    case 7:
    case 9:
-      set(19,get(587));
+      set(19,get(586));
       break;
    case 6:
       set(19,get(22));
@@ -89,13 +89,13 @@ static void ds_step()
       break;
    }
    // not (unnamed0009)
-   set(20,(1-get(606)));
+   set(20,(1-get(605)));
    // not (unnamed0010)
-   set(21,(1-get(581)));
+   set(21,(1-get(580)));
    // not (unnamed0011)
-   set(22,(1-get(587)));
+   set(22,(1-get(586)));
    // not (unnamed0012)
-   set(23,(1-get(587)));
+   set(23,(1-get(586)));
    // memory (UCODEADDRSTORE)
    uint32_t address13 = 0b00000000;
    if (get(176)) address13 |= 0b10000000;
@@ -351,14 +351,14 @@ static void ds_step()
    auto overflow32 = (((a32&sign32)==(b32&sign32)) && ((a32&sign32)!=(sum32&sign32)))?1:0;
    set(168,overflow32);
    // bus (databus)
-   set(169,(get(719)|get(618)));
-   set(170,(get(720)|get(619)));
-   set(171,(get(721)|get(620)));
-   set(172,(get(722)|get(621)));
-   set(173,(get(723)|get(622)));
-   set(174,(get(724)|get(623)));
-   set(175,(get(725)|get(624)));
-   set(176,(get(726)|get(625)));
+   set(169,(get(718)|get(617)));
+   set(170,(get(719)|get(618)));
+   set(171,(get(720)|get(619)));
+   set(172,(get(721)|get(620)));
+   set(173,(get(722)|get(621)));
+   set(174,(get(723)|get(622)));
+   set(175,(get(724)|get(623)));
+   set(176,(get(725)|get(624)));
    // adder (CYCLEADD)
    uint32_t a36 = 0b00000000000000000;
    if (get(208)) a36 |= 0b01000000000000000;
@@ -448,14 +448,14 @@ static void ds_step()
    switch (selector38)
    {
    case 0:
-      set(243,get(642));
-      set(244,get(643));
-      set(245,get(644));
-      set(246,get(645));
-      set(247,get(646));
-      set(248,get(647));
-      set(249,get(648));
-      set(250,get(649));
+      set(243,get(641));
+      set(244,get(642));
+      set(245,get(643));
+      set(246,get(644));
+      set(247,get(645));
+      set(248,get(646));
+      set(249,get(647));
+      set(250,get(648));
       break;
    case 1:
       set(243,get(169));
@@ -474,14 +474,14 @@ static void ds_step()
    switch (selector39)
    {
    case 0:
-      set(251,get(634));
-      set(252,get(635));
-      set(253,get(636));
-      set(254,get(637));
-      set(255,get(638));
-      set(256,get(639));
-      set(257,get(640));
-      set(258,get(641));
+      set(251,get(633));
+      set(252,get(634));
+      set(253,get(635));
+      set(254,get(636));
+      set(255,get(637));
+      set(256,get(638));
+      set(257,get(639));
+      set(258,get(640));
       break;
    case 1:
       set(251,get(169));
@@ -500,14 +500,14 @@ static void ds_step()
    switch (selector40)
    {
    case 0:
-      set(259,get(642));
-      set(260,get(643));
-      set(261,get(644));
-      set(262,get(645));
-      set(263,get(646));
-      set(264,get(647));
-      set(265,get(648));
-      set(266,get(649));
+      set(259,get(641));
+      set(260,get(642));
+      set(261,get(643));
+      set(262,get(644));
+      set(263,get(645));
+      set(264,get(646));
+      set(265,get(647));
+      set(266,get(648));
       break;
    case 1:
       set(259,get(169));
@@ -526,14 +526,14 @@ static void ds_step()
    switch (selector41)
    {
    case 0:
-      set(267,get(634));
-      set(268,get(635));
-      set(269,get(636));
-      set(270,get(637));
-      set(271,get(638));
-      set(272,get(639));
-      set(273,get(640));
-      set(274,get(641));
+      set(267,get(633));
+      set(268,get(634));
+      set(269,get(635));
+      set(270,get(636));
+      set(271,get(637));
+      set(272,get(638));
+      set(273,get(639));
+      set(274,get(640));
       break;
    case 1:
       set(267,get(169));
@@ -553,14 +553,14 @@ static void ds_step()
    switch (selector42)
    {
    case 0:
-      set(275,get(642));
-      set(276,get(643));
-      set(277,get(644));
-      set(278,get(645));
-      set(279,get(646));
-      set(280,get(647));
-      set(281,get(648));
-      set(282,get(649));
+      set(275,get(641));
+      set(276,get(642));
+      set(277,get(643));
+      set(278,get(644));
+      set(279,get(645));
+      set(280,get(646));
+      set(281,get(647));
+      set(282,get(648));
       break;
    case 1:
       set(275,get(169));
@@ -600,14 +600,14 @@ static void ds_step()
    switch (selector43)
    {
    case 0:
-      set(283,get(634));
-      set(284,get(635));
-      set(285,get(636));
-      set(286,get(637));
-      set(287,get(638));
-      set(288,get(639));
-      set(289,get(640));
-      set(290,get(641));
+      set(283,get(633));
+      set(284,get(634));
+      set(285,get(635));
+      set(286,get(636));
+      set(287,get(637));
+      set(288,get(638));
+      set(289,get(639));
+      set(290,get(640));
       break;
    case 1:
       set(283,get(169));
@@ -673,14 +673,14 @@ static void ds_step()
    switch (selector45)
    {
    case 0:
-      set(299,get(642));
-      set(300,get(643));
-      set(301,get(644));
-      set(302,get(645));
-      set(303,get(646));
-      set(304,get(647));
-      set(305,get(648));
-      set(306,get(649));
+      set(299,get(641));
+      set(300,get(642));
+      set(301,get(643));
+      set(302,get(644));
+      set(303,get(645));
+      set(304,get(646));
+      set(305,get(647));
+      set(306,get(648));
       break;
    case 1:
       set(299,get(169));
@@ -720,14 +720,14 @@ static void ds_step()
    switch (selector46)
    {
    case 0:
-      set(307,get(634));
-      set(308,get(635));
-      set(309,get(636));
-      set(310,get(637));
-      set(311,get(638));
-      set(312,get(639));
-      set(313,get(640));
-      set(314,get(641));
+      set(307,get(633));
+      set(308,get(634));
+      set(309,get(635));
+      set(310,get(636));
+      set(311,get(637));
+      set(312,get(638));
+      set(313,get(639));
+      set(314,get(640));
       break;
    case 1:
       set(307,get(169));
@@ -766,40 +766,40 @@ static void ds_step()
    switch (selector47)
    {
    case 0:
-      set(315,get(668));
-      set(316,get(669));
-      set(317,get(670));
-      set(318,get(671));
-      set(319,get(672));
-      set(320,get(673));
-      set(321,get(674));
-      set(322,get(675));
-      set(323,get(676));
-      set(324,get(677));
-      set(325,get(678));
-      set(326,get(679));
-      set(327,get(680));
-      set(328,get(681));
-      set(329,get(682));
-      set(330,get(683));
+      set(315,get(667));
+      set(316,get(668));
+      set(317,get(669));
+      set(318,get(670));
+      set(319,get(671));
+      set(320,get(672));
+      set(321,get(673));
+      set(322,get(674));
+      set(323,get(675));
+      set(324,get(676));
+      set(325,get(677));
+      set(326,get(678));
+      set(327,get(679));
+      set(328,get(680));
+      set(329,get(681));
+      set(330,get(682));
       break;
    case 1:
-      set(315,get(684));
-      set(316,get(685));
-      set(317,get(686));
-      set(318,get(687));
-      set(319,get(688));
-      set(320,get(689));
-      set(321,get(690));
-      set(322,get(691));
-      set(323,get(692));
-      set(324,get(693));
-      set(325,get(694));
-      set(326,get(695));
-      set(327,get(696));
-      set(328,get(697));
-      set(329,get(698));
-      set(330,get(699));
+      set(315,get(683));
+      set(316,get(684));
+      set(317,get(685));
+      set(318,get(686));
+      set(319,get(687));
+      set(320,get(688));
+      set(321,get(689));
+      set(322,get(690));
+      set(323,get(691));
+      set(324,get(692));
+      set(325,get(693));
+      set(326,get(694));
+      set(327,get(695));
+      set(328,get(696));
+      set(329,get(697));
+      set(330,get(698));
       break;
    }
    // not (unnamed0048)
@@ -891,14 +891,14 @@ static void ds_step()
    switch (selector113)
    {
    case 0:
-      set(479,get(609));
-      set(480,get(610));
-      set(481,get(611));
-      set(482,get(612));
-      set(483,get(613));
-      set(484,get(614));
-      set(485,get(615));
-      set(486,get(616));
+      set(479,get(608));
+      set(480,get(609));
+      set(481,get(610));
+      set(482,get(611));
+      set(483,get(612));
+      set(484,get(613));
+      set(485,get(614));
+      set(486,get(615));
       break;
    case 1:
       set(479,get(169));
@@ -911,44 +911,44 @@ static void ds_step()
       set(486,get(176));
       break;
    case 2:
-      set(479,get(535));
-      set(480,get(536));
-      set(481,get(537));
-      set(482,get(538));
-      set(483,get(539));
-      set(484,get(540));
-      set(485,get(541));
-      set(486,get(542));
+      set(479,get(534));
+      set(480,get(535));
+      set(481,get(536));
+      set(482,get(537));
+      set(483,get(538));
+      set(484,get(539));
+      set(485,get(540));
+      set(486,get(541));
       break;
    case 3:
-      set(479,get(543));
-      set(480,get(544));
-      set(481,get(545));
-      set(482,get(546));
-      set(483,get(547));
-      set(484,get(548));
-      set(485,get(549));
-      set(486,get(550));
+      set(479,get(542));
+      set(480,get(543));
+      set(481,get(544));
+      set(482,get(545));
+      set(483,get(546));
+      set(484,get(547));
+      set(485,get(548));
+      set(486,get(549));
       break;
    case 4:
-      set(479,get(551));
-      set(480,get(552));
-      set(481,get(553));
-      set(482,get(554));
-      set(483,get(555));
-      set(484,get(556));
-      set(485,get(557));
-      set(486,get(558));
+      set(479,get(550));
+      set(480,get(551));
+      set(481,get(552));
+      set(482,get(553));
+      set(483,get(554));
+      set(484,get(555));
+      set(485,get(556));
+      set(486,get(557));
       break;
    case 5:
-      set(479,get(559));
-      set(480,get(560));
-      set(481,get(561));
-      set(482,get(562));
-      set(483,get(563));
-      set(484,get(564));
-      set(485,get(565));
-      set(486,get(566));
+      set(479,get(558));
+      set(480,get(559));
+      set(481,get(560));
+      set(482,get(561));
+      set(483,get(562));
+      set(484,get(563));
+      set(485,get(564));
+      set(486,get(565));
       break;
    case 6:
       set(479,get(506));
@@ -961,34 +961,34 @@ static void ds_step()
       set(486,get(513));
       break;
    case 7:
-      set(479,get(525));
-      set(480,get(526));
-      set(481,get(527));
-      set(482,get(528));
-      set(483,get(529));
-      set(484,get(530));
-      set(485,get(531));
-      set(486,get(532));
+      set(479,get(524));
+      set(480,get(525));
+      set(481,get(526));
+      set(482,get(527));
+      set(483,get(528));
+      set(484,get(529));
+      set(485,get(530));
+      set(486,get(531));
       break;
    case 8:
-      set(479,get(617));
-      set(480,get(609));
-      set(481,get(610));
-      set(482,get(611));
-      set(483,get(612));
-      set(484,get(613));
-      set(485,get(614));
-      set(486,get(615));
+      set(479,get(616));
+      set(480,get(608));
+      set(481,get(609));
+      set(482,get(610));
+      set(483,get(611));
+      set(484,get(612));
+      set(485,get(613));
+      set(486,get(614));
       break;
    case 9:
-      set(479,get(610));
-      set(480,get(611));
-      set(481,get(612));
-      set(482,get(613));
-      set(483,get(614));
-      set(484,get(615));
-      set(485,get(616));
-      set(486,get(617));
+      set(479,get(609));
+      set(480,get(610));
+      set(481,get(611));
+      set(482,get(612));
+      set(483,get(613));
+      set(484,get(614));
+      set(485,get(615));
+      set(486,get(616));
       break;
    case 10:
    case 11:
@@ -1032,13 +1032,13 @@ static void ds_step()
       set(487,get(514));
       break;
    case 7:
-      set(487,get(533));
+      set(487,get(532));
       break;
    case 8:
-      set(487,get(616));
+      set(487,get(615));
       break;
    case 9:
-      set(487,get(609));
+      set(487,get(608));
       break;
    }
    // mux (aluv)
@@ -1069,19 +1069,19 @@ static void ds_step()
       set(488,get(515));
       break;
    case 7:
-      set(488,get(534));
+      set(488,get(533));
       break;
    }
    // adder (ALUADC)
    uint32_t a119 = 0b000000000;
-   if (get(616)) a119 |= 0b010000000;
-   if (get(615)) a119 |= 0b001000000;
-   if (get(614)) a119 |= 0b000100000;
-   if (get(613)) a119 |= 0b000010000;
-   if (get(612)) a119 |= 0b000001000;
-   if (get(611)) a119 |= 0b000000100;
-   if (get(610)) a119 |= 0b000000010;
-   if (get(609)) a119 |= 0b000000001;
+   if (get(615)) a119 |= 0b010000000;
+   if (get(614)) a119 |= 0b001000000;
+   if (get(613)) a119 |= 0b000100000;
+   if (get(612)) a119 |= 0b000010000;
+   if (get(611)) a119 |= 0b000001000;
+   if (get(610)) a119 |= 0b000000100;
+   if (get(609)) a119 |= 0b000000010;
+   if (get(608)) a119 |= 0b000000001;
    uint32_t b119 = 0b000000000;
    if (get(176)) b119 |= 0b010000000;
    if (get(175)) b119 |= 0b001000000;
@@ -1092,7 +1092,7 @@ static void ds_step()
    if (get(170)) b119 |= 0b000000010;
    if (get(169)) b119 |= 0b000000001;
    uint32_t c119 = 0b0;
-   if (get(617)) c119 |= 0b1;
+   if (get(616)) c119 |= 0b1;
    auto sum119 = a119 + b119 + c119;
    set(514,(sum119 & 0b100000000)?1:0);
    set(513,(sum119 & 0b010000000)?1:0);
@@ -1107,105 +1107,105 @@ static void ds_step()
    auto overflow119 = (((a119&sign119)==(b119&sign119)) && ((a119&sign119)!=(sum119&sign119)))?1:0;
    set(515,overflow119);
    // not (unnamed0120)
-   set(516,(1-get(617)));
+   set(516,(1-get(169)));
    // not (unnamed0121)
-   set(517,(1-get(169)));
+   set(517,(1-get(170)));
    // not (unnamed0122)
-   set(518,(1-get(170)));
+   set(518,(1-get(171)));
    // not (unnamed0123)
-   set(519,(1-get(171)));
+   set(519,(1-get(172)));
    // not (unnamed0124)
-   set(520,(1-get(172)));
+   set(520,(1-get(173)));
    // not (unnamed0125)
-   set(521,(1-get(173)));
+   set(521,(1-get(174)));
    // not (unnamed0126)
-   set(522,(1-get(174)));
+   set(522,(1-get(175)));
    // not (unnamed0127)
-   set(523,(1-get(175)));
-   // not (unnamed0128)
-   set(524,(1-get(176)));
+   set(523,(1-get(176)));
    // adder (ALUSBC)
-   uint32_t a129 = 0b000000000;
-   if (get(616)) a129 |= 0b010000000;
-   if (get(615)) a129 |= 0b001000000;
-   if (get(614)) a129 |= 0b000100000;
-   if (get(613)) a129 |= 0b000010000;
-   if (get(612)) a129 |= 0b000001000;
-   if (get(611)) a129 |= 0b000000100;
-   if (get(610)) a129 |= 0b000000010;
-   if (get(609)) a129 |= 0b000000001;
-   uint32_t b129 = 0b000000000;
-   if (get(524)) b129 |= 0b010000000;
-   if (get(523)) b129 |= 0b001000000;
-   if (get(522)) b129 |= 0b000100000;
-   if (get(521)) b129 |= 0b000010000;
-   if (get(520)) b129 |= 0b000001000;
-   if (get(519)) b129 |= 0b000000100;
-   if (get(518)) b129 |= 0b000000010;
-   if (get(517)) b129 |= 0b000000001;
-   uint32_t c129 = 0b0;
-   if (get(516)) c129 |= 0b1;
-   auto sum129 = a129 + b129 + c129;
-   set(533,(sum129 & 0b100000000)?1:0);
-   set(532,(sum129 & 0b010000000)?1:0);
-   set(531,(sum129 & 0b001000000)?1:0);
-   set(530,(sum129 & 0b000100000)?1:0);
-   set(529,(sum129 & 0b000010000)?1:0);
-   set(528,(sum129 & 0b000001000)?1:0);
-   set(527,(sum129 & 0b000000100)?1:0);
-   set(526,(sum129 & 0b000000010)?1:0);
-   set(525,(sum129 & 0b000000001)?1:0);
-   auto sign129 = 0b10000000;
-   auto overflow129 = (((a129&sign129)==(b129&sign129)) && ((a129&sign129)!=(sum129&sign129)))?1:0;
-   set(534,overflow129);
+   uint32_t a128 = 0b000000000;
+   if (get(615)) a128 |= 0b010000000;
+   if (get(614)) a128 |= 0b001000000;
+   if (get(613)) a128 |= 0b000100000;
+   if (get(612)) a128 |= 0b000010000;
+   if (get(611)) a128 |= 0b000001000;
+   if (get(610)) a128 |= 0b000000100;
+   if (get(609)) a128 |= 0b000000010;
+   if (get(608)) a128 |= 0b000000001;
+   uint32_t b128 = 0b000000000;
+   if (get(523)) b128 |= 0b010000000;
+   if (get(522)) b128 |= 0b001000000;
+   if (get(521)) b128 |= 0b000100000;
+   if (get(520)) b128 |= 0b000010000;
+   if (get(519)) b128 |= 0b000001000;
+   if (get(518)) b128 |= 0b000000100;
+   if (get(517)) b128 |= 0b000000010;
+   if (get(516)) b128 |= 0b000000001;
+   uint32_t c128 = 0b0;
+   if (get(616)) c128 |= 0b1;
+   auto sum128 = a128 + b128 + c128;
+   set(532,(sum128 & 0b100000000)?1:0);
+   set(531,(sum128 & 0b010000000)?1:0);
+   set(530,(sum128 & 0b001000000)?1:0);
+   set(529,(sum128 & 0b000100000)?1:0);
+   set(528,(sum128 & 0b000010000)?1:0);
+   set(527,(sum128 & 0b000001000)?1:0);
+   set(526,(sum128 & 0b000000100)?1:0);
+   set(525,(sum128 & 0b000000010)?1:0);
+   set(524,(sum128 & 0b000000001)?1:0);
+   auto sign128 = 0b10000000;
+   auto overflow128 = (((a128&sign128)==(b128&sign128)) && ((a128&sign128)!=(sum128&sign128)))?1:0;
+   set(533,overflow128);
+   // and (unnamed0129)
+   set(534,(get(489)&get(497)));
    // and (unnamed0130)
-   set(535,(get(489)&get(497)));
+   set(535,(get(490)&get(498)));
    // and (unnamed0131)
-   set(536,(get(490)&get(498)));
+   set(536,(get(491)&get(499)));
    // and (unnamed0132)
-   set(537,(get(491)&get(499)));
+   set(537,(get(492)&get(500)));
    // and (unnamed0133)
-   set(538,(get(492)&get(500)));
+   set(538,(get(493)&get(501)));
    // and (unnamed0134)
-   set(539,(get(493)&get(501)));
+   set(539,(get(494)&get(502)));
    // and (unnamed0135)
-   set(540,(get(494)&get(502)));
+   set(540,(get(495)&get(503)));
    // and (unnamed0136)
-   set(541,(get(495)&get(503)));
-   // and (unnamed0137)
-   set(542,(get(496)&get(504)));
+   set(541,(get(496)&get(504)));
+   // or (unnamed0137)
+   set(542,(get(489)|get(497)));
    // or (unnamed0138)
-   set(543,(get(489)|get(497)));
+   set(543,(get(490)|get(498)));
    // or (unnamed0139)
-   set(544,(get(490)|get(498)));
+   set(544,(get(491)|get(499)));
    // or (unnamed0140)
-   set(545,(get(491)|get(499)));
+   set(545,(get(492)|get(500)));
    // or (unnamed0141)
-   set(546,(get(492)|get(500)));
+   set(546,(get(493)|get(501)));
    // or (unnamed0142)
-   set(547,(get(493)|get(501)));
+   set(547,(get(494)|get(502)));
    // or (unnamed0143)
-   set(548,(get(494)|get(502)));
+   set(548,(get(495)|get(503)));
    // or (unnamed0144)
-   set(549,(get(495)|get(503)));
-   // or (unnamed0145)
-   set(550,(get(496)|get(504)));
+   set(549,(get(496)|get(504)));
+   // xor (unnamed0145)
+   set(550,(get(489)^get(497)));
    // xor (unnamed0146)
-   set(551,(get(489)^get(497)));
+   set(551,(get(490)^get(498)));
    // xor (unnamed0147)
-   set(552,(get(490)^get(498)));
+   set(552,(get(491)^get(499)));
    // xor (unnamed0148)
-   set(553,(get(491)^get(499)));
+   set(553,(get(492)^get(500)));
    // xor (unnamed0149)
-   set(554,(get(492)^get(500)));
+   set(554,(get(493)^get(501)));
    // xor (unnamed0150)
-   set(555,(get(493)^get(501)));
+   set(555,(get(494)^get(502)));
    // xor (unnamed0151)
-   set(556,(get(494)^get(502)));
+   set(556,(get(495)^get(503)));
    // xor (unnamed0152)
-   set(557,(get(495)^get(503)));
-   // xor (unnamed0153)
-   set(558,(get(496)^get(504)));
+   set(557,(get(496)^get(504)));
+   // not (unnamed0153)
+   set(558,(1-get(608)));
    // not (unnamed0154)
    set(559,(1-get(609)));
    // not (unnamed0155)
@@ -1220,218 +1220,217 @@ static void ds_step()
    set(564,(1-get(614)));
    // not (unnamed0160)
    set(565,(1-get(615)));
-   // not (unnamed0161)
-   set(566,(1-get(616)));
    // mux (EMUX)
-   uint32_t selector162 = 0b0;
-   if (get(64)) selector162 |= 0b1;
-   switch (selector162)
+   uint32_t selector161 = 0b0;
+   if (get(64)) selector161 |= 0b1;
+   switch (selector161)
    {
    case 0:
-      set(567,get(65));
+      set(566,get(65));
       break;
    case 1:
-      set(567,get(174));
+      set(566,get(174));
       break;
    }
-   // not (unnamed0164)
-   set(569,(1-get(3)));
-   // gatedlatch (unnamed0165)
-   if (get(569)) set(570,get(94));
-   // and (unnamed0166)
-   set(571,(get(570)&get(123)));
+   // not (unnamed0163)
+   set(568,(1-get(3)));
+   // gatedlatch (unnamed0164)
+   if (get(568)) set(569,get(94));
+   // and (unnamed0165)
+   set(570,(get(569)&get(123)));
    // mux (FMUX)
-   uint32_t selector168 = 0b0;
-   if (get(66)) selector168 |= 0b1;
-   switch (selector168)
+   uint32_t selector167 = 0b0;
+   if (get(66)) selector167 |= 0b1;
+   switch (selector167)
    {
    case 0:
-      set(574,get(486));
-      set(575,get(487));
-      set(576,0);
+      set(573,get(486));
+      set(574,get(487));
+      set(575,get(488));
       break;
    case 1:
-      set(574,get(170));
-      set(575,get(171));
-      set(576,get(172));
+      set(573,get(170));
+      set(574,get(171));
+      set(575,get(172));
       break;
    }
-   // not (unnamed0170)
-   set(578,(1-get(3)));
-   // gatedlatch (unnamed0171)
-   if (get(578)) set(579,get(90));
-   // and (unnamed0172)
-   set(580,(get(579)&get(123)));
-   // not (unnamed0175)
-   set(584,(1-get(3)));
-   // gatedlatch (unnamed0176)
-   if (get(584)) set(585,get(92));
-   // and (unnamed0177)
-   set(586,(get(585)&get(123)));
-   // not (unnamed0180)
-   set(590,(1-get(3)));
-   // gatedlatch (unnamed0181)
-   if (get(590)) set(591,get(93));
-   // and (unnamed0182)
-   set(592,(get(591)&get(123)));
-   // or (unnamed0184)
-   set(595,(get(479)|get(480)|get(481)|get(482)|get(483)|get(484)|get(485)|get(486)));
-   // not (unnamed0185)
-   set(596,(1-get(595)));
-   // or (unnamed0186)
-   set(597,(get(399)|get(400)|get(401)|get(402)|get(403)|get(404)|get(405)|get(406)|get(387)|get(388)|get(389)|get(390)|get(391)|get(392)|get(393)|get(394)));
-   // not (unnamed0187)
-   set(598,(1-get(597)));
-   // or (unnamed0188)
-   set(599,(get(423)|get(424)|get(425)|get(426)|get(427)|get(428)|get(429)|get(430)|get(411)|get(412)|get(413)|get(414)|get(415)|get(416)|get(417)|get(418)));
-   // not (unnamed0189)
-   set(600,(1-get(599)));
+   // not (unnamed0169)
+   set(577,(1-get(3)));
+   // gatedlatch (unnamed0170)
+   if (get(577)) set(578,get(90));
+   // and (unnamed0171)
+   set(579,(get(578)&get(123)));
+   // not (unnamed0174)
+   set(583,(1-get(3)));
+   // gatedlatch (unnamed0175)
+   if (get(583)) set(584,get(92));
+   // and (unnamed0176)
+   set(585,(get(584)&get(123)));
+   // not (unnamed0179)
+   set(589,(1-get(3)));
+   // gatedlatch (unnamed0180)
+   if (get(589)) set(590,get(93));
+   // and (unnamed0181)
+   set(591,(get(590)&get(123)));
+   // or (unnamed0183)
+   set(594,(get(479)|get(480)|get(481)|get(482)|get(483)|get(484)|get(485)|get(486)));
+   // not (unnamed0184)
+   set(595,(1-get(594)));
+   // or (unnamed0185)
+   set(596,(get(399)|get(400)|get(401)|get(402)|get(403)|get(404)|get(405)|get(406)|get(387)|get(388)|get(389)|get(390)|get(391)|get(392)|get(393)|get(394)));
+   // not (unnamed0186)
+   set(597,(1-get(596)));
+   // or (unnamed0187)
+   set(598,(get(423)|get(424)|get(425)|get(426)|get(427)|get(428)|get(429)|get(430)|get(411)|get(412)|get(413)|get(414)|get(415)|get(416)|get(417)|get(418)));
+   // not (unnamed0188)
+   set(599,(1-get(598)));
    // mux (ZMUX)
-   uint32_t selector190 = 0b00;
-   if (get(68)) selector190 |= 0b10;
-   if (get(67)) selector190 |= 0b01;
-   switch (selector190)
+   uint32_t selector189 = 0b00;
+   if (get(68)) selector189 |= 0b10;
+   if (get(67)) selector189 |= 0b01;
+   switch (selector189)
    {
    case 0:
-      set(601,get(596));
+      set(600,get(595));
       break;
    case 1:
-      set(601,get(169));
+      set(600,get(169));
       break;
    case 2:
-      set(601,get(598));
+      set(600,get(597));
       break;
    case 3:
-      set(601,get(600));
+      set(600,get(599));
       break;
    }
-   // not (unnamed0192)
-   set(603,(1-get(3)));
-   // gatedlatch (unnamed0193)
-   if (get(603)) set(604,get(91));
-   // and (unnamed0194)
-   set(605,(get(604)&get(123)));
-   // not (unnamed0196)
-   set(608,(1-get(5)));
+   // not (unnamed0191)
+   set(602,(1-get(3)));
+   // gatedlatch (unnamed0192)
+   if (get(602)) set(603,get(91));
+   // and (unnamed0193)
+   set(604,(get(603)&get(123)));
+   // not (unnamed0195)
+   set(607,(1-get(5)));
    // mux (ALUMUXL)
-   uint32_t selector197 = 0b0000;
-   if (get(63)) selector197 |= 0b1000;
-   if (get(62)) selector197 |= 0b0100;
-   if (get(61)) selector197 |= 0b0010;
-   if (get(60)) selector197 |= 0b0001;
-   switch (selector197)
+   uint32_t selector196 = 0b0000;
+   if (get(63)) selector196 |= 0b1000;
+   if (get(62)) selector196 |= 0b0100;
+   if (get(61)) selector196 |= 0b0010;
+   if (get(60)) selector196 |= 0b0001;
+   switch (selector196)
    {
    case 0:
-      set(609,get(337));
-      set(610,get(338));
-      set(611,get(339));
-      set(612,get(340));
-      set(613,get(341));
-      set(614,get(342));
-      set(615,get(343));
-      set(616,get(344));
+      set(608,get(337));
+      set(609,get(338));
+      set(610,get(339));
+      set(611,get(340));
+      set(612,get(341));
+      set(613,get(342));
+      set(614,get(343));
+      set(615,get(344));
       break;
    case 1:
-      set(609,get(351));
-      set(610,get(352));
-      set(611,get(353));
-      set(612,get(354));
-      set(613,get(355));
-      set(614,get(356));
-      set(615,get(357));
-      set(616,get(358));
+      set(608,get(351));
+      set(609,get(352));
+      set(610,get(353));
+      set(611,get(354));
+      set(612,get(355));
+      set(613,get(356));
+      set(614,get(357));
+      set(615,get(358));
       break;
    case 2:
-      set(609,get(363));
-      set(610,get(364));
-      set(611,get(365));
-      set(612,get(366));
-      set(613,get(367));
-      set(614,get(368));
-      set(615,get(369));
-      set(616,get(370));
+      set(608,get(363));
+      set(609,get(364));
+      set(610,get(365));
+      set(611,get(366));
+      set(612,get(367));
+      set(613,get(368));
+      set(614,get(369));
+      set(615,get(370));
       break;
    case 3:
-      set(609,get(375));
-      set(610,get(376));
-      set(611,get(377));
-      set(612,get(378));
-      set(613,get(379));
-      set(614,get(380));
-      set(615,get(381));
-      set(616,get(382));
+      set(608,get(375));
+      set(609,get(376));
+      set(610,get(377));
+      set(611,get(378));
+      set(612,get(379));
+      set(613,get(380));
+      set(614,get(381));
+      set(615,get(382));
       break;
    case 4:
-      set(609,get(387));
-      set(610,get(388));
-      set(611,get(389));
-      set(612,get(390));
-      set(613,get(391));
-      set(614,get(392));
-      set(615,get(393));
-      set(616,get(394));
+      set(608,get(387));
+      set(609,get(388));
+      set(610,get(389));
+      set(611,get(390));
+      set(612,get(391));
+      set(613,get(392));
+      set(614,get(393));
+      set(615,get(394));
       break;
    case 5:
-      set(609,get(399));
-      set(610,get(400));
-      set(611,get(401));
-      set(612,get(402));
-      set(613,get(403));
-      set(614,get(404));
-      set(615,get(405));
-      set(616,get(406));
+      set(608,get(399));
+      set(609,get(400));
+      set(610,get(401));
+      set(611,get(402));
+      set(612,get(403));
+      set(613,get(404));
+      set(614,get(405));
+      set(615,get(406));
       break;
    case 6:
-      set(609,get(411));
-      set(610,get(412));
-      set(611,get(413));
-      set(612,get(414));
-      set(613,get(415));
-      set(614,get(416));
-      set(615,get(417));
-      set(616,get(418));
+      set(608,get(411));
+      set(609,get(412));
+      set(610,get(413));
+      set(611,get(414));
+      set(612,get(415));
+      set(613,get(416));
+      set(614,get(417));
+      set(615,get(418));
       break;
    case 7:
-      set(609,get(423));
-      set(610,get(424));
-      set(611,get(425));
-      set(612,get(426));
-      set(613,get(427));
-      set(614,get(428));
-      set(615,get(429));
-      set(616,get(430));
+      set(608,get(423));
+      set(609,get(424));
+      set(610,get(425));
+      set(611,get(426));
+      set(612,get(427));
+      set(613,get(428));
+      set(614,get(429));
+      set(615,get(430));
       break;
    case 8:
-      set(609,get(435));
-      set(610,get(436));
-      set(611,get(437));
-      set(612,get(438));
-      set(613,get(439));
-      set(614,get(440));
-      set(615,get(441));
-      set(616,get(442));
+      set(608,get(435));
+      set(609,get(436));
+      set(610,get(437));
+      set(611,get(438));
+      set(612,get(439));
+      set(613,get(440));
+      set(614,get(441));
+      set(615,get(442));
       break;
    case 9:
-      set(609,get(606));
-      set(610,get(581));
-      set(611,get(587));
-      set(612,get(593));
-      set(613,get(608));
-      set(614,get(572));
+      set(608,get(605));
+      set(609,get(580));
+      set(610,get(586));
+      set(611,get(592));
+      set(612,get(607));
+      set(613,get(571));
+      set(614,0);
       set(615,0);
-      set(616,0);
       break;
    case 10:
-      set(609,get(459));
-      set(610,get(460));
-      set(611,get(461));
-      set(612,get(462));
-      set(613,get(463));
-      set(614,get(464));
-      set(615,get(465));
-      set(616,get(466));
+      set(608,get(459));
+      set(609,get(460));
+      set(610,get(461));
+      set(611,get(462));
+      set(612,get(463));
+      set(613,get(464));
+      set(614,get(465));
+      set(615,get(466));
       break;
    case 11:
+      set(608,1);
       set(609,1);
       set(610,1);
       set(611,1);
@@ -1439,11 +1438,11 @@ static void ds_step()
       set(613,1);
       set(614,1);
       set(615,1);
-      set(616,1);
       break;
    case 12:
    case 14:
    case 15:
+      set(608,0);
       set(609,0);
       set(610,0);
       set(611,0);
@@ -1451,53 +1450,51 @@ static void ds_step()
       set(613,0);
       set(614,0);
       set(615,0);
-      set(616,0);
       break;
    case 13:
-      set(609,1);
+      set(608,1);
+      set(609,0);
       set(610,0);
       set(611,0);
       set(612,0);
       set(613,0);
       set(614,0);
       set(615,0);
-      set(616,0);
       break;
    }
    // mux (ALUCIN)
-   uint32_t selector198 = 0b00;
-   if (get(54)) selector198 |= 0b10;
-   if (get(53)) selector198 |= 0b01;
-   switch (selector198)
+   uint32_t selector197 = 0b00;
+   if (get(54)) selector197 |= 0b10;
+   if (get(53)) selector197 |= 0b01;
+   switch (selector197)
    {
    case 0:
-      set(617,0);
+      set(616,0);
       break;
    case 1:
-      set(617,1);
+      set(616,1);
       break;
    case 2:
-      set(617,get(587));
+      set(616,get(586));
       break;
    case 3:
-      set(617,get(581));
+      set(616,get(580));
       break;
    }
    // driver (ALUDRV)
    if (get(59))
    {
-      set(625,get(486));
-      set(624,get(485));
-      set(623,get(484));
-      set(622,get(483));
-      set(621,get(482));
-      set(620,get(481));
-      set(619,get(480));
-      set(618,get(479));
+      set(624,get(486));
+      set(623,get(485));
+      set(622,get(484));
+      set(621,get(483));
+      set(620,get(482));
+      set(619,get(481));
+      set(618,get(480));
+      set(617,get(479));
    }
    else
    {
-      set(625,0);
       set(624,0);
       set(623,0);
       set(622,0);
@@ -1505,17 +1502,19 @@ static void ds_step()
       set(620,0);
       set(619,0);
       set(618,0);
+      set(617,0);
    }
    // mux (NEXTADD)
-   uint32_t selector200 = 0b000;
-   if (get(41)) selector200 |= 0b100;
-   if (get(40)) selector200 |= 0b010;
-   if (get(39)) selector200 |= 0b001;
-   switch (selector200)
+   uint32_t selector199 = 0b000;
+   if (get(41)) selector199 |= 0b100;
+   if (get(40)) selector199 |= 0b010;
+   if (get(39)) selector199 |= 0b001;
+   switch (selector199)
    {
    case 0:
    case 6:
    case 7:
+      set(625,0);
       set(626,0);
       set(627,0);
       set(628,0);
@@ -1523,9 +1522,19 @@ static void ds_step()
       set(630,0);
       set(631,0);
       set(632,0);
-      set(633,0);
       break;
    case 1:
+      set(625,1);
+      set(626,0);
+      set(627,0);
+      set(628,0);
+      set(629,0);
+      set(630,0);
+      set(631,0);
+      set(632,0);
+      break;
+   case 2:
+      set(625,0);
       set(626,1);
       set(627,0);
       set(628,0);
@@ -1533,19 +1542,9 @@ static void ds_step()
       set(630,0);
       set(631,0);
       set(632,0);
-      set(633,0);
-      break;
-   case 2:
-      set(626,0);
-      set(627,1);
-      set(628,0);
-      set(629,0);
-      set(630,0);
-      set(631,0);
-      set(632,0);
-      set(633,0);
       break;
    case 3:
+      set(625,1);
       set(626,1);
       set(627,1);
       set(628,1);
@@ -1553,94 +1552,94 @@ static void ds_step()
       set(630,1);
       set(631,1);
       set(632,1);
-      set(633,1);
       break;
    case 4:
-      set(626,0);
+      set(625,0);
+      set(626,1);
       set(627,1);
       set(628,1);
       set(629,1);
       set(630,1);
       set(631,1);
       set(632,1);
-      set(633,1);
       break;
    case 5:
-      set(626,get(169));
-      set(627,get(170));
-      set(628,get(171));
-      set(629,get(172));
-      set(630,get(173));
-      set(631,get(174));
-      set(632,get(175));
-      set(633,get(176));
+      set(625,get(169));
+      set(626,get(170));
+      set(627,get(171));
+      set(628,get(172));
+      set(629,get(173));
+      set(630,get(174));
+      set(631,get(175));
+      set(632,get(176));
       break;
    }
-   // adder (unnamed0201)
-   uint32_t a201 = 0b00000000000000000;
-   if (get(330)) a201 |= 0b01000000000000000;
-   if (get(329)) a201 |= 0b00100000000000000;
-   if (get(328)) a201 |= 0b00010000000000000;
-   if (get(327)) a201 |= 0b00001000000000000;
-   if (get(326)) a201 |= 0b00000100000000000;
-   if (get(325)) a201 |= 0b00000010000000000;
-   if (get(324)) a201 |= 0b00000001000000000;
-   if (get(323)) a201 |= 0b00000000100000000;
-   if (get(322)) a201 |= 0b00000000010000000;
-   if (get(321)) a201 |= 0b00000000001000000;
-   if (get(320)) a201 |= 0b00000000000100000;
-   if (get(319)) a201 |= 0b00000000000010000;
-   if (get(318)) a201 |= 0b00000000000001000;
-   if (get(317)) a201 |= 0b00000000000000100;
-   if (get(316)) a201 |= 0b00000000000000010;
-   if (get(315)) a201 |= 0b00000000000000001;
-   uint32_t b201 = 0b00000000000000000;
-   if (get(633)) b201 |= 0b01000000000000000;
-   if (get(633)) b201 |= 0b00100000000000000;
-   if (get(633)) b201 |= 0b00010000000000000;
-   if (get(633)) b201 |= 0b00001000000000000;
-   if (get(633)) b201 |= 0b00000100000000000;
-   if (get(633)) b201 |= 0b00000010000000000;
-   if (get(633)) b201 |= 0b00000001000000000;
-   if (get(633)) b201 |= 0b00000000100000000;
-   if (get(633)) b201 |= 0b00000000010000000;
-   if (get(632)) b201 |= 0b00000000001000000;
-   if (get(631)) b201 |= 0b00000000000100000;
-   if (get(630)) b201 |= 0b00000000000010000;
-   if (get(629)) b201 |= 0b00000000000001000;
-   if (get(628)) b201 |= 0b00000000000000100;
-   if (get(627)) b201 |= 0b00000000000000010;
-   if (get(626)) b201 |= 0b00000000000000001;
-   uint32_t c201 = 0b0;
-   auto sum201 = a201 + b201 + c201;
-   set(650,(sum201 & 0b10000000000000000)?1:0);
-   set(649,(sum201 & 0b01000000000000000)?1:0);
-   set(648,(sum201 & 0b00100000000000000)?1:0);
-   set(647,(sum201 & 0b00010000000000000)?1:0);
-   set(646,(sum201 & 0b00001000000000000)?1:0);
-   set(645,(sum201 & 0b00000100000000000)?1:0);
-   set(644,(sum201 & 0b00000010000000000)?1:0);
-   set(643,(sum201 & 0b00000001000000000)?1:0);
-   set(642,(sum201 & 0b00000000100000000)?1:0);
-   set(641,(sum201 & 0b00000000010000000)?1:0);
-   set(640,(sum201 & 0b00000000001000000)?1:0);
-   set(639,(sum201 & 0b00000000000100000)?1:0);
-   set(638,(sum201 & 0b00000000000010000)?1:0);
-   set(637,(sum201 & 0b00000000000001000)?1:0);
-   set(636,(sum201 & 0b00000000000000100)?1:0);
-   set(635,(sum201 & 0b00000000000000010)?1:0);
-   set(634,(sum201 & 0b00000000000000001)?1:0);
-   auto sign201 = 0b1000000000000000;
-   auto overflow201 = (((a201&sign201)==(b201&sign201)) && ((a201&sign201)!=(sum201&sign201)))?1:0;
-   set(651,overflow201);
+   // adder (unnamed0200)
+   uint32_t a200 = 0b00000000000000000;
+   if (get(330)) a200 |= 0b01000000000000000;
+   if (get(329)) a200 |= 0b00100000000000000;
+   if (get(328)) a200 |= 0b00010000000000000;
+   if (get(327)) a200 |= 0b00001000000000000;
+   if (get(326)) a200 |= 0b00000100000000000;
+   if (get(325)) a200 |= 0b00000010000000000;
+   if (get(324)) a200 |= 0b00000001000000000;
+   if (get(323)) a200 |= 0b00000000100000000;
+   if (get(322)) a200 |= 0b00000000010000000;
+   if (get(321)) a200 |= 0b00000000001000000;
+   if (get(320)) a200 |= 0b00000000000100000;
+   if (get(319)) a200 |= 0b00000000000010000;
+   if (get(318)) a200 |= 0b00000000000001000;
+   if (get(317)) a200 |= 0b00000000000000100;
+   if (get(316)) a200 |= 0b00000000000000010;
+   if (get(315)) a200 |= 0b00000000000000001;
+   uint32_t b200 = 0b00000000000000000;
+   if (get(632)) b200 |= 0b01000000000000000;
+   if (get(632)) b200 |= 0b00100000000000000;
+   if (get(632)) b200 |= 0b00010000000000000;
+   if (get(632)) b200 |= 0b00001000000000000;
+   if (get(632)) b200 |= 0b00000100000000000;
+   if (get(632)) b200 |= 0b00000010000000000;
+   if (get(632)) b200 |= 0b00000001000000000;
+   if (get(632)) b200 |= 0b00000000100000000;
+   if (get(632)) b200 |= 0b00000000010000000;
+   if (get(631)) b200 |= 0b00000000001000000;
+   if (get(630)) b200 |= 0b00000000000100000;
+   if (get(629)) b200 |= 0b00000000000010000;
+   if (get(628)) b200 |= 0b00000000000001000;
+   if (get(627)) b200 |= 0b00000000000000100;
+   if (get(626)) b200 |= 0b00000000000000010;
+   if (get(625)) b200 |= 0b00000000000000001;
+   uint32_t c200 = 0b0;
+   auto sum200 = a200 + b200 + c200;
+   set(649,(sum200 & 0b10000000000000000)?1:0);
+   set(648,(sum200 & 0b01000000000000000)?1:0);
+   set(647,(sum200 & 0b00100000000000000)?1:0);
+   set(646,(sum200 & 0b00010000000000000)?1:0);
+   set(645,(sum200 & 0b00001000000000000)?1:0);
+   set(644,(sum200 & 0b00000100000000000)?1:0);
+   set(643,(sum200 & 0b00000010000000000)?1:0);
+   set(642,(sum200 & 0b00000001000000000)?1:0);
+   set(641,(sum200 & 0b00000000100000000)?1:0);
+   set(640,(sum200 & 0b00000000010000000)?1:0);
+   set(639,(sum200 & 0b00000000001000000)?1:0);
+   set(638,(sum200 & 0b00000000000100000)?1:0);
+   set(637,(sum200 & 0b00000000000010000)?1:0);
+   set(636,(sum200 & 0b00000000000001000)?1:0);
+   set(635,(sum200 & 0b00000000000000100)?1:0);
+   set(634,(sum200 & 0b00000000000000010)?1:0);
+   set(633,(sum200 & 0b00000000000000001)?1:0);
+   auto sign200 = 0b1000000000000000;
+   auto overflow200 = (((a200&sign200)==(b200&sign200)) && ((a200&sign200)!=(sum200&sign200)))?1:0;
+   set(650,overflow200);
    // mux (ADDROFF)
-   uint32_t selector202 = 0b000;
-   if (get(44)) selector202 |= 0b100;
-   if (get(43)) selector202 |= 0b010;
-   if (get(42)) selector202 |= 0b001;
-   switch (selector202)
+   uint32_t selector201 = 0b000;
+   if (get(44)) selector201 |= 0b100;
+   if (get(43)) selector201 |= 0b010;
+   if (get(42)) selector201 |= 0b001;
+   switch (selector201)
    {
    case 0:
+      set(651,0);
       set(652,0);
       set(653,0);
       set(654,0);
@@ -1656,12 +1655,12 @@ static void ds_step()
       set(664,0);
       set(665,0);
       set(666,0);
-      set(667,0);
       break;
    case 1:
-      set(652,get(69));
-      set(653,get(70));
-      set(654,get(71));
+      set(651,get(69));
+      set(652,get(70));
+      set(653,get(71));
+      set(654,get(72));
       set(655,get(72));
       set(656,get(72));
       set(657,get(72));
@@ -1674,16 +1673,16 @@ static void ds_step()
       set(664,get(72));
       set(665,get(72));
       set(666,get(72));
-      set(667,get(72));
       break;
    case 2:
-      set(652,get(471));
-      set(653,get(472));
-      set(654,get(473));
-      set(655,get(474));
-      set(656,get(475));
-      set(657,get(476));
-      set(658,get(477));
+      set(651,get(471));
+      set(652,get(472));
+      set(653,get(473));
+      set(654,get(474));
+      set(655,get(475));
+      set(656,get(476));
+      set(657,get(477));
+      set(658,get(478));
       set(659,get(478));
       set(660,get(478));
       set(661,get(478));
@@ -1692,17 +1691,17 @@ static void ds_step()
       set(664,get(478));
       set(665,get(478));
       set(666,get(478));
-      set(667,get(478));
       break;
    case 3:
-      set(652,get(471));
-      set(653,get(472));
-      set(654,get(473));
-      set(655,get(474));
-      set(656,get(475));
-      set(657,get(476));
-      set(658,get(477));
-      set(659,get(478));
+      set(651,get(471));
+      set(652,get(472));
+      set(653,get(473));
+      set(654,get(474));
+      set(655,get(475));
+      set(656,get(476));
+      set(657,get(477));
+      set(658,get(478));
+      set(659,0);
       set(660,0);
       set(661,0);
       set(662,0);
@@ -1710,198 +1709,198 @@ static void ds_step()
       set(664,0);
       set(665,0);
       set(666,0);
-      set(667,0);
       break;
    case 4:
-      set(652,get(471));
-      set(653,get(472));
-      set(654,get(473));
-      set(655,get(474));
-      set(656,get(475));
-      set(657,get(476));
-      set(658,get(477));
-      set(659,get(478));
-      set(660,get(447));
-      set(661,get(448));
-      set(662,get(449));
-      set(663,get(450));
-      set(664,get(451));
-      set(665,get(452));
-      set(666,get(453));
-      set(667,get(454));
+      set(651,get(471));
+      set(652,get(472));
+      set(653,get(473));
+      set(654,get(474));
+      set(655,get(475));
+      set(656,get(476));
+      set(657,get(477));
+      set(658,get(478));
+      set(659,get(447));
+      set(660,get(448));
+      set(661,get(449));
+      set(662,get(450));
+      set(663,get(451));
+      set(664,get(452));
+      set(665,get(453));
+      set(666,get(454));
       break;
    case 5:
-      set(652,get(471));
-      set(653,get(472));
-      set(654,get(473));
-      set(655,get(474));
-      set(656,get(475));
-      set(657,get(476));
-      set(658,get(477));
-      set(659,get(478));
-      set(660,get(459));
-      set(661,get(460));
-      set(662,get(461));
-      set(663,get(462));
-      set(664,get(463));
-      set(665,get(464));
-      set(666,get(465));
-      set(667,get(466));
+      set(651,get(471));
+      set(652,get(472));
+      set(653,get(473));
+      set(654,get(474));
+      set(655,get(475));
+      set(656,get(476));
+      set(657,get(477));
+      set(658,get(478));
+      set(659,get(459));
+      set(660,get(460));
+      set(661,get(461));
+      set(662,get(462));
+      set(663,get(463));
+      set(664,get(464));
+      set(665,get(465));
+      set(666,get(466));
       break;
    case 6:
-      set(652,get(399));
-      set(653,get(400));
-      set(654,get(401));
-      set(655,get(402));
-      set(656,get(403));
-      set(657,get(404));
-      set(658,get(405));
-      set(659,get(406));
-      set(660,get(387));
-      set(661,get(388));
-      set(662,get(389));
-      set(663,get(390));
-      set(664,get(391));
-      set(665,get(392));
-      set(666,get(393));
-      set(667,get(394));
+      set(651,get(399));
+      set(652,get(400));
+      set(653,get(401));
+      set(654,get(402));
+      set(655,get(403));
+      set(656,get(404));
+      set(657,get(405));
+      set(658,get(406));
+      set(659,get(387));
+      set(660,get(388));
+      set(661,get(389));
+      set(662,get(390));
+      set(663,get(391));
+      set(664,get(392));
+      set(665,get(393));
+      set(666,get(394));
       break;
    case 7:
-      set(652,get(423));
-      set(653,get(424));
-      set(654,get(425));
-      set(655,get(426));
-      set(656,get(427));
-      set(657,get(428));
-      set(658,get(429));
-      set(659,get(430));
-      set(660,get(411));
-      set(661,get(412));
-      set(662,get(413));
-      set(663,get(414));
-      set(664,get(415));
-      set(665,get(416));
-      set(666,get(417));
-      set(667,get(418));
+      set(651,get(423));
+      set(652,get(424));
+      set(653,get(425));
+      set(654,get(426));
+      set(655,get(427));
+      set(656,get(428));
+      set(657,get(429));
+      set(658,get(430));
+      set(659,get(411));
+      set(660,get(412));
+      set(661,get(413));
+      set(662,get(414));
+      set(663,get(415));
+      set(664,get(416));
+      set(665,get(417));
+      set(666,get(418));
       break;
    }
    // mux (BASEADDR)
-   uint32_t selector203 = 0b000;
-   if (get(38)) selector203 |= 0b100;
-   if (get(37)) selector203 |= 0b010;
-   if (get(36)) selector203 |= 0b001;
-   switch (selector203)
+   uint32_t selector202 = 0b000;
+   if (get(38)) selector202 |= 0b100;
+   if (get(37)) selector202 |= 0b010;
+   if (get(36)) selector202 |= 0b001;
+   switch (selector202)
    {
    case 0:
-      set(668,get(351));
-      set(669,get(352));
-      set(670,get(353));
-      set(671,get(354));
-      set(672,get(355));
-      set(673,get(356));
-      set(674,get(357));
-      set(675,get(358));
-      set(676,get(337));
-      set(677,get(338));
-      set(678,get(339));
-      set(679,get(340));
-      set(680,get(341));
-      set(681,get(342));
-      set(682,get(343));
-      set(683,get(344));
+      set(667,get(351));
+      set(668,get(352));
+      set(669,get(353));
+      set(670,get(354));
+      set(671,get(355));
+      set(672,get(356));
+      set(673,get(357));
+      set(674,get(358));
+      set(675,get(337));
+      set(676,get(338));
+      set(677,get(339));
+      set(678,get(340));
+      set(679,get(341));
+      set(680,get(342));
+      set(681,get(343));
+      set(682,get(344));
       break;
    case 1:
-      set(668,get(375));
-      set(669,get(376));
-      set(670,get(377));
-      set(671,get(378));
-      set(672,get(379));
-      set(673,get(380));
-      set(674,get(381));
-      set(675,get(382));
-      set(676,get(363));
-      set(677,get(364));
-      set(678,get(365));
-      set(679,get(366));
-      set(680,get(367));
-      set(681,get(368));
-      set(682,get(369));
-      set(683,get(370));
+      set(667,get(375));
+      set(668,get(376));
+      set(669,get(377));
+      set(670,get(378));
+      set(671,get(379));
+      set(672,get(380));
+      set(673,get(381));
+      set(674,get(382));
+      set(675,get(363));
+      set(676,get(364));
+      set(677,get(365));
+      set(678,get(366));
+      set(679,get(367));
+      set(680,get(368));
+      set(681,get(369));
+      set(682,get(370));
       break;
    case 2:
-      set(668,get(399));
-      set(669,get(400));
-      set(670,get(401));
-      set(671,get(402));
-      set(672,get(403));
-      set(673,get(404));
-      set(674,get(405));
-      set(675,get(406));
-      set(676,get(387));
-      set(677,get(388));
-      set(678,get(389));
-      set(679,get(390));
-      set(680,get(391));
-      set(681,get(392));
-      set(682,get(393));
-      set(683,get(394));
+      set(667,get(399));
+      set(668,get(400));
+      set(669,get(401));
+      set(670,get(402));
+      set(671,get(403));
+      set(672,get(404));
+      set(673,get(405));
+      set(674,get(406));
+      set(675,get(387));
+      set(676,get(388));
+      set(677,get(389));
+      set(678,get(390));
+      set(679,get(391));
+      set(680,get(392));
+      set(681,get(393));
+      set(682,get(394));
       break;
    case 3:
-      set(668,get(423));
-      set(669,get(424));
-      set(670,get(425));
-      set(671,get(426));
-      set(672,get(427));
-      set(673,get(428));
-      set(674,get(429));
-      set(675,get(430));
-      set(676,get(411));
-      set(677,get(412));
-      set(678,get(413));
-      set(679,get(414));
-      set(680,get(415));
-      set(681,get(416));
-      set(682,get(417));
-      set(683,get(418));
+      set(667,get(423));
+      set(668,get(424));
+      set(669,get(425));
+      set(670,get(426));
+      set(671,get(427));
+      set(672,get(428));
+      set(673,get(429));
+      set(674,get(430));
+      set(675,get(411));
+      set(676,get(412));
+      set(677,get(413));
+      set(678,get(414));
+      set(679,get(415));
+      set(680,get(416));
+      set(681,get(417));
+      set(682,get(418));
       break;
    case 4:
-      set(668,get(471));
-      set(669,get(472));
-      set(670,get(473));
-      set(671,get(474));
-      set(672,get(475));
-      set(673,get(476));
-      set(674,get(477));
-      set(675,get(478));
-      set(676,get(447));
-      set(677,get(448));
-      set(678,get(449));
-      set(679,get(450));
-      set(680,get(451));
-      set(681,get(452));
-      set(682,get(453));
-      set(683,get(454));
+      set(667,get(471));
+      set(668,get(472));
+      set(669,get(473));
+      set(670,get(474));
+      set(671,get(475));
+      set(672,get(476));
+      set(673,get(477));
+      set(674,get(478));
+      set(675,get(447));
+      set(676,get(448));
+      set(677,get(449));
+      set(678,get(450));
+      set(679,get(451));
+      set(680,get(452));
+      set(681,get(453));
+      set(682,get(454));
       break;
    case 5:
-      set(668,get(471));
-      set(669,get(472));
-      set(670,get(473));
-      set(671,get(474));
-      set(672,get(475));
-      set(673,get(476));
-      set(674,get(477));
-      set(675,get(478));
-      set(676,get(459));
-      set(677,get(460));
-      set(678,get(461));
-      set(679,get(462));
-      set(680,get(463));
-      set(681,get(464));
-      set(682,get(465));
-      set(683,get(466));
+      set(667,get(471));
+      set(668,get(472));
+      set(669,get(473));
+      set(670,get(474));
+      set(671,get(475));
+      set(672,get(476));
+      set(673,get(477));
+      set(674,get(478));
+      set(675,get(459));
+      set(676,get(460));
+      set(677,get(461));
+      set(678,get(462));
+      set(679,get(463));
+      set(680,get(464));
+      set(681,get(465));
+      set(682,get(466));
       break;
    case 6:
    case 7:
+      set(667,0);
       set(668,0);
       set(669,0);
       set(670,0);
@@ -1917,70 +1916,68 @@ static void ds_step()
       set(680,0);
       set(681,0);
       set(682,0);
-      set(683,0);
       break;
    }
    // adder (ADDADR)
-   uint32_t a204 = 0b00000000000000000;
-   if (get(683)) a204 |= 0b01000000000000000;
-   if (get(682)) a204 |= 0b00100000000000000;
-   if (get(681)) a204 |= 0b00010000000000000;
-   if (get(680)) a204 |= 0b00001000000000000;
-   if (get(679)) a204 |= 0b00000100000000000;
-   if (get(678)) a204 |= 0b00000010000000000;
-   if (get(677)) a204 |= 0b00000001000000000;
-   if (get(676)) a204 |= 0b00000000100000000;
-   if (get(675)) a204 |= 0b00000000010000000;
-   if (get(674)) a204 |= 0b00000000001000000;
-   if (get(673)) a204 |= 0b00000000000100000;
-   if (get(672)) a204 |= 0b00000000000010000;
-   if (get(671)) a204 |= 0b00000000000001000;
-   if (get(670)) a204 |= 0b00000000000000100;
-   if (get(669)) a204 |= 0b00000000000000010;
-   if (get(668)) a204 |= 0b00000000000000001;
-   uint32_t b204 = 0b00000000000000000;
-   if (get(667)) b204 |= 0b01000000000000000;
-   if (get(666)) b204 |= 0b00100000000000000;
-   if (get(665)) b204 |= 0b00010000000000000;
-   if (get(664)) b204 |= 0b00001000000000000;
-   if (get(663)) b204 |= 0b00000100000000000;
-   if (get(662)) b204 |= 0b00000010000000000;
-   if (get(661)) b204 |= 0b00000001000000000;
-   if (get(660)) b204 |= 0b00000000100000000;
-   if (get(659)) b204 |= 0b00000000010000000;
-   if (get(658)) b204 |= 0b00000000001000000;
-   if (get(657)) b204 |= 0b00000000000100000;
-   if (get(656)) b204 |= 0b00000000000010000;
-   if (get(655)) b204 |= 0b00000000000001000;
-   if (get(654)) b204 |= 0b00000000000000100;
-   if (get(653)) b204 |= 0b00000000000000010;
-   if (get(652)) b204 |= 0b00000000000000001;
-   uint32_t c204 = 0b0;
-   auto sum204 = a204 + b204 + c204;
-   set(700,(sum204 & 0b10000000000000000)?1:0);
-   set(699,(sum204 & 0b01000000000000000)?1:0);
-   set(698,(sum204 & 0b00100000000000000)?1:0);
-   set(697,(sum204 & 0b00010000000000000)?1:0);
-   set(696,(sum204 & 0b00001000000000000)?1:0);
-   set(695,(sum204 & 0b00000100000000000)?1:0);
-   set(694,(sum204 & 0b00000010000000000)?1:0);
-   set(693,(sum204 & 0b00000001000000000)?1:0);
-   set(692,(sum204 & 0b00000000100000000)?1:0);
-   set(691,(sum204 & 0b00000000010000000)?1:0);
-   set(690,(sum204 & 0b00000000001000000)?1:0);
-   set(689,(sum204 & 0b00000000000100000)?1:0);
-   set(688,(sum204 & 0b00000000000010000)?1:0);
-   set(687,(sum204 & 0b00000000000001000)?1:0);
-   set(686,(sum204 & 0b00000000000000100)?1:0);
-   set(685,(sum204 & 0b00000000000000010)?1:0);
-   set(684,(sum204 & 0b00000000000000001)?1:0);
-   auto sign204 = 0b1000000000000000;
-   auto overflow204 = (((a204&sign204)==(b204&sign204)) && ((a204&sign204)!=(sum204&sign204)))?1:0;
-   set(701,overflow204);
+   uint32_t a203 = 0b00000000000000000;
+   if (get(682)) a203 |= 0b01000000000000000;
+   if (get(681)) a203 |= 0b00100000000000000;
+   if (get(680)) a203 |= 0b00010000000000000;
+   if (get(679)) a203 |= 0b00001000000000000;
+   if (get(678)) a203 |= 0b00000100000000000;
+   if (get(677)) a203 |= 0b00000010000000000;
+   if (get(676)) a203 |= 0b00000001000000000;
+   if (get(675)) a203 |= 0b00000000100000000;
+   if (get(674)) a203 |= 0b00000000010000000;
+   if (get(673)) a203 |= 0b00000000001000000;
+   if (get(672)) a203 |= 0b00000000000100000;
+   if (get(671)) a203 |= 0b00000000000010000;
+   if (get(670)) a203 |= 0b00000000000001000;
+   if (get(669)) a203 |= 0b00000000000000100;
+   if (get(668)) a203 |= 0b00000000000000010;
+   if (get(667)) a203 |= 0b00000000000000001;
+   uint32_t b203 = 0b00000000000000000;
+   if (get(666)) b203 |= 0b01000000000000000;
+   if (get(665)) b203 |= 0b00100000000000000;
+   if (get(664)) b203 |= 0b00010000000000000;
+   if (get(663)) b203 |= 0b00001000000000000;
+   if (get(662)) b203 |= 0b00000100000000000;
+   if (get(661)) b203 |= 0b00000010000000000;
+   if (get(660)) b203 |= 0b00000001000000000;
+   if (get(659)) b203 |= 0b00000000100000000;
+   if (get(658)) b203 |= 0b00000000010000000;
+   if (get(657)) b203 |= 0b00000000001000000;
+   if (get(656)) b203 |= 0b00000000000100000;
+   if (get(655)) b203 |= 0b00000000000010000;
+   if (get(654)) b203 |= 0b00000000000001000;
+   if (get(653)) b203 |= 0b00000000000000100;
+   if (get(652)) b203 |= 0b00000000000000010;
+   if (get(651)) b203 |= 0b00000000000000001;
+   uint32_t c203 = 0b0;
+   auto sum203 = a203 + b203 + c203;
+   set(699,(sum203 & 0b10000000000000000)?1:0);
+   set(698,(sum203 & 0b01000000000000000)?1:0);
+   set(697,(sum203 & 0b00100000000000000)?1:0);
+   set(696,(sum203 & 0b00010000000000000)?1:0);
+   set(695,(sum203 & 0b00001000000000000)?1:0);
+   set(694,(sum203 & 0b00000100000000000)?1:0);
+   set(693,(sum203 & 0b00000010000000000)?1:0);
+   set(692,(sum203 & 0b00000001000000000)?1:0);
+   set(691,(sum203 & 0b00000000100000000)?1:0);
+   set(690,(sum203 & 0b00000000010000000)?1:0);
+   set(689,(sum203 & 0b00000000001000000)?1:0);
+   set(688,(sum203 & 0b00000000000100000)?1:0);
+   set(687,(sum203 & 0b00000000000010000)?1:0);
+   set(686,(sum203 & 0b00000000000001000)?1:0);
+   set(685,(sum203 & 0b00000000000000100)?1:0);
+   set(684,(sum203 & 0b00000000000000010)?1:0);
+   set(683,(sum203 & 0b00000000000000001)?1:0);
+   auto sign203 = 0b1000000000000000;
+   auto overflow203 = (((a203&sign203)==(b203&sign203)) && ((a203&sign203)!=(sum203&sign203)))?1:0;
+   set(700,overflow203);
    // driver (ADDR)
-   if (get(718))
+   if (get(717))
    {
-      set(717,get(699));
       set(716,get(698));
       set(715,get(697));
       set(714,get(696));
@@ -1996,10 +1993,10 @@ static void ds_step()
       set(704,get(686));
       set(703,get(685));
       set(702,get(684));
+      set(701,get(683));
    }
    else
    {
-      set(717,0);
       set(716,0);
       set(715,0);
       set(714,0);
@@ -2015,43 +2012,43 @@ static void ds_step()
       set(704,0);
       set(703,0);
       set(702,0);
+      set(701,0);
    }
-   // or (unnamed0206)
-   set(718,(get(34)|get(35)));
+   // or (unnamed0205)
+   set(717,(get(34)|get(35)));
    // memory (RAM)
-   uint32_t address207 = 0b0000000000000000;
-   if (get(717)) address207 |= 0b1000000000000000;
-   if (get(716)) address207 |= 0b0100000000000000;
-   if (get(715)) address207 |= 0b0010000000000000;
-   if (get(714)) address207 |= 0b0001000000000000;
-   if (get(713)) address207 |= 0b0000100000000000;
-   if (get(712)) address207 |= 0b0000010000000000;
-   if (get(711)) address207 |= 0b0000001000000000;
-   if (get(710)) address207 |= 0b0000000100000000;
-   if (get(709)) address207 |= 0b0000000010000000;
-   if (get(708)) address207 |= 0b0000000001000000;
-   if (get(707)) address207 |= 0b0000000000100000;
-   if (get(706)) address207 |= 0b0000000000010000;
-   if (get(705)) address207 |= 0b0000000000001000;
-   if (get(704)) address207 |= 0b0000000000000100;
-   if (get(703)) address207 |= 0b0000000000000010;
-   if (get(702)) address207 |= 0b0000000000000001;
-   address207 *= 1;
-   uint64_t word207 = 0;
-   if (((1-get(728))&get(727)))
+   uint32_t address206 = 0b0000000000000000;
+   if (get(716)) address206 |= 0b1000000000000000;
+   if (get(715)) address206 |= 0b0100000000000000;
+   if (get(714)) address206 |= 0b0010000000000000;
+   if (get(713)) address206 |= 0b0001000000000000;
+   if (get(712)) address206 |= 0b0000100000000000;
+   if (get(711)) address206 |= 0b0000010000000000;
+   if (get(710)) address206 |= 0b0000001000000000;
+   if (get(709)) address206 |= 0b0000000100000000;
+   if (get(708)) address206 |= 0b0000000010000000;
+   if (get(707)) address206 |= 0b0000000001000000;
+   if (get(706)) address206 |= 0b0000000000100000;
+   if (get(705)) address206 |= 0b0000000000010000;
+   if (get(704)) address206 |= 0b0000000000001000;
+   if (get(703)) address206 |= 0b0000000000000100;
+   if (get(702)) address206 |= 0b0000000000000010;
+   if (get(701)) address206 |= 0b0000000000000001;
+   address206 *= 1;
+   uint64_t word206 = 0;
+   if (((1-get(727))&get(726)))
    {
-      set(726,mem207[address207] & 0b10000000);
-      set(725,mem207[address207] & 0b01000000);
-      set(724,mem207[address207] & 0b00100000);
-      set(723,mem207[address207] & 0b00010000);
-      set(722,mem207[address207] & 0b00001000);
-      set(721,mem207[address207] & 0b00000100);
-      set(720,mem207[address207] & 0b00000010);
-      set(719,mem207[address207++] & 0b00000001);
+      set(725,mem206[address206] & 0b10000000);
+      set(724,mem206[address206] & 0b01000000);
+      set(723,mem206[address206] & 0b00100000);
+      set(722,mem206[address206] & 0b00010000);
+      set(721,mem206[address206] & 0b00001000);
+      set(720,mem206[address206] & 0b00000100);
+      set(719,mem206[address206] & 0b00000010);
+      set(718,mem206[address206++] & 0b00000001);
    }
    else
    {
-      set(726,0);
       set(725,0);
       set(724,0);
       set(723,0);
@@ -2059,8 +2056,9 @@ static void ds_step()
       set(721,0);
       set(720,0);
       set(719,0);
+      set(718,0);
    }
-   if ((1-get(727)))
+   if ((1-get(726)))
    {
       uint8_t word;
       word = 0;
@@ -2072,12 +2070,12 @@ static void ds_step()
       if (get(171)) word |= 0b00000100;
       if (get(170)) word |= 0b00000010;
       if (get(169)) word |= 0b00000001;
-      mem207[address207++] = word;
+      mem206[address206++] = word;
    }
+   // not (unnamed0207)
+   set(726,(1-get(35)));
    // not (unnamed0208)
-   set(727,(1-get(35)));
-   // not (unnamed0209)
-   set(728,(1-get(34)));
+   set(727,(1-get(34)));
    if (isrising(3))
    {
       // reset (RESET)
@@ -2261,35 +2259,35 @@ static void ds_step()
       set(472,get(308));
       set(471,get(307));
    }
-   if (isrising(571))
+   if (isrising(570))
    {
       // dff (E)
-      set(572,get(567));
-      set(573,(1-get(567)));
+      set(571,get(566));
+      set(572,(1-get(566)));
    }
-   if (isrising(580))
+   if (isrising(579))
    {
       // dff (N)
-      set(581,get(574));
-      set(582,(1-get(574)));
+      set(580,get(573));
+      set(581,(1-get(573)));
    }
-   if (isrising(586))
+   if (isrising(585))
    {
       // dff (C)
-      set(587,get(575));
-      set(588,(1-get(575)));
+      set(586,get(574));
+      set(587,(1-get(574)));
    }
-   if (isrising(592))
+   if (isrising(591))
    {
       // dff (V)
-      set(593,get(576));
-      set(594,(1-get(576)));
+      set(592,get(575));
+      set(593,(1-get(575)));
    }
-   if (isrising(605))
+   if (isrising(604))
    {
       // dff (Z)
-      set(606,get(601));
-      set(607,(1-get(601)));
+      set(605,get(600));
+      set(606,(1-get(600)));
    }
 }
 
@@ -2348,23 +2346,23 @@ void ds_init()
       0x1E,0x01,0x21,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
       0x24,0x01,0x29,0x01,0x2D,0x00,0x10,0x01,0x32,0x01,0x36,0x00,0x10,0x00,0x10,0x01,
       0x3D,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
-      0x40,0x01,0x44,0x01,0x48,0x01,0x4B,0x01,0x4E,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
-      0x51,0x01,0x55,0x01,0x59,0x01,0x5C,0x01,0x5F,0x00,0x10,0x00,0x10,0x01,0x62,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,
-      0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
-      0x66,0x00,0x10,0x01,0x67,0x00,0x10,0x01,0x68,0x00,0x10,0x01,0x6A,0x01,0x6B,0x01,
-      0x69,0x01,0x6C,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,0x6D,0x01,0x71,0x01,
-      0x74,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,0x77,0x00,0x10,0x00,0x10,0x01,
-      0x7C,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
-      0x81,0x01,0x84,0x00,0x10,0x00,0x10,0x01,0x87,0x01,0x8A,0x00,0x10,0x00,0x10,0x00,
+      0x40,0x01,0x44,0x01,0x48,0x01,0x4B,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x01,
+      0x4E,0x01,0x52,0x01,0x56,0x01,0x59,0x00,0x10,0x00,0x10,0x00,0x10,0x01,0x5C,0x01,
+      0x60,0x01,0x64,0x01,0x67,0x01,0x6B,0x01,0x6F,0x01,0x72,0x01,0x78,0x01,0x7E,0x01,
+      0x84,0x01,0x86,0x01,0x88,0x01,0x8A,0x01,0x8C,0x01,0x8E,0x00,0x10,0x00,0x10,0x01,
+      0x90,0x01,0x94,0x01,0x97,0x01,0x9B,0x01,0x9F,0x01,0xA2,0x01,0xA8,0x01,0xAE,0x01,
+      0xB4,0x01,0xB6,0x01,0xB8,0x01,0xBA,0x01,0xBC,0x01,0xBE,0x00,0x10,0x00,0x10,0x01,
+      0xC0,0x01,0xC4,0x01,0xC7,0x01,0xCB,0x01,0xCF,0x01,0xD2,0x01,0xD8,0x01,0xDE,0x01,
+      0xE4,0x01,0xE6,0x01,0xE8,0x01,0xEA,0x01,0xEC,0x01,0xEE,0x00,0x10,0x00,0x10,0x01,
+      0xF0,0x01,0xF4,0x01,0xF7,0x01,0xFB,0x01,0xFF,0x02,0x02,0x02,0x08,0x02,0x0E,0x02,
+      0x14,0x02,0x16,0x02,0x18,0x02,0x1A,0x02,0x1C,0x02,0x1E,0x00,0x10,0x00,0x10,0x02,
+      0x20,0x02,0x24,0x02,0x27,0x02,0x2B,0x02,0x2F,0x02,0x32,0x02,0x38,0x02,0x3E,0x02,
+      0x44,0x02,0x46,0x02,0x48,0x02,0x4A,0x02,0x4C,0x02,0x4E,0x00,0x10,0x00,0x10,0x02,
+      0x50,0x00,0x10,0x02,0x51,0x00,0x10,0x02,0x52,0x00,0x10,0x02,0x54,0x02,0x55,0x02,
+      0x53,0x02,0x56,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x02,0x57,0x02,0x5B,0x02,
+      0x5E,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x02,0x61,0x00,0x10,0x00,0x10,0x02,
+      0x66,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x02,
+      0x6B,0x02,0x6E,0x00,0x10,0x00,0x10,0x02,0x71,0x02,0x74,0x00,0x10,0x00,0x10,0x00,
       0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x10
    };
    memcpy(mem13 + 1, delta13_1, 511);
@@ -2943,113 +2941,510 @@ void ds_init()
       0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x03,0x00,0x00,0x00,0x04,0x03,
       0x04,0x02,0x00,0x38,0x04,0x00,0x00,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
       0x21,0x00,0x03,0x00,0x00,0x00,0x04,0x03,0x00,0x02,0x00,0x38,0x04,0x00,0x00,0x00,
-      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x03,0x00,0x00,0x00,0x04,0x03,
-      0x0C,0x02,0x00,0x38,0x04,0x00,0x00,0x00,0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,
-      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x04,
-      0x08,0x02,0x00,0x38,0x06,0x00,0x00,0x00,0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,
-      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x04,
-      0x0C,0x02,0x00,0x38,0x06,0x00,0x00,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
-      0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x03,0x04,0x02,0x00,0x38,0x06,0x00,0x00,0x00,
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x04,0x08,0x02,0x00,0x38,0x06,0x00,0x00,0x00,
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x04,0x0C,0x02,0x00,0x38,0x06,0x00,0x00,0x00,
       0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x03,
-      0x00,0x02,0x00,0x38,0x06,0x00,0x00,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
-      0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x03,0x0C,0x02,0x00,0x38,0x06,0x00,0x00,0x00,
+      0x04,0x02,0x00,0x38,0x06,0x00,0x00,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0x0C,0x00,0x00,0x00,0x04,0x03,0x00,0x02,0x00,0x38,0x06,0x00,0x00,0x00,
       0x21,0x00,0xA0
    };
-   memcpy(mem14 + 2559, delta14_2559, 275);
-   static const uint8_t delta14_2839[] = {
+   memcpy(mem14 + 2559, delta14_2559, 227);
+   static const uint8_t delta14_2791[] = {
       0x0C,0x00,0x0C
    };
-   memcpy(mem14 + 2839, delta14_2839, 3);
-   static const uint8_t delta14_2847[] = {
+   memcpy(mem14 + 2791, delta14_2791, 3);
+   static const uint8_t delta14_2799[] = {
       0x08,0x00,0x03
    };
-   memcpy(mem14 + 2847, delta14_2847, 3);
-   static const uint8_t delta14_2855[] = {
+   memcpy(mem14 + 2799, delta14_2799, 3);
+   static const uint8_t delta14_2807[] = {
       0x10,0x00,0x00,0x38
    };
-   memcpy(mem14 + 2855, delta14_2855, 4);
-   static const uint8_t delta14_2863[] = {
+   memcpy(mem14 + 2807, delta14_2807, 4);
+   static const uint8_t delta14_2815[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x00,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2815, delta14_2815, 28);
+   static const uint8_t delta14_2847[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x03,
+      0x05,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2847, delta14_2847, 20);
+   static const uint8_t delta14_2871[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x06,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2871, delta14_2871, 28);
+   static const uint8_t delta14_2903[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x07,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2903, delta14_2903, 28);
+   static const uint8_t delta14_2935[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x02,
+      0x01,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2935, delta14_2935, 20);
+   static const uint8_t delta14_2959[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 2959, delta14_2959, 19);
+   static const uint8_t delta14_2983[] = {
+      0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x00,0x11,0x0F,0x10,0x00,0x00,0x20,0xD2,0x00,
+      0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 2983, delta14_2983, 20);
+   static const uint8_t delta14_3007[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3007, delta14_3007, 19);
+   static const uint8_t delta14_3030[] = {
+      0x06,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x06,0x11,0x0F,0x10,0x00,0x00,0x20,0xD2,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3030, delta14_3030, 21);
+   static const uint8_t delta14_3055[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3055, delta14_3055, 19);
+   static const uint8_t delta14_3078[] = {
+      0x07,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x07,0x11,0x0F,0x10,0x00,0x00,0x20,0xD2,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3078, delta14_3078, 21);
+   static const uint8_t delta14_3103[] = {
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x00,0x09,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3103, delta14_3103, 12);
+   static const uint8_t delta14_3119[] = {
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xD2,0x00,0x0D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3119, delta14_3119, 12);
+   static const uint8_t delta14_3135[] = {
+      0x21,0x0F,0x13,0x00,0x00,0x20,0xD2,0x00,0x29,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3135, delta14_3135, 12);
+   static const uint8_t delta14_3151[] = {
+      0x21,0x0F,0x1C,0x00,0x00,0x20,0xD2,0x00,0x2D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3151, delta14_3151, 12);
+   static const uint8_t delta14_3167[] = {
+      0x21,0x0F,0x13,0x00,0x78,0x20,0xD2,0x01,0x69,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3167, delta14_3167, 12);
+   static const uint8_t delta14_3183[] = {
+      0x21,0x0F,0x1C,0x00,0x78,0x20,0xD2,0x01,0x6D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3183, delta14_3183, 12);
+   static const uint8_t delta14_3199[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x00,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3199, delta14_3199, 28);
+   static const uint8_t delta14_3231[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x03,
+      0x05,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3231, delta14_3231, 20);
+   static const uint8_t delta14_3255[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x06,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3255, delta14_3255, 28);
+   static const uint8_t delta14_3287[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x07,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3287, delta14_3287, 28);
+   static const uint8_t delta14_3319[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x02,
+      0x01,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3319, delta14_3319, 20);
+   static const uint8_t delta14_3343[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3343, delta14_3343, 19);
+   static const uint8_t delta14_3367[] = {
+      0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x00,0x11,0x03,0x10,0x00,0x00,0x20,0x42,0x00,
+      0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3367, delta14_3367, 20);
+   static const uint8_t delta14_3391[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3391, delta14_3391, 19);
+   static const uint8_t delta14_3414[] = {
+      0x06,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x06,0x11,0x03,0x10,0x00,0x00,0x20,0x42,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3414, delta14_3414, 21);
+   static const uint8_t delta14_3439[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3439, delta14_3439, 19);
+   static const uint8_t delta14_3462[] = {
+      0x07,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x07,0x11,0x03,0x10,0x00,0x00,0x20,0x42,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3462, delta14_3462, 21);
+   static const uint8_t delta14_3487[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x00,0x09,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3487, delta14_3487, 12);
+   static const uint8_t delta14_3503[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x42,0x00,0x0D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3503, delta14_3503, 12);
+   static const uint8_t delta14_3519[] = {
+      0x21,0x03,0x13,0x00,0x00,0x20,0x42,0x00,0x29,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3519, delta14_3519, 12);
+   static const uint8_t delta14_3535[] = {
+      0x21,0x03,0x1C,0x00,0x00,0x20,0x42,0x00,0x2D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3535, delta14_3535, 12);
+   static const uint8_t delta14_3551[] = {
+      0x21,0x03,0x13,0x00,0x78,0x20,0x42,0x01,0x69,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3551, delta14_3551, 12);
+   static const uint8_t delta14_3567[] = {
+      0x21,0x03,0x1C,0x00,0x78,0x20,0x42,0x01,0x6D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3567, delta14_3567, 12);
+   static const uint8_t delta14_3583[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x00,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3583, delta14_3583, 28);
+   static const uint8_t delta14_3615[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x03,
+      0x05,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3615, delta14_3615, 20);
+   static const uint8_t delta14_3639[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x06,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3639, delta14_3639, 28);
+   static const uint8_t delta14_3671[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x07,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3671, delta14_3671, 28);
+   static const uint8_t delta14_3703[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x02,
+      0x01,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3703, delta14_3703, 20);
+   static const uint8_t delta14_3727[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3727, delta14_3727, 19);
+   static const uint8_t delta14_3751[] = {
+      0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x00,0x11,0x03,0x10,0x00,0x00,0x20,0x62,0x00,
+      0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3751, delta14_3751, 20);
+   static const uint8_t delta14_3775[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3775, delta14_3775, 19);
+   static const uint8_t delta14_3798[] = {
+      0x06,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x06,0x11,0x03,0x10,0x00,0x00,0x20,0x62,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3798, delta14_3798, 21);
+   static const uint8_t delta14_3823[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 3823, delta14_3823, 19);
+   static const uint8_t delta14_3846[] = {
+      0x07,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x07,0x11,0x03,0x10,0x00,0x00,0x20,0x62,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3846, delta14_3846, 21);
+   static const uint8_t delta14_3871[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x00,0x09,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3871, delta14_3871, 12);
+   static const uint8_t delta14_3887[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x62,0x00,0x0D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3887, delta14_3887, 12);
+   static const uint8_t delta14_3903[] = {
+      0x21,0x03,0x13,0x00,0x00,0x20,0x62,0x00,0x29,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3903, delta14_3903, 12);
+   static const uint8_t delta14_3919[] = {
+      0x21,0x03,0x1C,0x00,0x00,0x20,0x62,0x00,0x2D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3919, delta14_3919, 12);
+   static const uint8_t delta14_3935[] = {
+      0x21,0x03,0x13,0x00,0x78,0x20,0x62,0x01,0x69,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3935, delta14_3935, 12);
+   static const uint8_t delta14_3951[] = {
+      0x21,0x03,0x1C,0x00,0x78,0x20,0x62,0x01,0x6D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3951, delta14_3951, 12);
+   static const uint8_t delta14_3967[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x00,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3967, delta14_3967, 28);
+   static const uint8_t delta14_3999[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x03,
+      0x05,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 3999, delta14_3999, 20);
+   static const uint8_t delta14_4023[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x06,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4023, delta14_4023, 28);
+   static const uint8_t delta14_4055[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x07,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4055, delta14_4055, 28);
+   static const uint8_t delta14_4087[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x02,
+      0x01,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4087, delta14_4087, 20);
+   static const uint8_t delta14_4111[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4111, delta14_4111, 19);
+   static const uint8_t delta14_4135[] = {
+      0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x00,0x11,0x03,0x10,0x00,0x00,0x20,0x82,0x00,
+      0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4135, delta14_4135, 20);
+   static const uint8_t delta14_4159[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4159, delta14_4159, 19);
+   static const uint8_t delta14_4182[] = {
+      0x06,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x06,0x11,0x03,0x10,0x00,0x00,0x20,0x82,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4182, delta14_4182, 21);
+   static const uint8_t delta14_4207[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4207, delta14_4207, 19);
+   static const uint8_t delta14_4230[] = {
+      0x07,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x07,0x11,0x03,0x10,0x00,0x00,0x20,0x82,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4230, delta14_4230, 21);
+   static const uint8_t delta14_4255[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x00,0x09,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4255, delta14_4255, 12);
+   static const uint8_t delta14_4271[] = {
+      0x21,0x03,0x10,0x00,0x00,0x20,0x82,0x00,0x0D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4271, delta14_4271, 12);
+   static const uint8_t delta14_4287[] = {
+      0x21,0x03,0x13,0x00,0x00,0x20,0x82,0x00,0x29,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4287, delta14_4287, 12);
+   static const uint8_t delta14_4303[] = {
+      0x21,0x03,0x1C,0x00,0x00,0x20,0x82,0x00,0x2D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4303, delta14_4303, 12);
+   static const uint8_t delta14_4319[] = {
+      0x21,0x03,0x13,0x00,0x78,0x20,0x82,0x01,0x69,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4319, delta14_4319, 12);
+   static const uint8_t delta14_4335[] = {
+      0x21,0x03,0x1C,0x00,0x78,0x20,0x82,0x01,0x6D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4335, delta14_4335, 12);
+   static const uint8_t delta14_4351[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x00,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4351, delta14_4351, 28);
+   static const uint8_t delta14_4383[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x03,
+      0x05,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4383, delta14_4383, 20);
+   static const uint8_t delta14_4407[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x06,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4407, delta14_4407, 28);
+   static const uint8_t delta14_4439[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x07,0x11,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4439, delta14_4439, 28);
+   static const uint8_t delta14_4471[] = {
+      0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x02,
+      0x01,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4471, delta14_4471, 20);
+   static const uint8_t delta14_4495[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4495, delta14_4495, 19);
+   static const uint8_t delta14_4519[] = {
+      0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x00,0x11,0x0F,0x10,0x00,0x00,0x20,0xF2,0x00,
+      0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4519, delta14_4519, 20);
+   static const uint8_t delta14_4543[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4543, delta14_4543, 19);
+   static const uint8_t delta14_4566[] = {
+      0x06,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x06,0x11,0x0F,0x10,0x00,0x00,0x20,0xF2,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4566, delta14_4566, 21);
+   static const uint8_t delta14_4591[] = {
+      0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
+      0x21,0x00,0xE0
+   };
+   memcpy(mem14 + 4591, delta14_4591, 19);
+   static const uint8_t delta14_4614[] = {
+      0x07,0x31,0x00,0x80,0x00,0x00,0x00,0x01,0x07,0x11,0x0F,0x10,0x00,0x00,0x20,0xF2,
+      0x00,0x15,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4614, delta14_4614, 21);
+   static const uint8_t delta14_4639[] = {
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x00,0x09,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4639, delta14_4639, 12);
+   static const uint8_t delta14_4655[] = {
+      0x21,0x0F,0x10,0x00,0x00,0x20,0xF2,0x00,0x0D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4655, delta14_4655, 12);
+   static const uint8_t delta14_4671[] = {
+      0x21,0x0F,0x13,0x00,0x00,0x20,0xF2,0x00,0x29,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4671, delta14_4671, 12);
+   static const uint8_t delta14_4687[] = {
+      0x21,0x0F,0x1C,0x00,0x00,0x20,0xF2,0x00,0x2D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4687, delta14_4687, 12);
+   static const uint8_t delta14_4703[] = {
+      0x21,0x0F,0x13,0x00,0x78,0x20,0xF2,0x01,0x69,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4703, delta14_4703, 12);
+   static const uint8_t delta14_4719[] = {
+      0x21,0x0F,0x1C,0x00,0x78,0x20,0xF2,0x01,0x6D,0x00,0x00,0x38
+   };
+   memcpy(mem14 + 4719, delta14_4719, 12);
+   static const uint8_t delta14_4735[] = {
       0x21,0x07,0x10,0x38,0x00,0x21,0x12,0x00,0x21,0x07,0x10,0x38,0x00,0x21,0x32,0x00,
       0x21,0x07,0x10,0x38,0x00,0x21,0x3A,0x00,0x21,0x10,0x00,0x38,0x00,0x80,0x00,0x00,
       0x21,0x04,0x00,0x38,0x00,0x2D,0x00,0x00,0x21,0x04,0x00,0x38,0x00,0x31,0x00,0x00,
       0x21,0x10,0x00,0x38
    };
-   memcpy(mem14 + 2863, delta14_2863, 52);
-   static const uint8_t delta14_2919[] = {
+   memcpy(mem14 + 4735, delta14_4735, 52);
+   static const uint8_t delta14_4791[] = {
       0x21,0x00,0x00,0xD0,0x00,0x00,0x00,0x08,0x25,0x00,0x00,0xE0,0x00,0x00,0x00,0x08,
       0x25,0x1F,0x00,0xC0,0x03,0x40,0x00,0x00,0x25,0x00,0x00,0x38
    };
-   memcpy(mem14 + 2919, delta14_2919, 28);
-   static const uint8_t delta14_2951[] = {
+   memcpy(mem14 + 4791, delta14_4791, 28);
+   static const uint8_t delta14_4823[] = {
       0x21,0x00,0x00,0xD0,0x00,0x00,0x00,0x08,0x25,0x00,0x00,0xE0,0x00,0x00,0x00,0x08,
       0x25,0x00,0x00,0x38
    };
-   memcpy(mem14 + 2951, delta14_2951, 20);
-   static const uint8_t delta14_2975[] = {
+   memcpy(mem14 + 4823, delta14_4823, 20);
+   static const uint8_t delta14_4847[] = {
       0x21,0x00,0xA0,0x10,0x00,0x00,0x00,0x08,0x21,0x00,0xA0,0x20,0x00,0x00,0x00,0x08,
       0x31,0x00,0x00,0x38
    };
-   memcpy(mem14 + 2975, delta14_2975, 20);
-   static const uint8_t delta14_2999[] = {
+   memcpy(mem14 + 4847, delta14_4847, 20);
+   static const uint8_t delta14_4871[] = {
       0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
       0x21,0x00,0xA0,0x10,0x00,0x00,0x00,0x08,0x31,0x00,0x00,0x20,0x00,0x00,0x00,0x08,
       0x11,0x00,0x00,0x38
    };
-   memcpy(mem14 + 2999, delta14_2999, 36);
-   static const uint8_t delta14_3039[] = {
+   memcpy(mem14 + 4871, delta14_4871, 36);
+   static const uint8_t delta14_4911[] = {
       0x21,0x00,0x20,0x30,0x00,0x00,0x01,0x00,0x21,0x00,0x80,0x30,0x00,0x00,0x01,0x00,
       0x21,0x00,0x00,0xC0,0x78,0x06,0x00,0x01,0x66,0x00,0x00,0xC0,0x78,0x02,0x00,0x01,
       0x66,0x00,0x00,0x38
    };
-   memcpy(mem14 + 3039, delta14_3039, 36);
-   static const uint8_t delta14_3079[] = {
+   memcpy(mem14 + 4911, delta14_4911, 36);
+   static const uint8_t delta14_4951[] = {
       0x31,0x00,0x80,0x30,0x90,0x00,0x01,0x00,0x21,0x00,0x00,0x38
    };
-   memcpy(mem14 + 3079, delta14_3079, 12);
-   static const uint8_t delta14_3095[] = {
+   memcpy(mem14 + 4951, delta14_4951, 12);
+   static const uint8_t delta14_4967[] = {
       0x21,0x00,0x00,0x38,0x00,0x00,0x04,0x02,0x21,0x00,0x80,0x31,0x10,0x00,0x01,0x00,
       0x21,0x00,0x00,0x38
    };
-   memcpy(mem14 + 3095, delta14_3095, 20);
-   static const uint8_t delta14_3119[] = {
+   memcpy(mem14 + 4967, delta14_4967, 20);
+   static const uint8_t delta14_4991[] = {
       0x21,0x00,0x00,0x38,0x00,0x00,0x04,0x02,0x21,0x00,0x80,0x32,0x90,0x00,0x01,0x00,
       0x21,0x00,0x00,0x38
    };
-   memcpy(mem14 + 3119, delta14_3119, 20);
-   static const uint8_t delta14_3143[] = {
+   memcpy(mem14 + 4991, delta14_4991, 20);
+   static const uint8_t delta14_5015[] = {
       0x21,0x00,0x00,0x38,0x00,0x00,0x04,0x02,0x21,0x00,0x80,0x33,0x10,0x00,0x01,0x00,
       0x21,0x00,0x00,0x38
    };
-   memcpy(mem14 + 3143, delta14_3143, 20);
-   static const uint8_t delta14_3167[] = {
+   memcpy(mem14 + 5015, delta14_5015, 20);
+   static const uint8_t delta14_5039[] = {
       0x21,0x00,0x00,0x38,0x00,0x00,0x04,0x02,0x21
    };
-   memcpy(mem14 + 3167, delta14_3167, 9);
+   memcpy(mem14 + 5039, delta14_5039, 9);
    // memory (RAM) init
-   static const uint8_t delta207_4092[] = {
-      0x12,0x34,0x00,0x00,0x50,0xFF,0xFA
+   static const uint8_t delta206_3840[] = {
+      0x01,0x80,0xFF,0x70,0x80,0x80,0x01,0x90
    };
-   memcpy(mem207 + 4092, delta207_4092, 7);
-   static const uint8_t delta207_4160[] = {
+   memcpy(mem206 + 3840, delta206_3840, 8);
+   static const uint8_t delta206_4096[] = {
+      0x02,0x0F,0x04,0x03,0x0F,0x08,0x1C,0xD6,0xCD,0x28,0x1C,0xCD,0x28,0x1C,0xCD,0x28,
+      0x1C,0xCD,0x28
+   };
+   memcpy(mem206 + 4096, delta206_4096, 19);
+   static const uint8_t delta206_4160[] = {
       0x10,0x50,0x10,0x51,0x10,0x52,0x10,0x53,0x10,0x54,0x10,0x55
    };
-   memcpy(mem207 + 4160, delta207_4160, 12);
-   static const uint8_t delta207_4177[] = {
+   memcpy(mem206 + 4160, delta206_4160, 12);
+   static const uint8_t delta206_4177[] = {
       0x01,0x02,0x03,0x84,0xF5,0x06,0x07,0x08
    };
-   memcpy(mem207 + 4177, delta207_4177, 8);
-   static const uint8_t delta207_4352[] = {
+   memcpy(mem206 + 4177, delta206_4177, 8);
+   static const uint8_t delta206_4352[] = {
       0x01,0x55,0xDE
    };
-   memcpy(mem207 + 4352, delta207_4352, 3);
-   static const uint8_t delta207_4611[] = {
+   memcpy(mem206 + 4352, delta206_4352, 3);
+   static const uint8_t delta206_4611[] = {
       0x81,0x00,0xDE
    };
-   memcpy(mem207 + 4611, delta207_4611, 3);
-   static const uint8_t delta207_65530[] = {
+   memcpy(mem206 + 4611, delta206_4611, 3);
+   static const uint8_t delta206_65530[] = {
       0x12,0x03,0x11,0x00,0x10
    };
-   memcpy(mem207 + 65530, delta207_65530, 5);
+   memcpy(mem206 + 65530, delta206_65530, 5);
 }
 
 int ds_get_busrd()
@@ -3231,22 +3626,22 @@ uint32_t ds_get_Y()
 uint32_t ds_get_busaddr()
 {
    uint32_t v = 0b0000000000000000;
-   if (get(717)) v |= 0b1000000000000000;
-   if (get(716)) v |= 0b0100000000000000;
-   if (get(715)) v |= 0b0010000000000000;
-   if (get(714)) v |= 0b0001000000000000;
-   if (get(713)) v |= 0b0000100000000000;
-   if (get(712)) v |= 0b0000010000000000;
-   if (get(711)) v |= 0b0000001000000000;
-   if (get(710)) v |= 0b0000000100000000;
-   if (get(709)) v |= 0b0000000010000000;
-   if (get(708)) v |= 0b0000000001000000;
-   if (get(707)) v |= 0b0000000000100000;
-   if (get(706)) v |= 0b0000000000010000;
-   if (get(705)) v |= 0b0000000000001000;
-   if (get(704)) v |= 0b0000000000000100;
-   if (get(703)) v |= 0b0000000000000010;
-   if (get(702)) v |= 0b0000000000000001;
+   if (get(716)) v |= 0b1000000000000000;
+   if (get(715)) v |= 0b0100000000000000;
+   if (get(714)) v |= 0b0010000000000000;
+   if (get(713)) v |= 0b0001000000000000;
+   if (get(712)) v |= 0b0000100000000000;
+   if (get(711)) v |= 0b0000010000000000;
+   if (get(710)) v |= 0b0000001000000000;
+   if (get(709)) v |= 0b0000000100000000;
+   if (get(708)) v |= 0b0000000010000000;
+   if (get(707)) v |= 0b0000000001000000;
+   if (get(706)) v |= 0b0000000000100000;
+   if (get(705)) v |= 0b0000000000010000;
+   if (get(704)) v |= 0b0000000000001000;
+   if (get(703)) v |= 0b0000000000000100;
+   if (get(702)) v |= 0b0000000000000010;
+   if (get(701)) v |= 0b0000000000000001;
    return v;
 }
 
@@ -3289,12 +3684,12 @@ uint32_t ds_get_cycles()
 uint32_t ds_get_flags()
 {
    uint32_t v = 0b00000000;
-   if (get(572)) v |= 0b00100000;
-   if (get(608)) v |= 0b00010000;
-   if (get(593)) v |= 0b00001000;
-   if (get(587)) v |= 0b00000100;
-   if (get(581)) v |= 0b00000010;
-   if (get(606)) v |= 0b00000001;
+   if (get(571)) v |= 0b00100000;
+   if (get(607)) v |= 0b00010000;
+   if (get(592)) v |= 0b00001000;
+   if (get(586)) v |= 0b00000100;
+   if (get(580)) v |= 0b00000010;
+   if (get(605)) v |= 0b00000001;
    return v;
 }
 

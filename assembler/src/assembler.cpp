@@ -227,6 +227,8 @@ bool Assembler::parseDirective()
       return parseByteDirective();
    if (_tok->match(".word"))
       return parseWordDirective();
+   if (_tok->match(".dword"))
+      return parseDwordDirective();
    if (_tok->match(".string"))
       return parseStringDirective();
 
@@ -239,7 +241,7 @@ bool Assembler::parseOrgDirective()
    if (!parseExpression(value))
       return false;
 
-   if (_pass ==2 && !inRange(value, 0, 0xFFFF))
+   if (_pass == 2 && !inRange(value, 0, 0xFFFF))
       return error("origin='" + std::to_string(value) + "' must be in range [0x0000, 0xFFFF]");
 
    addSection(value);
@@ -282,6 +284,27 @@ bool Assembler::parseWordDirective()
             return error("word value='" + std::to_string(value) + "' is out of 16 bit range");
 
          if (!addWord((uint16_t)value))
+            return false;
+      }
+   } while (_tok->match(","));
+
+   return true;
+}
+
+bool Assembler::parseDwordDirective()
+{
+   int64_t value;
+   do
+   {
+      if (!parseExpression(value))
+         return false;
+
+      if (_pass == 2)
+      {
+         if (!inRange(value, -2147483648, 4294967295))
+            return error("word value='" + std::to_string(value) + "' is out of 32 bit range");
+
+         if (!addDword((uint32_t)value))
             return false;
       }
    } while (_tok->match(","));
@@ -1004,6 +1027,15 @@ bool Assembler::addByte(uint8_t b)
 bool Assembler::addWord(uint16_t w)
 {
    return addByte((uint8_t)(w >> 8)) && addByte((uint8_t)w);
+}
+
+bool Assembler::addDword(uint32_t w)
+{
+   return 
+      addByte((uint8_t)(w >> 24)) && 
+      addByte((uint8_t)(w >> 16)) && 
+      addByte((uint8_t)(w >> 8)) && 
+      addByte((uint8_t)w);
 }
 
 bool Assembler::addIdentifier(const std::string& id, int64_t value)

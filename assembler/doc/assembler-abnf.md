@@ -32,10 +32,12 @@ index-reg              = "X" / "Y"
 directive              = org-directive / 
                          byte-directive / 
                          word-directive / 
+                         dword-directive / 
                          string-directive
 org-directive          = ".org" expression
 byte-directive         = ".byte" expression *("," expression)
 word-directive         = ".word" expression *("," expression)
+dword-directive        = ".dword" expression *("," expression)
 string-directive       = ".string" string
 assignment             = identifier "=" expression
 identifier             = (ALPHA / "_") *(ALPHA / DIGIT / "_")

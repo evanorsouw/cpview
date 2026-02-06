@@ -62,6 +62,7 @@ namespace assembler
       bool parseOrgDirective();
       bool parseByteDirective();
       bool parseWordDirective();
+      bool parseDwordDirective();
       bool parseStringDirective();
       bool parseInstruction(const std::string& mnemonic);
       bool parseAssignment(const std::string& identifier);
@@ -84,7 +85,6 @@ namespace assembler
       bool parseArguments(std::vector<int64_t> args);
       bool parseAddressExpression(int64_t& value);
       bool parsePrimaryAddress(int64_t& value);
-      bool parseAddExpression(int64_t& value);
       bool parseNonXYIdentifier(int64_t& value);
       bool parseIdentifier(int64_t& value);
       bool parseNumber(int64_t& value);
@@ -93,6 +93,7 @@ namespace assembler
       bool currentAddress(int64_t& address);
       bool addByte(uint8_t b);
       bool addWord(uint16_t w);
+      bool addDword(uint32_t w);
       bool addIdentifier(const std::string& id, int64_t value);
       bool getIdentifier(const std::string& id, int64_t& value);
       bool inRange(int64_t v, int64_t min, int64_t max) { return v >= min && v <= max; }

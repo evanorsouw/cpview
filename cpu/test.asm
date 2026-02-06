@@ -12,11 +12,27 @@
    .org $FFFA
    .word ILLEGAL_VECTOR
 
-   .org RESET_VECTOR-4
-   .word $1234
+   .org RESET_VECTOR-0x100
+words:
+   .dword $0180FF70
+   .dword $80800190
 
    .org RESET_VECTOR
-      mov y,$fffa
+      mov x, #words+4
+      mov y, #words+8
+      mov a, [-x]
+      sec
+      sbc a, [-y]
+      mov [x], a
+      mov a, [-x]
+      sbc a, [-y]
+      mov [x], a
+      mov a, [-x]
+      sbc a, [-y]
+      mov [x], a
+      mov a, [-x]
+      sbc a, [-y]
+      mov [x], a
 
    .org $1040
 vecs:
