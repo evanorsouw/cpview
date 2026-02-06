@@ -1486,6 +1486,17 @@
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
+    {
+      "mnemonic": "and",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 158,
+      "description": "A<=A&imm8, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, alul=a, func=and, srcat=alu, clock=[pch,pcl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
 
     {
       "mnemonic": "or",
@@ -1658,6 +1669,17 @@
       "description": "Y<=Y-1, A<=A|[Y], N<=A[7], Z<=A==0",
       "ucode": [
         "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=or, srcat=alu, clock=[yh,yl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "or",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 174,
+      "description": "A<=A|imm8, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, alul=a, func=or, srcat=alu, clock=[pch,pcl,a,n,z]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
@@ -1836,6 +1858,17 @@
       ]
     },
     {
+      "mnemonic": "xor",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 190,
+      "description": "A<=A^imm8, N<=A[7], Z<=A==0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, alul=a, func=xor, srcat=alu, clock=[pch,pcl,a,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "sbc",
       "op1": "a",
       "op2": "16",
@@ -2006,6 +2039,17 @@
       "description": "Y<=Y-1, A<=A-[Y]-C, updates C,V,N,Z",
       "ucode": [
         "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=sbc, carry=c, srcat=alu, clock=[yh,yl,a,v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "sbc",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 206,
+      "description": "A<=A-imm8-C, updates C,V,N,Z",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, alul=a, func=sbc, carry=c, srcat=alu, clock=[pch,pcl,a,c,n,z,v]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
