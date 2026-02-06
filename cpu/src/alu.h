@@ -19,8 +19,8 @@ namespace cpview
 	  * func=0101 (NOT) => out = !L, carry=-
 	  * func=0110 (ADC) => out = L+R+Cin, carry=<overflow>
 	  * func=0111 (SBC) => out = L-R-Cin, carry=<overflow>
-	  * func=1000 (RLC) => out = L[7]=L[6],L[6]=L[5]...L[1]=L[0],L[0]=Cin, Carry=L[7]
-	  * func=1001 (RRC) => out = L[7]=Cin,L[6]=L[7]...L[1]=L[2],L[0]=L[1], Carry=L[0]
+	  * func=1000 (SHL) => out = L[7]=L[6],L[6]=L[5]...L[1]=L[0],L[0]=Cin, Carry=L[7]
+	  * func=1001 (SHR) => out = L[7]=Cin,L[6]=L[7]...L[1]=L[2],L[0]=L[1], Carry=L[0]
 	  */
 	class alu : public sim::part
 	{

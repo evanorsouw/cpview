@@ -191,15 +191,18 @@ bool UCodeParser::constructUCode(const std::string& config, uint64_t& line)
 
       if (tok.match("["))
       {
-         do
-         {
-            if (!tok.identifier(value))
-               return false;
-            encoder.addConfig(element, value);
-         } while (tok.match(","));
-
          if (!tok.match("]"))
-            return false;
+         {
+            do
+            {
+               if (!tok.identifier(value))
+                  return false;
+                  encoder.addConfig(element, value);
+            } while (tok.match(","));
+
+            if (!tok.match("]"))
+               return false;
+         }
       }
       else
       {

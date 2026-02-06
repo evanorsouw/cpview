@@ -48,7 +48,7 @@ namespace cpview
       cpu(const cpu& rhs) = default;
       cpu(const sim::system& sys, const std::string ucode);
 
-      /* @brief connect the reset input */
+      /* @brief connect the active-low reset input */
       cpu& setreset(const sim::wire& reset) { _udecoder.setreset(reset); return *this; }
       sim::wire reset() const { return _udecoder.reset(); }
 
@@ -56,7 +56,7 @@ namespace cpview
       cpu& setclk(const sim::wire& clk) { _clk = clk;  _udecoder.setclk(clk); return *this; }
       sim::wire clk() const { return _clk; }
 
-      /* @brief connect the irq input */
+      /* @brief connect the active-low irq input */
       cpu& setirq(const sim::wire& irq) { _udecoder.setirq(irq); return *this; }
       sim::wire irq() const { return _udecoder.irq(); }
 

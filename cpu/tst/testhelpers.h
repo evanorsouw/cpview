@@ -72,7 +72,7 @@
 /* @brief create a CPU instance without memory and without IRN connection */
 cpview::cpu createCPU();
 
-/* @brief create a CPU instance without memory but with an IRN connection 
+/* @brief create a CPU instance without memory but with an IRQ connection 
  * @param irq the signal connected to the CPU's irq line
  */
 cpview::cpu createCPU(const sim::input &irq);

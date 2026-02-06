@@ -85,13 +85,13 @@ namespace cpview
       /* @brief connect the irq input */
       udecoder& setirq(const sim::wire& irq) { _irq = irq; return *this; }
 
-      /* @return the connected reset wire */
+      /* @return the connected active-low reset wire */
       sim::wire reset() const { return _reset; }
 
       /* @return the connected clk wire */
       sim::wire clk() const { return _clk; }
 
-      /* @return the connected irq wire */
+      /* @return the connected active-low irq wire */
       sim::wire irq() const { return _irq; }
 
       /* @return the internal ucode address value */

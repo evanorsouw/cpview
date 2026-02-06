@@ -193,7 +193,8 @@ bool Assembler::parseLabel()
          int64_t address;
          if (!currentAddress(address))
             return false;
-         addIdentifier(identifier, address);
+         if (!addIdentifier(identifier, address))
+            return false;
          return true;
       }
    }
@@ -629,7 +630,7 @@ bool Assembler::parsePrimaryExpression(int64_t& value)
 bool Assembler::parseExpression(int64_t& value)
 {
    if (!parseLogicalOrExpression(value))
-      return error("expression expected");
+      return error("expression expected: " + _errormsg);
 
    return true;
 }

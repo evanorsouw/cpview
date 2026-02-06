@@ -23,7 +23,7 @@ namespace cpview
      * 7 - V (overflow)
      * 8 - !V (no overflow)
      * 9 - I (interrupt pending)
-     * A -
+     * A - !I (no interrupt pending)
      * B -
      * C -
      * D -
@@ -47,8 +47,8 @@ namespace cpview
             auto z = _flags[0];
             auto n = _flags[1];
             auto c = _flags[2];
-            auto v = _flags[2];
-            auto i = _flags[2];
+            auto v = _flags[3];
+            auto i = _flags[4];
 
             _condition.setin(0, low());
             _condition.setin(1, z);
@@ -60,6 +60,7 @@ namespace cpview
             _condition.setin(7, v);
             _condition.setin(8, !v);
             _condition.setin(9, i);
+            _condition.setin(10, !i);
         }
 
         /* @return the actual condition state based on flags and select */

@@ -25,16 +25,14 @@ void cpview::cpu::buildCPULogic()
 {
    _udecoder.setdatabus(_databus);
 
-   auto reset = _udecoder.reset();
    auto clk = _udecoder.clk();
-   auto irq = _udecoder.irq();
    auto sys = system();
 
    _rd = _udecoder.busrd();
    _wr = _udecoder.buswr();
 
    clockedlatch cycles("CYCLES", vector(sys, 16), clk);
-   cycles.setin(mux("CYCLEMUX", reset, vector::fromLiteral(sys, 16, 0), adder("CYCLEADD", cycles, vector::fromLiteral(sys, 16, 1))));
+   cycles.setin(mux("CYCLEMUX", _udecoder.reset(), vector::fromLiteral(sys, 16, 0), adder("CYCLEADD", cycles, vector::fromLiteral(sys, 16, 1))));
 
    mux srcpch("MUXSRCPCH", _udecoder.srcpc(), 8);
    mux srcpcl("MUXSRCPCL", _udecoder.srcpc(), 8);
