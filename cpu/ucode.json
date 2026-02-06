@@ -1986,6 +1986,32 @@
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
+    {
+      "mnemonic": "tas",
+      "op1": "16",
+      "op2": "a",
+      "opcode": 220,
+      "description": "Z<=A&[address]==0 [address]<=[address]|A",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=a, func=and, clock=[z]",
+        "addr=t1, buswr, alul=a, func=or, srcat=alu, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "tas",
+      "op1": "[X]",
+      "op2": "a",
+      "opcode": 221,
+      "description": "Z<=A&[X]==0 [X]<=[X]|A",
+      "ucode": [
+        "addr=x, busrd, alul=a, func=and, clock=[z]",
+        "addr=x, buswr, alul=a, func=or, srcat=alu, aluoe",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
 
 
 
