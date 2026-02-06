@@ -23,7 +23,7 @@ cpview::alu::alu(const std::string& name, const sim::vector& left, const sim::ve
       throw std::invalid_argument("func vector must have size 4");
 
    auto adc = adder("ALUADC", _left, _right, _cin);
-   auto sbc = adder("ALUSBC", _left, !_right, !_cin);
+   auto sbc = adder("ALUSBC", _left, !_right, _cin);
    auto rlc = _cin.append(_left);
    auto rrc = _left.append(_cin);
 
