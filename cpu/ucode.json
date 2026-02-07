@@ -2300,14 +2300,62 @@
     },
     {
       "mnemonic": "jmp",
+      "opcode": 226,
+      "op1": "16+X",
+      "description": "PC<=address+X",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pch]",
+        "addr=t1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addroff=X, addrinc=1, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
+      "opcode": 227,
+      "op1": "16+Y",
+      "description": "PC<=address+Y",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pch]",
+        "addr=t1, busrd, srcat=nxt, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addroff=Y, addrinc=1, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
       "opcode": 229,
       "op1": "[16]",
-      "description": "jmp to indirect address",
+      "description": "PC<=[address]",
       "ucode": [
         "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
-        "addr=t1, addrinc=1, busrd, srcpc=bus, clock=[pch,th1,tl]",
-        "addr=t1, busrd, srcpc=bus, clock=[pcl]",
+        "addr=pc, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=t1, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, busrd, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
+      "opcode": 230,
+      "op1": "[16+X]",
+      "description": "PC<=[address+X]",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
+        "addr=pc, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=t1, addroff=X, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, addroff=X, busrd, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jmp",
+      "opcode": 231,
+      "op1": "[16+Y]",
+      "description": "PC<=[address+Y]",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
+        "addr=pc, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=t1, addroff=Y, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, addroff=Y, busrd, srcpc=bus, clock=[th1,tl,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
