@@ -827,6 +827,50 @@
       ]
     },
     {
+      "mnemonic": "beq",
+      "opcode": 76,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when zero (Z=1)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=1, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bne",
+      "opcode": 77,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when not zero (Z=0)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=2, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bmi",
+      "opcode": 78,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when negative (N=1)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=3, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bpl",
+      "opcode": 79,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when positive (N=0)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=4, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "mov",
       "op1": "Y",
       "op2": "16",
@@ -921,6 +965,50 @@
       ]
     },
     {
+      "mnemonic": "bcs",
+      "opcode": 92,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when carry set (C=1)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=5, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bcc",
+      "opcode": 93,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when carry clear (C=0)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=6, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bvs",
+      "opcode": 94,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when overflow (V=1)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=7, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bvc",
+      "opcode": 95,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when overflow (V=0)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=8, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "mov",
       "op1": "16",
       "op2": "Y",
@@ -1000,6 +1088,28 @@
         "addr=x, buswr, alul=yh, func=l, aluoe",
         "addr=x, addroff=ujmp, ujmp=1, buswr, alul=yl, func=l, aluoe",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bis",
+      "opcode": 108,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when interrupt active (I=1)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=9, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "bic",
+      "opcode": 109,
+      "op1": "pcrel",
+      "description": "jmp to pc+offset when interrupt not active (I=0)",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=10, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
+        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -2215,113 +2325,188 @@
       ]
     },
     {
-      "mnemonic": "beq",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "16",
       "opcode": 240,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when zero (Z=1)",
+      "description": "compare A with [address], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=1, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bne",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[sp+8]",
       "opcode": 241,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when not zero (Z=0)",
+      "description": "compare A with [SP+offset], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=2, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=sp, addroff=tlu, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bmi",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "16+x",
       "opcode": 242,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when negative (N=1)",
+      "description": "compare A with [address+X], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=3, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bpl",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "16+y",
       "opcode": 243,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when positive (N=0)",
+      "description": "compare A with [address+Y], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=4, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bcs",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[pc+8]",
       "opcode": 244,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when carry set (C=1)",
+      "description": "compare A with [PC+offset], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=5, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
+        "addr=pc, addroff=tls, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bcc",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[16]",
       "opcode": 245,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when carry clear (C=0)",
+      "description": "compare A with [[address]], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=6, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bvs",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[16+x]",
       "opcode": 246,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when overflow (V=1)",
+      "description": "compare A with [[address+X]], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=7, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=x, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=x, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bvc",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[16+y]",
       "opcode": 247,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when overflow (V=0)",
+      "description": "compare A with [[address+Y]], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=8, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=t1, addroff=y, addrinc=1, busrd, srcat=nxt, srct2=bus, clock=[th1,tl,th2]",
+        "addr=t1, addroff=y, busrd, srcat=bus, clock=[tl]",
+        "addr=t2, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bis",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[x]",
       "opcode": 248,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when interrupt active (I=1)",
+      "description": "compare A with [X], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=9, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=x, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
-      "mnemonic": "bic",
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[y]",
       "opcode": 249,
-      "op1": "pcrel",
-      "description": "jmp to pc+offset when interrupt not active (I=0)",
+      "description": "compare A with [Y], updates C,V,N,Z",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=10, clock=[tl,pch,pcl]",
-        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
-        "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
+        "addr=y, busrd, alul=a, func=sbc, carry=1, clock=[v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[x+]",
+      "opcode": 250,
+      "description": "compare A with [X], X<=X+1, updates C,V,N,Z",
+      "ucode": [
+        "addr=x, addrinc=1, busrd, alul=a, func=sbc, carry=1, clock=[xh,xl,v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[y+]",
+      "opcode": 251,
+      "description": "compare A with [Y], Y<=Y+1, updates C,V,N,Z",
+      "ucode": [
+        "addr=y, addrinc=1, busrd, alul=a, func=sbc, carry=1, clock=[yh,yl,v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[-x]",
+      "opcode": 252,
+      "description": "X<=X-1, compare A with [X], updates C,V,N,Z",
+      "ucode": [
+        "addr=x, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=sbc, carry=1, clock=[xh,xl,v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "[-y]",
+      "opcode": 253,
+      "description": "Y<=Y-1, compare A with [Y], updates C,V,N,Z",
+      "ucode": [
+        "addr=y, addrinc=-1, addroff=ujmp, ujmp=-1, busrd, alul=a, func=sbc, carry=1, clock=[yh,yl,v,c,n,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cmp",
+      "op1": "a",
+      "op2": "#8",
+      "opcode": 254,
+      "description": "compare A with imm8, updates C,V,N,Z",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, alul=a, func=sbc, carry=1, clock=[pch,pcl,c,n,z,v]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     }
   ]

@@ -115,7 +115,7 @@ TEST(cpu_tests, illegal_instruction_vector)
        .word 0x1200
        .org $1000
        mov sp, #$800
-       .byte 0xFE     ; illegal instruction
+       .byte 0xFF     ; illegal instruction
        .org $1200
     )");
 
@@ -144,7 +144,7 @@ TEST(cpu_tests, continue_after_illegal_instruction)
        reti
        .org $1200
        mov sp, #$800
-       .byte 0xfe    ; illegal instruction
+       .byte 0xff    ; illegal instruction
        mov x, #1
        nop
     )");
