@@ -8,6 +8,24 @@
 
 using namespace cpview;
 
+TEST(jsr_tests, jsr_direct_cycles)
+{
+   // arrange
+   auto cpu = createCPU();
+   sim::memory ram(cpu.system(), 16, 8);
+
+   // act
+   auto cycles = executeTillEnd(cpu, ram, R"(
+      .org $FFFE
+      .word go
+      .org $0FFA
+   go: jsr $1200
+   )");
+
+   // assert
+   EXPECT_EQ(cycles, 5);
+}
+
 TEST(jsr_tests, jsr_direct)
 {
    // arrange
@@ -16,7 +34,7 @@ TEST(jsr_tests, jsr_direct)
    const int cycle_mov_sp_and_nop = 4;
 
    // act
-   auto cycles = executeTillEnd(cpu, ram, R"(
+   executeTillEnd(cpu, ram, R"(
       .org $FFFE
       .word start
       .org $0FFA
@@ -26,7 +44,6 @@ TEST(jsr_tests, jsr_direct)
    )");
 
    // assert
-   EXPECT_EQ(cycles, 5 + cycle_mov_sp_and_nop);
    verifyRegisters(cpu, 0x1001, 0x7FE, -1, -1, -1, -1);
    EXPECT_EQ(ram.getword(0x7FF), 0x00);   // PCL
    EXPECT_EQ(ram.getword(0x7FE), 0x10);   // PCH

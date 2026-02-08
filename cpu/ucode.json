@@ -2373,6 +2373,77 @@
       ]
     },
     {
+      "mnemonic": "jsr",
+      "opcode": 234,
+      "op1": "16+X",
+      "description": "jump to subroutine",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[th1,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[tl,pch,pcl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=t1, addroff=x, srcnext=ea, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jsr",
+      "opcode": 235,
+      "op1": "16+Y",
+      "description": "jump to subroutine",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[th1,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, srcpc=nxt, clock=[tl,pch,pcl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=t1, addroff=y, srcnext=ea, addrinc=1, busrd, load, srcpc=nxt, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jsr",
+      "opcode": 237,
+      "op1": "[16]",
+      "description": "PC<=[address]",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=t1, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, busrd, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jsr",
+      "opcode": 238,
+      "op1": "[16+X]",
+      "description": "PC<=[address+X]",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=t1, addroff=x, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, addroff=x, busrd, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "jsr",
+      "opcode": 239,
+      "op1": "[16+Y]",
+      "description": "PC<=[address+Y]",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[th1,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[tl,pch,pcl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pcl, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=sp, addroff=ujmp, ujmp=-1, addrinc=-1, alul=pch, func=l, aluoe, buswr, clock=[sph,spl]",
+        "addr=t1, addroff=y, addrinc=1, srcpc=bus, busrd, clock=[th1,tl,pch]",
+        "addr=t1, addroff=y, busrd, srcpc=bus, clock=[th1,tl,pcl]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "cmp",
       "op1": "a",
       "op2": "16",

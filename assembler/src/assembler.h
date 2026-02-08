@@ -18,6 +18,7 @@ namespace assembler
    private:
       struct operand
       {
+         std::string raw;
          std::string type;
          uint16_t value = 0;
       };
@@ -67,6 +68,7 @@ namespace assembler
       bool parseInstruction(const std::string& mnemonic);
       bool parseAssignment(const std::string& identifier);
       bool parseOperand(operand& op);
+      bool parseOperandWithoutRaw(operand& op);
       bool addOperandBytes(const std::string& type, const operand& parsed);
       bool parsePrimaryExpression(int64_t& value);
       bool parseUnaryExpression(int64_t& value);

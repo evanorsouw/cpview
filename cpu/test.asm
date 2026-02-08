@@ -1,10 +1,10 @@
       .org $FFFE
       .word 0x1000
-      .org $302
-      .word $1300
+      .org $0400
+      .word $2000
       .org $1000
-      mov x,#0x0102
-      jmp [$0200+X]
+      mov sp,#$0800
+      jsr [$0400]
       mov a,#1
-      .org $1300
+      .org $2000   
       nop

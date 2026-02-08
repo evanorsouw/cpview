@@ -330,13 +330,17 @@ bool Assembler::parseAssignment(const std::string& identifier)
 bool Assembler::parseInstruction(const std::string& mnemonic)
 {
    std::vector<operand> operands;
+   auto operandsok = true;
    if (!_tok->trymatch("\n") && !_tok->isEof())
    {
       do
       {
          operand op;
          if (!parseOperand(op))
-            return false;
+         {
+            operandsok = false;
+            break;
+         }
          operands.push_back(op);
       } while (_tok->match(","));
    }
@@ -354,7 +358,18 @@ bool Assembler::parseInstruction(const std::string& mnemonic)
    {
       if (!mnemonic_found)
          return error("unrecognized instruction='" + mnemonic + "'");
-      return error("operands not valid for this instruction");
+      if (operandsok)
+      {
+         std::string operandsmsg;
+         for(auto &op : operands)
+         { 
+            if (!operandsmsg.empty())
+               operandsmsg += ",";
+            operandsmsg += op.raw;
+         }
+         return error("operands '" + operandsmsg + "' not valid for this instruction");
+      }
+      return error("unable to parse operands for instruction='" + mnemonic + "': " + _errormsg);
    }
 
    auto& ins = *it;
@@ -377,6 +392,23 @@ bool Assembler::parseInstruction(const std::string& mnemonic)
 }
 
 bool Assembler::parseOperand(operand& op)
+{
+   _tok->skipWhites();
+   auto start = _tok->save();
+   if (!parseOperandWithoutRaw(op))
+      return false;
+
+   auto restore = _tok->save();
+   _tok->restore(start);
+   op.raw = "";
+   while (_tok->save() < restore)
+   {
+      op.raw += _tok->next();
+   }
+   return true;
+}
+
+bool Assembler::parseOperandWithoutRaw(operand& op)
 {
    int64_t value;
 
@@ -950,7 +982,9 @@ bool Assembler::parsePrimaryAddress(int64_t& value)
    if (parseNonXYIdentifier(value))
       return true;
 
-   return parseNumber(value);
+   if (!parseNumber(value))
+      return error("expression: expected number, identifier or (expression))");
+   return true;
 }
 
 bool Assembler::parseNonXYIdentifier(int64_t& value)
