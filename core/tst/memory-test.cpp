@@ -295,38 +295,39 @@ TEST(memory_tests, generateC_allzero_memory)
 
    // assert
    EXPECT_EQ(ir.clockid, 0);
-   EXPECT_THAT(code,
-      "uint32_t address5 = 0b00;\n"
-      "if (get(7)) address5 |= 0b10;\n"
-      "if (get(6)) address5 |= 0b01;\n"
-      "address5 *= 1;\n"
-      "uint64_t word5 = 0;\n"
-      "if (((1-get(3))&(1-get(4))&get(5)))\n"
-      "{\n"
-      "   set(15,mem5[address5] & 0b00001000);\n"
-      "   set(14,mem5[address5] & 0b00000100);\n"
-      "   set(13,mem5[address5] & 0b00000010);\n"
-      "   set(12,mem5[address5++] & 0b00000001);\n"
-      "}\n"
-      "else\n"
-      "{\n"
-      "   set(15,0);\n"
-      "   set(14,0);\n"
-      "   set(13,0);\n"
-      "   set(12,0);\n"
-      "}\n"
-      "if (((1-get(3))&(1-get(5))))\n"
-      "{\n"
-      "   uint8_t word;\n"
-      "   word = 0;\n"
-      "   if (get(11)) word |= 0b00001000;\n"
-      "   if (get(10)) word |= 0b00000100;\n"
-      "   if (get(9)) word |= 0b00000010;\n"
-      "   if (get(8)) word |= 0b00000001;\n"
-      "   mem5[address5++] = word;\n"
-      "}\n");
+   EXPECT_THAT(code, R"(uint32_t address5 = 0b00;
+if (get(7)) address5 |= 0b10;
+if (get(6)) address5 |= 0b01;
+uint64_t word5 = 0;
+if (((1-get(3))&(1-get(4))&get(5)))
+{
+   set(15,mem5[address5] & 0b00001000);
+   set(14,mem5[address5] & 0b00000100);
+   set(13,mem5[address5] & 0b00000010);
+   set(12,mem5[address5++] & 0b00000001);
+}
+else
+{
+   set(15,0);
+   set(14,0);
+   set(13,0);
+   set(12,0);
+}
+if (((1-get(3))&(1-get(5))))
+{
+   uint8_t word = 0;
+   uint8_t fullword = 0;
+   if (get(11)) word |= 0b00001000;
+   if (get(10)) word |= 0b00000100;
+   if (get(9)) word |= 0b00000010;
+   if (get(8)) word |= 0b00000001;
+   mem5[address5+0] = word;
+   fullword = (fullword << 8) | word;
+   if (mem5interceptor) mem5interceptor(address5, fullword);
+}
+)");
    EXPECT_EQ(init, "");
-   EXPECT_THAT(vars, "static uint8_t mem5[4];");
+   EXPECT_THAT(vars, "static uint8_t mem5[4];\nstatic void(*mem5interceptor)(uint32_t address, uint8_t data);\n");
 }
 
 TEST(memory_tests, generateC_memory_filled_with_data)

@@ -69,7 +69,7 @@ TEST(reset_tests, generateC)
       "static int countdown1 = 5;\n"
       "if (countdown1 > 0)\n"
       "   countdown1--;\n"
-      "set(4, countdown1 == 0);\n");
+      "set(4,countdown1==0);\n");
    EXPECT_EQ(ir.init, nullptr);
    EXPECT_EQ(ir.vars, nullptr);
 }
