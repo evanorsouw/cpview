@@ -1,6 +1,6 @@
 
 #include <cstdint>
-#include <string>
+#include <cstring>
 
 uint8_t wires1[368];
 uint8_t wires2[368];
