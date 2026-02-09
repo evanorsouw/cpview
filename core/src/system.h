@@ -244,7 +244,7 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
    auto nwires = std::to_string((_state->wirestates().size() + 1) / 2);
    generateCLine(dst, 0, 
       "\n\n#include <cstdint>\n"
-      "#include <string>\n\n");
+      "#include <cstring>\n\n");
    generateCLine(dst, 0, "uint8_t wires1[" + nwires + "];");
    generateCLine(dst, 0, "uint8_t wires2[" + nwires + "];");
    generateCLine(dst, 0, R"(
