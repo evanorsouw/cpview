@@ -10,7 +10,9 @@
 #include <set>
 
 #include "codegen.h"
+#include "helpers.h"
 #include "irdata.h"
+#include "undefinedbehavior.h"
 
 namespace sim
 {
@@ -45,6 +47,13 @@ namespace sim
 
       /* @returns a wire that always has an undefined level. */
       wire undefined() const;
+
+      /* @brief set the undefined behavior when running a system that encounters
+       * an input that is undefined (open/shorted).
+       * @param behavior the behavior to use from here on.
+       * @return this for chaining.
+       */
+      system& whenundefined(undefinedbehavior behavior);
 
       /* @brief Creates a new wire to be used somewhere in the circuit.
        * @param initialstate the initial state of the wire like 0, 1 or undefined
@@ -124,6 +133,13 @@ inline sim::wire sim::system::undefined() const
 {
    return wire(_state, _state->undefinedwire());
 }
+
+inline sim::system& sim::system::whenundefined(undefinedbehavior behavior) 
+{ 
+   _state->_undefinedbehavior = behavior; 
+   return *this; 
+}
+
 
 inline sim::wire sim::system::createwire(wirestate initialstate)
 {
@@ -282,6 +298,7 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
       ccodes.push_back(std::make_pair(element.get(), data));
    }
 
+   std::map<uint32_t, uint32_t> idremap;
    if (optimize)
    {
       std::vector<std::pair<bool, codegen::pnode>> nodes;
@@ -290,7 +307,7 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
          auto conditional = ccodes[i].second.clockid != 0;
          nodes.push_back(std::make_pair(conditional, ccodes[i].second.code));
       }
-      optimizeIRCode(nodes);
+      idremap = optimizeIRCode(nodes);
       for (int i = 0; i < ccodes.size(); ++i)
       {
          ccodes[i].second.code = nodes[i].second;
@@ -309,11 +326,8 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
    // Generate the code representing the digital system
    generateCLine(dst, 0, "\n\nstatic void ds_step()\n{\n");
    std::map<int, std::vector<std::string>> clockelements;
-   for (auto kv : ccodes)
+   for (auto [element, data] : ccodes)
    {
-      auto element = kv.first;
-      auto data = kv.second;
-
       if (data.code && dynamic_cast<sim::codegen::initnode*>(data.code.get()))
          continue;
 
@@ -324,17 +338,20 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
       auto code = "// " + element->type + " (" + element->name + ")\n" + source;
       if (data.clockid != 0)
       {
-         clockelements[data.clockid].push_back(code);
+         auto cid = data.clockid;
+         if (idremap.contains(cid))
+            cid = idremap[cid];
+         clockelements[cid].push_back(code);
       }
       else
       {
          generateCLine(dst, 1, code);
       }
    }
-   for (auto kv : clockelements)
+   for (auto [clockid, codelines] : clockelements)
    {
-      generateCLine(dst, 1, "if (isrising(" + std::to_string(kv.first) + "))\n{\n");
-      for (auto line : kv.second)
+      generateCLine(dst, 1, "if (isrising(" + std::to_string(clockid) + "))\n{\n");
+      for (auto line : codelines)
       {
          generateCLine(dst, 2, line);
       }
@@ -395,22 +412,17 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
    generateCLine(dst, 0, "}\n\n");
 
    // Generate wire export getters
-   for (const auto& [name, wireid] : _state->wireexports())
+   for (auto [name, wireid] : _state->wireexports())
    {
+      if (idremap.contains(wireid))
+         wireid = idremap[wireid];
       generateCLine(dst, 0, "int ds_get_" + name + "()\n{\n   return get(" + std::to_string(wireid) + ");\n}\n\n");
    }
 
    // Generate vector export getters
    for (const auto& [name, wireids] : _state->vectorexports())
    {
-      std::string rettype;
-      if (wireids.size() <= 32)
-         rettype = "uint32_t";
-      else if (wireids.size() <= 64)
-         rettype = "uint64_t";
-      else
-         rettype = "uint128_t";
-
+      std::string rettype = typeforsize(wireids.size(), 32);
       std::string mask = "1" + std::string(wireids.size() - 1, '0');
       std::string initvalue;
       std::string sum;
@@ -430,13 +442,42 @@ inline void sim::system::generateC(std::ostream& dst, const sim::wire& clock, bo
       generateCLine(dst, 0, "\n" + body);
    }
 
+   // Generate memory getters and setters
+   for (const auto& [name, dim] : _state->memoryexports())
+   {
+      auto& [elementid, alines, dlines] = dim;
+      auto atype = typeforsize(alines, 32);
+      auto dtype = typeforsize(dlines, 8);
+      auto amask = "0b" + std::string(alines, '1');
+
+      auto getter =
+         dtype + " ds_get_" + name + "(" + atype + " address)\n"
+         "{\n"
+         "   return mem" + std::to_string(elementid) + "[address&" + amask + "];\n"
+         "}\n\n";
+      generateCLine(dst, 0, getter);
+
+      auto setter =
+         "void ds_set_" + name + "(" + atype + " address, " + dtype + " data)\n"
+         "{\n"
+         "   mem" + std::to_string(elementid) + "[address&" + amask + "] = data;\n"
+         "}\n\n";
+      generateCLine(dst, 0, setter);
+
+      auto interceptor =
+         "void ds_intercept_" + name + "(void(*interceptor)(" + atype + " address, " + dtype + " data))\n"
+         "{\n"
+         "   mem" + std::to_string(elementid) + "interceptor = interceptor;\n"
+         "}\n\n";
+      generateCLine(dst, 0, interceptor);
+   }
+
    // Generate wire import setters
    for (const auto& [name, wireid] : _state->wireimports())
    {
       generateCLine(dst, 0, "void ds_set_" + name + "(int v)\n{\n   set(wiresnow, " + std::to_string(wireid) + ", v);\n}\n\n");
    }
 }
-
 
 inline void sim::system::processAllElements()
 {

@@ -86,8 +86,8 @@ void runCPU()
    ram.setaddress(cpu.addrbus());
    ram.setdata(cpu.databus());
    ram.setcs(sys.low());
-   ram.setwe(lnot(cpu.wr()));
-   ram.setoe(lnot(cpu.rd()));
+   ram.setwe(!cpu.wr());
+   ram.setoe(!cpu.rd());
 
    // load program
    auto assembly_filename = "../../../../cpu/test.asm";
@@ -112,8 +112,8 @@ void runCPU()
    cpu.cycles().exportas("cycles");
    cpu.pc().exportas("PC");
    cpu.sp().exportas("SP");
-   cpu.x().exportas("Y");
-   cpu.y().exportas("X");
+   cpu.x().exportas("X");
+   cpu.y().exportas("Y");
    cpu.a().exportas("A");
    cpu.t1().exportas("T1");
    cpu.t2().exportas("T2");
@@ -130,9 +130,10 @@ void runCPU()
    cpu.wr().exportas("buswr");
    cpu.udecoder().load().exportas("load");
 
+   ram.exportaccessors("ram");
 
    std::ofstream gen("c:/data/projects/digitalsim2/playground/generated.cpp");
-   sys.generateC(gen, clk);
+   sys.generateC(gen, clk, true);
    gen.close();
 
    extern uint32_t ds_get_cycles();
@@ -141,7 +142,8 @@ void runCPU()
    extern uint32_t ds_get_X();
    extern uint32_t ds_get_Y();
    extern uint32_t ds_get_A();
-   extern uint32_t ds_get_T();
+   extern uint32_t ds_get_T1();
+   extern uint32_t ds_get_T2();
    extern uint32_t ds_get_flags();
    extern uint64_t ds_get_ucode();
    extern uint32_t ds_get_ucodeaddr();
@@ -156,7 +158,14 @@ void runCPU()
    extern int ds_get_load();
    extern void ds_set_irq(int s);
 
-#if 0
+   auto cb = [](uint32_t address, uint8_t data)
+      {
+         // do something with memory write (update screen memory)
+      };
+   extern void ds_intercept_ram(void(*)(uint32_t address, uint8_t data));
+
+#if 1
+   ds_intercept_ram(cb);
    ds_init();
    for (;;)
    {

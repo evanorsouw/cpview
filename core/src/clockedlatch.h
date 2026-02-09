@@ -147,6 +147,10 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::clockedla
             {
                auto state = sys->getwirestate(element->outputs[i]);
                auto nextstate = sys->getwirestate(element->inputs[1 + i]);
+               if (nextstate.isLogicUndefined())
+               {
+                  nextstate = sys->randomstate(true);
+               }
                if (state.logicstate() != nextstate.logicstate())
                {
                   sys->setwirestate(element->outputs[i], nextstate, nextstable);

@@ -27,12 +27,13 @@ void cpview::cpu::buildCPULogic()
 
    auto clk = _udecoder.clk();
    auto sys = system();
+   auto reset = _udecoder.reset();
 
    _rd = _udecoder.busrd();
-   _wr = _udecoder.buswr();
+   _wr = _udecoder.buswr() & !clk;
 
    clockedlatch cycles("CYCLES", vector(sys, 16), clk);
-   cycles.setin(mux("CYCLEMUX", _udecoder.reset(), vector::fromLiteral(sys, 16, 0), adder("CYCLEADD", cycles, vector::fromLiteral(sys, 16, 1))));
+   cycles.setin(mux("CYCLEMUX", reset, vector::fromLiteral(sys, 16, 0), adder("CYCLEADD", cycles, vector::fromLiteral(sys, 16, 1))));
 
    mux srcpch("MUXSRCPCH", _udecoder.srcpc(), 8);
    mux srcpcl("MUXSRCPCL", _udecoder.srcpc(), 8);
@@ -78,7 +79,7 @@ void cpview::cpu::buildCPULogic()
    dff flgc("C", clockenable(clk, _udecoder.enclkc()), fmux[1]);
    dff flgv("V", clockenable(clk, _udecoder.enclkv()), fmux[2]);
 
-   mux zmux("ZMUX", _udecoder.srcz(), { !lor(alu), _databus[0], !lor(x), !lor(y) });
+   mux zmux("ZMUX", _udecoder.srcz(), { !lor(alu), _databus[0], !lor(x), !lor(y), !lor(lor(srcxyh),lor(srcxyl)) });
    dff flgz("Z", clockenable(clk, _udecoder.enclkz()), zmux[0]);
 
    vector flags = flgz.append(flgn).append(flgc).append(flgv).append(!_udecoder.irq()).append(flge).extend(8);

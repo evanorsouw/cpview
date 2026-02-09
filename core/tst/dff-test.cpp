@@ -44,8 +44,60 @@ TEST(dff_tests, process)
    verifyProcess(wirestate::low(), wirestate::high(), "hhhhhHll");
    verifyProcess(wirestate::high(), wirestate::low(), "lllllLhh");
    verifyProcess(wirestate::high(), wirestate::high(), "hhhhhhhh");
-   verifyProcess(wirestate::low(), wirestate::undefined(), "......ll");
-   verifyProcess(wirestate::high(), wirestate::undefined(), "......hh");
+}
+
+TEST(dff_tests, process_d_undefined_low_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::low);
+   sim::clock clk(sys, 3);
+   sim::dff ff(clk, sys.createwire(wirestate::high()));
+   sys.stepRisingEdges(clk, 2);  // Q=high
+
+   // act
+   ff.setd(sys.undefined());
+   sys.stepRisingEdges(clk, 1);
+
+   // assert
+   EXPECT_EQ(ff.q().state().logicstate(), 0);
+   EXPECT_EQ(ff.nq().state().logicstate(), 1);
+}
+
+TEST(dff_tests, process_d_undefined_random_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::random);
+   sim::clock clk(sys, 3);
+   sim::dff ff(clk, sys.createwire(wirestate::high()));
+   sys.stepRisingEdges(clk, 2);
+
+   std::map<int, int> states;
+   // act
+   ff.setd(sys.undefined());
+   for (int i = 0; i < 100; ++i)
+   {
+      sys.stepRisingEdges(clk, 1);
+      states[ff.q().state().logicstate()]++;
+   }
+
+   // assert
+   EXPECT_TRUE(states[0] > 1);
+   EXPECT_TRUE(states[1] > 1);
+}
+
+TEST(dff_tests, process_d_undefined_exception_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::exception);
+   sim::clock clk(sys, 3);
+   sim::dff ff(clk, sys.createwire(wirestate::high()));
+
+   // act/assert
+   ff.setd(sys.undefined());
+   EXPECT_THROW(sys.stepRisingEdges(clk,2), std::runtime_error);
 }
 
 TEST(dff_tests, toggle)

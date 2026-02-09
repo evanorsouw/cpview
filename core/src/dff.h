@@ -108,6 +108,10 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::dff::proc
          if (clk.isRising())
          {
             auto d = sys->getwirestate(element->inputs[1]);
+            if (d.isLogicUndefined())
+            {
+               d = sys->randomstate(true);
+            }
             if (state.logicstate() != d.logicstate())
             {
                auto nextstable = sys->now() + element->latency + (rand() % sys->fluctuation());

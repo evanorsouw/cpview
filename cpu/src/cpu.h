@@ -63,7 +63,11 @@ namespace cpview
       const cpview::udecoder& udecoder() const { return _udecoder; }
       sim::vector addrbus() const { return _addrbus; }
       sim::bus databus() const { return _databus; }
+
+      /* @return the active-high bus-read signal */
       sim::wire rd() const { return _rd; }
+
+      /* @return the active-high bus-write signal */
       sim::wire wr() const { return _wr; }
 
       /* @returns the state of the load ucode signal */

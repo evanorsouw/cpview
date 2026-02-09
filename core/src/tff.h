@@ -52,7 +52,7 @@ namespace sim
       /* @brief set the wire that is used as clock
        * @param clk the wire to use a clock signal
        */
-      tff& clk(const wire& clk) { _setinput(0, clk); return *this; }
+      tff& setclk(const wire& clk) { _setinput(0, clk); return *this; }
 
       /* @return the wire used as clock signal */
       wire clk() { return _getinput(0); }
@@ -60,7 +60,7 @@ namespace sim
       /* @brief set the wire that is used as T input
        * @param t the wire to use a T signal
        */
-      tff& t(const wire& t) { _setinput(1, t); return *this; }
+      tff& sett(const wire& t) { _setinput(1, t); return *this; }
 
       /* @return the wire used as T input */
       wire t() { return _getinput(1); }
@@ -99,6 +99,10 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::tff::proc
          {
             auto t = sys->getwirestate(element->inputs[1]);
             auto nextstate = state;
+            if (t.isLogicUndefined())
+            {
+               t = sys->randomstate(true);
+            }   
             if (t.isLogicHigh())
             {
                nextstate = state.inverted();

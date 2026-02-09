@@ -10,6 +10,7 @@
 
 #include "codegen.h"
 #include "element.h"
+#include "helpers.h"
 #include "uint128.h"
 #include "wallclock.h"
 
@@ -23,11 +24,11 @@ namespace sim
     * CS, OE and WE lines.
     * |CS |OE |WE | ADDR | DATA |
     * +---+---+---+------+-----------------
-    * | 0 | X | X | X    | open |
-    * | 1 | 1 | 1 | X    | open |
-    * | 1 | 0 | 1 |<addr>|<read>| read from memory
-    * | 1 | 1 | 0 |<addr>|<data>| write to memory
-    * | 1 | 0 | 0 | XXXX | XXX  | undefined
+    * | 1 | X | X | X    | open |
+    * | 0 | 1 | 1 | X    | open |
+    * | 0 | 0 | 1 |<addr>|<read>| read from memory
+    * | 0 | 1 | 0 |<addr>|<data>| write to memory
+    * | 0 | 0 | 0 | XXXX | XXX  | undefined
     * If during read/write the address and/or data lines are undefined,
     * then the undefined bits will get random values for these bits.
     * As with real memory chips, the datalines are either input, output or floating
@@ -59,9 +60,9 @@ namespace sim
       /* @brief construct an instance with all connections specified  without name
        * @param addresslines the number of address lines this instance has
        * @param wordsize the number of bits in each word
-       * @param oe the output enable wire
-       * @param we the write-enable wire
-       * @param cs the chip select wire
+       * @param oe the active-low output enable wire
+       * @param we the active-low write-enable wire
+       * @param cs the active-low chip select wire
        */
       memory(uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs) : memory("", addresslines, wordsize, oe, we, cs) {}
 
@@ -69,9 +70,9 @@ namespace sim
        * @param name the symbolic name for this instance for diagnostic purposes.
        * @param addresslines the number of address lines this instance has
        * @param wordsize the number of bits in each word
-       * @param oe the output enable wire
-       * @param we the write-enable wire
-       * @param cs the chip select wire
+       * @param oe the active-low output enable wire
+       * @param we the active-low write-enable wire
+       * @param cs the active-low chip select wire
        */
       memory(std::string name, uint32_t addresslines, uint32_t wordsize, const wire oe, const wire we, const wire cs);
 
@@ -94,7 +95,7 @@ namespace sim
        */
       memory& setcs(const wire cs) { _setinput(0, cs); return *this; }
 
-      /* @returns the wire connected to the chip select */
+      /* @returns the active-low wire connected to the chip select */
       wire cs() { return _getinput(0); }
 
       /* @brief connect the active-low oe wire
@@ -102,7 +103,7 @@ namespace sim
        */
       memory& setoe(const wire oe) { _setinput(1, oe); return *this; }
 
-      /* @returns the wire connected to the output enable */
+      /* @returns the active-low wire connected to the output enable */
       wire oe() { return _getinput(1); }
 
       /* @brief connect the active-low we wire
@@ -110,7 +111,7 @@ namespace sim
        */
       memory& setwe(const wire we) { _setinput(2, we); return *this; }
 
-      /* @returns the wire connected to the write-enable */
+      /* @returns the active-low wire connected to the write-enable */
       wire we() { return _getinput(2); }
 
       /* @brief connect a vector for the address lines */
@@ -135,6 +136,12 @@ namespace sim
        * @returns the wire representing the selected outout of this memory
        */
       wire operator[](int idx) const { return _getoutput(idx); }
+
+      /* @brief mark this instance to include getters and setters
+       * when generating C code.
+       * @param name the name that will be used as part of the exported functions
+       */
+      void exportaccessors(const std::string& name) const;
 
       VECTOR_EXTENSIONS_DECL();
 
@@ -201,13 +208,13 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::memory::p
             setOpenState = false;
          }
          else if (cs.isLogicLow() && we.isLogicLow())
-         {	// write
+         {  // write
             auto addrinfo = _getaddress(data, sys, element);
             uint64_t word = 0;
             for (auto i = 0u; i < data->wordsize; i++)
             {
                auto state = sys->getwirestate(element->inputs[(uint32_t)(3 + data->addresslines + i)]);
-               if (state.isLogicHigh() || (state.isUndefined() && sys->randombit()))
+               if (state.isLogicHigh() || (state.isUndefined() && sys->randombit(false)))
                {
                   word |= uint64_t(1) << i;
                }
@@ -231,10 +238,13 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::memory::generat
          auto data = static_cast<const memorydata*>(element->data);
          auto memsize = data->bytesperword * (1ull << data->addresslines);
          auto id = std::to_string(element->id);
-         auto sbpw = std::to_string(data->bytesperword);
+         auto datatype = typeforsize(data->wordsize, data->wordsize);
 
          // variable shared between init & runtime
-         auto vars = std::make_shared<codegen::rawnode>("static uint8_t mem" + id + "[" + std::to_string(memsize) + "];");
+         auto vars = std::make_shared<codegen::rawnode>(
+            "static uint8_t mem" + id + "[" + std::to_string(memsize) + "];\n"
+            "static void(*mem" + id + "interceptor)(uint32_t address, " + datatype + " data);\n"
+         );
 
          // Runtime code
          auto body = std::make_shared<codegen::blocknode>();
@@ -244,9 +254,13 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::memory::generat
             addresslines.push_back(element->inputs[3 + i]);
          }
          body->add(std::make_shared<codegen::getvaluenode>("address" + id, addresslines));
-         body->add(std::make_shared<codegen::rawnode>(
-            "address" + id + " *= " + sbpw + ";\n"
-            "uint64_t word" + id + " = 0;"));
+
+         if (data->bytesperword > 1)
+         {
+            body->add(std::make_shared<codegen::rawnode>(
+               "address" + id + " *= " + std::to_string(data->bytesperword) + ";\n"));
+         }
+         body->add(std::make_shared<codegen::rawnode>("uint64_t word" + id + " = 0;"));
 
          auto cs = std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(element->inputs[0]));
          auto oe = std::make_shared<codegen::notnode>(std::make_shared<codegen::getnode>(element->inputs[1]));
@@ -268,21 +282,31 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::memory::generat
 
          auto writecond = std::make_shared<codegen::andnode>(std::vector<codegen::pnode>({ cs,wr }));
          auto fullwrite = std::make_shared<codegen::blocknode>();
-         fullwrite->add(std::make_shared<codegen::rawnode>("uint8_t word;\n"));
+         fullwrite->add(std::make_shared<codegen::rawnode>(
+            "uint8_t word = 0;\n" +
+            datatype + " fullword = 0;\n"
+         ));
+         auto ibyte = 0;
          for (auto i = data->wordsize; i-- > 0; )
          {
             auto mask = std::string(7 - (i & 7), '0') + "1" + std::string(i & 7, '0');
             auto bitread = std::make_shared<codegen::getnode>(element->inputs[3 + data->addresslines + i]);
-            if ((i & 7) == 7 || i == data->wordsize - 1)
+            if ((i & 7) == 7 && i != (data->wordsize - 1))
             {
                fullwrite->add(std::make_shared<codegen::rawnode>("word = 0;\n"));
             }
             fullwrite->add(std::make_shared<codegen::ifnode>(bitread, std::make_shared<codegen::rawnode>("word |= 0b" + mask + ";\n")));
             if ((i & 7) == 0)
             {
-               fullwrite->add(std::make_shared<codegen::rawnode>("mem" + id + "[address" + id + "++] = word;\n"));
+               fullwrite->add(std::make_shared<codegen::rawnode>(
+                  "mem" + id + "[address" + id + "+" + std::to_string(ibyte) + "] = word;\n"
+                  "fullword = (fullword << 8) | word;\n"
+               ));
+               ibyte++;
             }
          }
+         fullwrite->add(std::make_shared<codegen::rawnode>(
+            "if (mem" + id + "interceptor) mem" + id + "interceptor(address" + id + ", fullword);\n"));
          body->add(std::make_shared<codegen::ifnode>(writecond, fullwrite));
 
          // Generate initialization code
@@ -364,7 +388,7 @@ inline sim::memory::addressinfo sim::memory::_getaddress(memorydata* data, syste
       if (state.isLogicUndefined())
       {
          info.undefinedmask |= 1ull << i;
-         if (sys->randombit())
+         if (sys->randombit(false))
          {
             info.address |= 1ull << i;
          }
@@ -440,6 +464,13 @@ inline sim::memory& sim::memory::setdata(vector word)
       _setinput(3 + data->addresslines + i, word[i]);
    }
    return *this;
+}
+
+inline void sim::memory::exportaccessors(const std::string& name) const
+{
+   auto data = getelementdata<memorydata>();
+   auto sys = getsystemstate();
+   sys->exportmemory(name, elementid(), data->addresslines, data->wordsize);
 }
 
 VECTOR_EXTENSIONS_IMPL(sim::memory);

@@ -206,7 +206,7 @@ bool UCodeParser::constructUCode(const std::string& config, uint64_t& line)
       }
       else
       {
-         if (!tok.token(value, "a-zA-Z0-9_+-"))
+         if (!tok.token(value, "!a-zA-Z0-9_+-"))
             return false;
          encoder.addConfig(element, value);
       }

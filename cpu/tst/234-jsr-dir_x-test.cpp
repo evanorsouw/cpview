@@ -12,6 +12,7 @@ TEST(jsr_tests, jsr_dir_x_cycles)
 {
    // arrange
    auto cpu = createCPU();
+   cpu.system().whenundefined(sim::undefinedbehavior::low);
    sim::memory ram(cpu.system(), 16, 8);
 
    // act

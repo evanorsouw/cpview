@@ -32,7 +32,7 @@ namespace sim
       /* @returns the output of this element */
       wire q() const { return _getoutput(0); }
 
-      /* cast-way to get the output wire */
+      /* @brief cast-way to get the output wire */
       operator wire() const { return q(); }
 
       WIRE_EXTENSIONS_DECL()

@@ -87,8 +87,8 @@
       "opcode": 4,
       "description": "copy SP to X",
       "ucode": [
-        "addr=sp, srcxy=nxt, clock=[xh,xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+        "addr=sp, srcxy=nxt, srcz=xy, clock=[xh,xl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -832,7 +832,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when zero (Z=1)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=1, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=z, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -843,7 +843,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when not zero (Z=0)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=2, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=!z, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -854,7 +854,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when negative (N=1)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=3, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=n, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -865,7 +865,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when positive (N=0)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=4, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=!n, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -970,7 +970,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when carry set (C=1)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=5, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=c, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -981,7 +981,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when carry clear (C=0)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=6, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=!c, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -992,7 +992,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when overflow (V=1)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=7, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=v, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -1003,7 +1003,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when overflow (V=0)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=8, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=!v, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -1096,7 +1096,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when interrupt active (I=1)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=9, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=i, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -1107,7 +1107,7 @@
       "op1": "pcrel",
       "description": "jmp to pc+offset when interrupt not active (I=0)",
       "ucode": [
-        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=10, clock=[tl,pch,pcl]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, ujmp=2, ucond=!i, clock=[tl,pch,pcl]",
         "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]",
         "addr=pc, addrinc=1, addroff=tls, srcnext=ea, busrd, load, clock=[pch,pcl]"
       ]
@@ -1121,8 +1121,8 @@
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, srcz=xy, clock=[xh,xl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1134,8 +1134,8 @@
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, srcz=xy, clock=[xh,xl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1146,8 +1146,8 @@
       "description": "X<=SP+<offset>, Z<=X==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, srcz=xy, clock=[xh,xl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1158,8 +1158,8 @@
       "description": "X<=PC+<offset>, Z<=X==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[xh,xl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=xz, clock=[pch,pcl,z]"
+        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, srcz=xy, clock=[xh,xl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1175,6 +1175,36 @@
       ]
     },
     {
+      "mnemonic": "cpy",
+      "op1": "16",
+      "op2": "[X]",
+      "opcode": 117,
+      "description": "while (Y > 0) Y<=Y-1, [address+]<=[x+], Z<=0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=y, addrinc=-1, srcz=xy, clock=[yh,yl,z]",
+        "addr=x, addrinc=1, busrd, clock=[xh,xl,th2]",
+        "addr=t1, addrinc=1, buswr, alul=th2, func=l, aluoe, clock=[th1,tl], ucond=!z, ujmp=-2",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "cpy",
+      "op1": "[X]",
+      "op2": "16",
+      "opcode": 118,
+      "description": "while (Y > 0) Y<=Y-1, [x+]<=[address+], Z<=0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=y, addrinc=-1, srcz=xy, clock=[yh,yl,z]",
+        "addr=t1, addrinc=1, busrd, clock=[th1,tl,th2]",
+        "addr=x, addrinc=1, buswr, alul=th2, func=l, aluoe, clock=[xh,xl], ucond=!z, ujmp=-2",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
       "mnemonic": "lea",
       "op1": "y",
       "op2": "16+X",
@@ -1183,8 +1213,8 @@
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+        "addr=x, addroff=t1, srcnext=ea, srcxy=nxt, srcz=xy, clock=[yh,yl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1196,8 +1226,8 @@
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,th1]",
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+        "addr=y, addroff=t1, srcnext=ea, srcxy=nxt, srcz=xy, clock=[yh,yl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1208,8 +1238,8 @@
       "description": "X<=SP+<offset>, Z<=Y==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+        "addr=sp, addroff=tlu, srcnext=ea, srcxy=nxt, srcz=xy, clock=[yh,yl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {
@@ -1220,8 +1250,34 @@
       "description": "Y<=PC+<offset>, Z<=Y==0",
       "ucode": [
         "addr=pc, addrinc=1, srcat=bus, busrd, clock=[pch,pcl,tl]",
-        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, clock=[yh,yl]",
-        "addr=pc, addrinc=1, busrd, load, srcz=yz, clock=[pch,pcl,z]"
+        "addr=pc, addroff=tlu, srcnext=ea, srcxy=nxt, srcz=xy, clock=[yh,yl,z]",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "set",
+      "op1": "16",
+      "op2": "A",
+      "opcode": 124,
+      "description": "while (Y > 0) Y<=Y-1, [address+]<=A, Z<=0, Y<=0",
+      "ucode": [
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,th1]",
+        "addr=pc, addrinc=1, busrd, srcat=bus, clock=[pch,pcl,tl]",
+        "addr=y, addrinc=-1, srcz=xy, clock=[yh,yl,z]",
+        "addr=t1, addrinc=1, buswr, alul=a, func=l, aluoe, clock=[th1,tl,th2], ucond=!z, ujmp=-1",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
+      ]
+    },
+    {
+      "mnemonic": "set",
+      "op1": "[X]",
+      "op2": "A",
+      "opcode": 125,
+      "description": "while (Y > 0) Y<=Y-1, [X+]<=A, Z<=0, X<=X+Y, Y<=0",
+      "ucode": [
+        "addr=y, addrinc=-1, srcz=xy, clock=[yh,yl,z]",
+        "addr=x, addrinc=1, buswr, alul=a, func=l, aluoe, clock=[xh,xl,th2], ucond=!z, ujmp=-1",
+        "addr=pc, addrinc=1, busrd, load, clock=[pch,pcl]"
       ]
     },
     {

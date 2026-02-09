@@ -84,10 +84,12 @@ inline std::function<sim::irdata(const sim::elementstate*)> sim::reset::generate
       {
          auto data = static_cast<const reset::resetdata*>(element->data);
          auto countername = "countdown" + std::to_string(element->id);
-         auto codenode = std::make_shared<codegen::rawnode>(
+         auto initnode = std::make_shared<codegen::rawnode>(
             "static int " + countername + " = " + std::to_string(data->delay) + ";\n"
-            "if (" + countername + " > 0)\n   " + countername + "--;\n"
-            "set(" + std::to_string(element->outputs[0]) + ", " + countername + " == 0);");
+            "if (" + countername + " > 0)\n   " + countername + "--;\n");
+         auto valuenode = std::make_shared<codegen::rawnode>(countername + "==0");
+         auto setnode = std::make_shared<codegen::setnode>(element->outputs[0], valuenode);
+         auto codenode = std::make_shared<codegen::blocknode>(std::vector<codegen::pnode>({ initnode, setnode }));
          return irdata()
             .clk((int)element->inputs[0])
             .withcode(codenode);

@@ -58,15 +58,18 @@ namespace sim
    public:
       virtual ~element() {}
 
-      /** Set the latency of this element in clock cycles.
+      /** @brief set the latency of this element in clock cycles.
        * The effects of changing inputs is only seen after latency clockticks.
        */
       void setlatency(uint32_t latency);
 
-      /** Get the latency of this element in clock cycles */
+      /** @return the latency of this element in clock cycles */
       uint32_t getlatency() const;
 
-      /** Get the symbolic name for this element assigned during creation */
+      /** @return the unique element idname */
+      const uint32_t elementid() const;
+
+      /** @return the symbolic name for this element assigned during creation */
       const std::string& name() const;
 
       /** @return the total number of input bits for this element */
@@ -200,6 +203,11 @@ inline void sim::element::setlatency(uint32_t latency)
 inline std::uint32_t sim::element::getlatency() const
 {
    return _elementstate->latency;
+}
+
+inline const uint32_t sim::element::elementid() const 
+{ 
+   return _elementstate->id; 
 }
 
 inline const std::string& sim::element::name() const

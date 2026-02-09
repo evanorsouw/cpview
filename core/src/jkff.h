@@ -119,6 +119,14 @@ inline std::function<void(sim::systemstate*, sim::elementstate*)> sim::jkff::pro
          {
             auto j = sys->getwirestate(element->inputs[1]);
             auto k = sys->getwirestate(element->inputs[2]);
+            if (j.isLogicUndefined())
+            {
+               j = sys->randomstate(true);
+            }
+            if (k.isLogicUndefined())
+            {
+               k = sys->randomstate(true);
+            }
             wirestate nextstate = wirestate::undefined();
             if (j.isLogicHigh())
             {

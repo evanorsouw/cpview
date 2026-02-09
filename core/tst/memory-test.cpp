@@ -212,10 +212,11 @@ TEST(memory_tests, process_write)
    verifyProcessWrite(2, 2, 0, 0x2);
 }
 
-TEST(memory_tests, process_write_undefined_data)
+TEST(memory_tests, process_write_undefined_data_random_behavior)
 {
    // arrange
    sim::system sys;
+   sys.whenundefined(undefinedbehavior::random);
    sim::memory mem(sys, 2, 3);
    mem.setaddress(0);
 
@@ -242,10 +243,11 @@ TEST(memory_tests, process_write_undefined_data)
    EXPECT_FALSE(readdata.contains(7));
 }
 
-TEST(memory_tests, process_write_undefined_address)
+TEST(memory_tests, process_write_undefined_address_random_behavior)
 {
    // arrange
    sim::system sys;
+   sys.whenundefined(undefinedbehavior::random);
    sim::memory mem(sys, 3, 4);
    for (int i = 0; i < 8; ++i) mem.setword(i, 0xE);
 

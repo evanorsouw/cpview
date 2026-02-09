@@ -2,6 +2,7 @@
 #ifndef _SYSTEMSTATE_H_
 #define _SYSTEMSTATE_H_
 
+#include <exception>
 #include <iomanip>
 #include <map>
 #include <memory>
@@ -11,6 +12,7 @@
 
 #include "elementstate.h"
 #include "timedwirestate.h"
+#include "undefinedbehavior.h"
 #include "wallclock.h"
 #include "wirestate.h"
 
@@ -21,6 +23,7 @@ namespace sim
     */
    class systemstate
    {
+   friend system;
    private:
       std::uint32_t _idlow;
       std::uint32_t _idhigh;
@@ -30,10 +33,12 @@ namespace sim
       std::vector<timedwirestate> _wirestates;
       wallclock _now;
       std::uint32_t _fluctuation = 1;
+      undefinedbehavior _undefinedbehavior = undefinedbehavior::exception;
 
       std::map<std::string, std::uint32_t> _wireexports;
       std::map<std::string, std::vector<std::uint32_t>> _vectorexports;
       std::map<std::string, std::uint32_t> _wireimports;
+      std::map<std::string, std::tuple<uint32_t, uint32_t, uint32_t>> _memoryexports;
 
    public:
       systemstate();
@@ -71,21 +76,32 @@ namespace sim
       void registerelement(std::shared_ptr<elementstate> element);
       void verifySame(std::shared_ptr<systemstate> state);
 
-      uint64_t randombit()
-      {
-         static std::random_device rd;
-         static std::mt19937 gen(rd());
-         static std::uniform_int_distribution<> dis(0, 1);
-         return dis(gen);
-      }
+      /* @brief generate a bit that is either low, random depending on configured behavior. 
+       * @brief clocked when true, this method is called from a clocked element meaning that
+       * undefinedbehavior::exception will actually throw when the input is undefined.
+       * @return the generated bit state
+       */
+      bool randombit(bool clocked) const;
+
+      /* @brief generate a wirestate that is either low, random depending on configured behavior.
+       * @brief clocked when true, this method is called from a clocked element meaning that
+       * undefinedbehavior::exception will actually throw when the input is undefined.
+       * @return the generated wirestate
+       */
+      wirestate randomstate(bool clocked) const;
 
       void exportwire(const std::string& name, std::uint32_t wireid);
       void exportvector(const std::string& name, const std::vector<std::uint32_t>& wireids);
+      void exportmemory(const std::string &name, uint32_t elementid, uint32_t addresslines, uint32_t wordsize);
       const std::map<std::string, std::uint32_t>& wireexports() const { return _wireexports; }
       const std::map<std::string, std::vector<std::uint32_t>>& vectorexports() const { return _vectorexports; }
+      const std::map<std::string, std::tuple<uint32_t, uint32_t, uint32_t>>& memoryexports() const { return _memoryexports; }
 
       void importwire(const std::string& name, std::uint32_t wireid);
       const std::map<std::string, std::uint32_t>& wireimports() const { return _wireimports; }
+
+   private:
+      void checkduplicateexports(const std::string& name);
    };
 }
 
@@ -130,22 +146,56 @@ inline void sim::systemstate::verifySame(std::shared_ptr<systemstate> state)
       throw std::invalid_argument("attempt to combine different systems");
 }
 
-inline void sim::systemstate::exportwire(const std::string& name, std::uint32_t wireid)
+inline bool sim::systemstate::randombit(bool clocked) const
+{
+   static std::random_device rd;
+   static std::mt19937 gen(rd());
+   static std::uniform_int_distribution<> dis(0, 1);
+
+   switch (_undefinedbehavior)
+   {
+   case undefinedbehavior::low:
+      return false;
+   case undefinedbehavior::random:
+      return dis(gen) ? false : true;
+   default:
+      if (!clocked)
+         return false;
+      throw std::runtime_error("undefined input on clocked input");
+   }
+}
+
+inline sim::wirestate sim::systemstate::randomstate(bool clocked) const
+{
+   return randombit(clocked) ? wirestate::high() : wirestate::low();
+}
+
+inline void sim::systemstate::checkduplicateexports(const std::string& name)
 {
    if (_wireexports.contains(name))
       throw std::invalid_argument("wire export with name='" + name + "' already exists");
    if (_vectorexports.contains(name))
       throw std::invalid_argument("vector export with name='" + name + "' already exists");
+   if (_memoryexports.contains(name))
+      throw std::invalid_argument("memory export with name='" + name + "' already exists");
+}
+
+inline void sim::systemstate::exportwire(const std::string& name, std::uint32_t wireid)
+{
+   checkduplicateexports(name);
    _wireexports[name] = wireid;
 }
 
 inline void sim::systemstate::exportvector(const std::string& name, const std::vector<std::uint32_t>& wireids)
 {
-   if (_wireexports.contains(name))
-      throw std::invalid_argument("wire export with name='" + name + "' already exists");
-   if (_vectorexports.contains(name))
-      throw std::invalid_argument("vector export with name='" + name + "' already exists");
+   checkduplicateexports(name);
    _vectorexports[name] = wireids;
+}
+
+inline void sim::systemstate::exportmemory(const std::string &name, uint32_t elementid, uint32_t addresslines, uint32_t wordsize)
+{
+   checkduplicateexports(name);
+   _memoryexports[name] = std::tie(elementid, addresslines, wordsize);
 }
 
 inline void sim::systemstate::importwire(const std::string& name, std::uint32_t wireid)

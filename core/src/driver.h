@@ -68,7 +68,7 @@ namespace sim
        */
       driver(const std::string& name, const vector& inputs, outputtype type = outputtype::PushPull);
 
-      /* @brief control the output state of this driver.
+      /* @brief control the active-high output state of this driver.
        * @param oe the wire that controls the output state of this driver
        * @returns this
        */

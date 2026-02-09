@@ -48,10 +48,59 @@ TEST(jkff_tests, process)
    verifyProcess(wirestate::high(), wirestate::low(), wirestate::high(), "lllllLhh");
    verifyProcess(wirestate::low(), wirestate::high(), wirestate::high(), "llLhhHll");
    verifyProcess(wirestate::high(), wirestate::high(), wirestate::high(), "hhHllLhh");
-   verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::low(), "......ll");
-   verifyProcess(wirestate::low(), wirestate::undefined(), wirestate::high(), "......ll");
-   verifyProcess(wirestate::high(), wirestate::low(), wirestate::undefined(), "......hh");
-   verifyProcess(wirestate::high(), wirestate::high(), wirestate::undefined(), "......hh");
+}
+
+TEST(jkff_tests, process_jk_undefined_low_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::low);
+   sim::clock clk(sys, 3);
+   sim::jkff ff(clk, sys.high(), sys.low());
+   sys.stepRisingEdges(clk, 2);  // Q = high
+
+   // act
+   ff.setj(sys.undefined());
+   ff.setk(sys.undefined());
+   sys.stepRisingEdges(clk, 1);  // JK=00 => no change
+
+   // assert
+   EXPECT_EQ(ff.q().state().logicstate(), 1);
+   EXPECT_EQ(ff.nq().state().logicstate(), 0);
+}
+
+TEST(jkff_tests, process_jk_undefined_random_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::random);
+   sim::clock clk(sys, 3);
+   sim::jkff ff(clk, sys.undefined(), sys.undefined());
+   sys.stepRisingEdges(clk, 2);
+
+   std::map<int, int> states;
+   // act
+   for (int i = 0; i < 100; ++i)
+   {
+      sys.stepRisingEdges(clk, 1);
+      states[ff.q().state().logicstate()]++;
+   }
+
+   // assert
+   EXPECT_TRUE(states[0] > 1);
+   EXPECT_TRUE(states[1] > 1);
+}
+
+TEST(jkff_tests, process_d_undefined_exception_behavior)
+{
+   // arrange
+   sim::system sys;
+   sys.whenundefined(undefinedbehavior::exception);
+   sim::clock clk(sys, 3);
+   sim::jkff ff(clk, sys.undefined(), sys.undefined());
+
+   // act/assert
+   EXPECT_THROW(sys.stepRisingEdges(clk, 2), std::runtime_error);
 }
 
 TEST(jkff_tests, stream_out)

@@ -91,6 +91,8 @@ namespace sim::codegen
       }
       pnode optimize(bool conditional, std::map<uint32_t, uint32_t>& idremap) override
       {
+         if (idremap.contains(wireid))
+            wireid = idremap[wireid];
          if (wireid == 0 || wireid == 2)
             return std::make_shared<constnode>(0);
          if (wireid == 1)
@@ -608,7 +610,7 @@ namespace sim::codegen
       staticnode(const std::string& c) : rawnode(c) {}
    };
 
-   inline void optimizeIRCode(std::vector<std::pair<bool, pnode>>& nodes)
+   inline std::map<uint32_t, uint32_t> optimizeIRCode(std::vector<std::pair<bool, pnode>>& nodes)
    {
       std::map<uint32_t, uint32_t> idremap;
       bool optimized;
@@ -627,6 +629,7 @@ namespace sim::codegen
             }
          }
       } while (optimized);
+      return idremap;
    }
 
 } // namespace sim::codegen

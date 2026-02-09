@@ -12,6 +12,7 @@ TEST(mov_tests, mov_x_sp_cycles)
 {
    // arrange
    auto cpu = createCPU();
+   cpu.system().whenundefined(sim::undefinedbehavior::low);
    sim::memory ram(cpu.system(), 16, 8);
 
    // act
