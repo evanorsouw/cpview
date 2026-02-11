@@ -2,6 +2,10 @@
 
 CPView is a digital circuit simulation project with the goal of creating a large PCB that visualizes the internals of a custom CPU. Using LEDs, signal pathways illuminate as instructions are decoded and executed, allowing viewers to observe the inner workings of a processor in real-time. The clock can be controlled and stopped to step through execution manually.
 
+Here is a first rough idea how the CPU is to be visualized on a PCB;
+
+![PCB](doc/images/visual.drawio.png)
+
 The project consists of a simulation library for digital circuits, a custom CPU implementation, and an assembler for writing programs.
 
 > **THIS PROJECT IS FAR FROM COMPLETE AND HEAVILY UNDER CONSTRUCTION**
