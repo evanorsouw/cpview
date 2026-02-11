@@ -1,4 +1,18 @@
-`PCREL` and `PC+8` may be used interchangably but upon dissambly each instruction has a preference.
+
+**UNDER CONSTRUCTION**
+
+# Introduction
+
+This library assembles and disassembles assembly code for the cpview processor. The syntax is described in [this assembly ANBF](assembler-abnf.md).
+
+The assembler as notion of the addressing modes required by the assembly language (e.g. `A`, `SP`, `$1000+X`) but is does not know about the actual instruction. Instruction information is retrieved from the microcode file [`ucode.json`](../../cpu/ucode.json).
+
+Where the assembler only read the instruction name and opcodes, the same microcode file is also used by the processor implementation that uses the ucode lines to initialize its ucode memory.
+
+The remainder of this document contains intermediate information that needs to land properly at some point.
+
+
+
 
 # CPU Addressing Modes
 
@@ -126,5 +140,3 @@ This document describes all addressing modes supported by the CPU as defined in 
 - **Description**: Signed 8-bit offset from next instruction
 - **Range**: -128 to +127 bytes from branch
 - **Examples**: `beq loop`, `bne skip`, `bcs carry_set`
-
-## Instruction Coverage by Addressing Mode
