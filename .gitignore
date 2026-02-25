@@ -1,7 +1,7 @@
-**/out/**
+**/build/**
+**/install/**
 .vs/**
 .idea/**
 **/cmake-build*/**
 **/*.bkp
-**/build/**
 .claude/**

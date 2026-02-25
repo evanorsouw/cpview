@@ -1,5 +1,0 @@
-// Hint files help the Visual Studio IDE interpret Visual C++ identifiers
-// such as names of functions and macros.
-// For more information see https://go.microsoft.com/fwlink/?linkid=865984
-#define WIRE_EXTENSIONS_DECL() vector append(const vector& v) const; vector append(const wire& w) const; vector prepend(const vector& v) const; vector prepend(const wire& w) const; vector extend(uint32_t n) const;
-#define WIRE_EXTENSIONS_DECL() vector append(const vector& v) const; vector append(const wire& w) const; vector prepend(const vector& v) const; vector prepend(const wire& w) const; vector extend(uint32_t n) const; vector signextend(uint32_t n) const;
