@@ -94,7 +94,7 @@ impl WireState {
     /// Set the wirestate from a logic value
     /// # Arguments
     /// * `value` the initial state of the wire (0=false, 1=true, -1=undefined)
-    fn from_value(value: i32) -> Self {
+    pub fn from_value(value: i32) -> Self {
         match value {
             0 => Self {
                 state: ZERO | ACTIVE,

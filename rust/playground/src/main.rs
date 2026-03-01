@@ -21,7 +21,7 @@ fn main() {
 
     loop {
         system.step_until_edge(clk.q());
-        system.dump_elements();
+        println!("{}", system.dump_elements());
         thread::sleep(Duration::from_millis(200));
     }
     println!("Done!");

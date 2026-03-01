@@ -158,13 +158,13 @@ impl System {
     }
 
     pub(crate) fn assert_same_system(&self, rhs: System) {
-        if !self.Equals(rhs) {
+        if !self.equals(rhs) {
             panic!("cannot use 2 different systems");
         }
     }
 
     /// Check if this system is the same as another
-    fn Equals(&self, other: System) -> bool {
+    fn equals(&self, other: System) -> bool {
         Rc::ptr_eq(&self.state, &other.state)
     }
 
@@ -222,7 +222,26 @@ impl System {
         self.state.wire_states.borrow()[id as usize].get()
     }
 
+    /// Force the output state of a wire to a specific value
+    /// # Arguments
+    /// * `id` the if of the wire to set
+    /// * `value` the value of the wire;
+    ///    * 0 => active low
+    ///    * 1 => active high
+    ///    * -1 => active undefined
+    pub(crate) fn set_wirestate_from_value(&self, id: u32, value: i32) {
+        if id <= 2 {
+            return;
+        }
+        self.state.wire_states.borrow_mut()[id as usize]
+            .set_when(WireState::from_value(value), WallClock::new(0));
+    }
+
     /// Schedules a wire state change at an absolute time.
+    /// # Arguments
+    /// * `id` the if of the wire to set
+    /// * `state` the new wirestate
+    /// * `when` the time when the new state becomes valid
     pub(crate) fn set_wirestate_timed(&self, id: u32, state: WireState, when: WallClock) {
         if id <= 2 {
             return;
@@ -248,7 +267,7 @@ impl System {
     /// # Arguments
     /// * `initial_state` the initial state of this wire:
     ///   * 0 => active low
-    ///   * 1 => active high 
+    ///   * 1 => active high
     ///   * -1 => active undefined
     /// # Returns
     /// Creates a new wire in this system that has the initial value of `undefined`.
@@ -482,19 +501,20 @@ impl System {
         next_stable
     }
 
-    pub fn dump_elements(&self) {
-        print!("@{}: ", self.state.now.get().ticks());
+    ///
+    pub fn dump_elements(&self) -> String {
+        let mut output = format!("@{}: ", self.state.now.get().ticks());
         let count = self.state.element_data.borrow().len();
         for i in 0..count {
             let data = self.get_element_data(i as u32);
             let state = self.get_wirestate_by_id(data.outputs[0]);
             if data.type_name == "dff" {
                 let state2 = self.get_wirestate_by_id(data.outputs[1]);
-                print!("{}={}/{} ", data.name, state, state2);
+                output = output + &format!("{}={}/{} ", data.name, state, state2);
             } else {
-                print!("{}={} ", data.name, state);
+                output = output + &format!("{}={} ", data.name, state);
             }
         }
-        println!();
+        output
     }
 }

@@ -215,6 +215,144 @@ impl Element for TFFElement {
     }
 }
 
+#[derive(Clone)]
+pub struct JKFF {
+    system: System,
+    element_id: u32,
+}
+
+impl JKFF {
+    pub fn new(clk: impl Into<Wire>, j: impl Into<Wire>, k: impl Into<Wire>) -> Self {
+        Self::named("", clk, j, k)
+    }
+
+    pub fn from_clock(clk: impl Into<Wire>) -> Self {
+        let clk = clk.into();
+        let j = clk.get_system().undefined();
+        let k = clk.get_system().undefined();
+        Self::named("", clk, j, k)
+    }
+
+    pub fn named_from_clock(name: &str, clk: impl Into<Wire>) -> Self {
+        let clk = clk.into();
+        let j = clk.get_system().undefined();
+        let k = clk.get_system().undefined();
+        Self::named(name, clk, j, k)
+    }
+
+    pub fn named(name: &str, clk: impl Into<Wire>, j: impl Into<Wire>, k: impl Into<Wire>) -> Self {
+        let clk = clk.into();
+        let j = j.into();
+        let k = k.into();
+        let system = clk.get_system();
+        system.assert_same_system(j.get_system());
+        system.assert_same_system(k.get_system());
+        let q = system.create_wire_from_state(WireState::low(true));
+        let nq = system.create_wire_from_state(WireState::high(true));
+
+        let handlers = Box::new(JKFFElement {});
+        let id = system.add_element(
+            ElementData {
+                type_name: "jkff".to_string(),
+                name: name.to_string(),
+                latency: 0,
+                inputs: vec![clk.get_id(), j.get_id(), k.get_id()],
+                outputs: vec![q.get_id(), nq.get_id()],
+                system: system.clone(),
+                ..ElementData::default()
+            },
+            handlers,
+        );
+        Self {
+            system: system.clone(),
+            element_id: id,
+        }
+    }
+
+    pub fn set_j(self, j: impl Into<Wire>) -> Self {
+        let j = j.into();
+        let system = self.system.clone();
+        system.assert_same_system(j.get_system());
+        let mut data = system.get_element_data(self.element_id);
+        data.inputs[1] = j.get_id();
+        drop(data);
+        self.clone()
+    }
+
+    pub fn set_k(self, k: impl Into<Wire>) -> Self {
+        let k = k.into();
+        let system = self.system.clone();
+        system.assert_same_system(k.get_system());
+        let mut data = system.get_element_data(self.element_id);
+        data.inputs[2] = k.get_id();
+        drop(data);
+        self.clone()
+    }
+
+    pub fn q(&self) -> Wire {
+        self.system
+            .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
+    }
+
+    pub fn nq(&self) -> Wire {
+        self.system
+            .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[1])
+    }
+}
+
+impl Into<Wire> for JKFF {
+    fn into(self) -> Wire {
+        self.q()
+    }
+}
+
+struct JKFFElement {}
+
+impl Element for JKFFElement {
+    fn process(&mut self, system: &System, data: RefMut<ElementData>) {
+        let clk = system.get_wirestate_by_id(data.inputs[0]);
+        if clk.is_rising() {
+            let current_q = system.get_wirestate_by_id(data.outputs[0]);
+            let mut j = system.get_wirestate_by_id(data.inputs[1]);
+            let mut k = system.get_wirestate_by_id(data.inputs[2]);
+            if j.is_logic_undefined() {
+                j = system.get_undefined_wirestate();
+            }
+            if k.is_logic_undefined() {
+                k = system.get_undefined_wirestate();
+            }
+            let next_q = if j.is_logic_high() {
+                if k.is_logic_high() {
+                    current_q.inverted(true) // J=1, K=1: toggle
+                } else if k.is_logic_low() {
+                    WireState::high(true) // J=1, K=0: set
+                } else {
+                    WireState::undefined(true)
+                }
+            } else if j.is_logic_low() {
+                if k.is_logic_high() {
+                    WireState::low(true) // J=0, K=1: reset
+                } else if k.is_logic_low() {
+                    current_q // J=0, K=0: hold
+                } else {
+                    WireState::undefined(true)
+                }
+            } else {
+                WireState::undefined(true)
+            };
+            if current_q.logic_value() != next_q.logic_value() {
+                let nextstable = WallClock::new(
+                    system.now().ticks()
+                        + data.latency as i64
+                        + (rand::rng().random_range(0..system.get_fluctuation().max(1)) as i64),
+                );
+                system.set_wirestate_timed(data.outputs[0], next_q, nextstable);
+                system.set_wirestate_timed(data.outputs[1], next_q.inverted(true), nextstable);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     mod dff {
@@ -428,7 +566,7 @@ mod tests {
 
             // act
             for i in 0..20 {
-                if i ==11 {
+                if i == 11 {
                     ff.clone().set_t(system.low());
                 }
                 system.step();
@@ -486,6 +624,120 @@ mod tests {
             // assert: undefined T treated as low means no toggle, Q stays 0
             assert_eq!(outputs.len(), 1);
             assert_eq!(outputs.iter().next().unwrap(), "00000000");
+        }
+    }
+
+    mod jkff {
+        use std::collections::HashSet;
+
+        use rstest::rstest;
+
+        use crate::clock_::Clock;
+        use crate::flipflops::JKFF;
+        use crate::system::{System, UndefinedBehavior};
+        use crate::wire::WireState;
+
+        #[rstest]
+        #[case(0, 0, 0, "00000000000000000000")]
+        #[case(1, 0, 0, "11111111111111111111")]
+        #[case(0, 1, 0, "00111111111111111111")]
+        #[case(0, 0, 1, "00000000000000000000")]
+        #[case(0, 1, 1, "00110011001100110011")]
+        fn follow_jk_on_rising_edge(
+            #[case] initial_q: i32,
+            #[case] j: i32,
+            #[case] k: i32,
+            #[case] expected: &str,
+        ) {
+            // arrange
+            let mut system = System::new();
+            let clock = Clock::new(&system, 2);
+            let ff = JKFF::new(
+                clock.q(),
+                system.create_wire_from_value(j),
+                system.create_wire_from_value(k),
+            );
+            system.set_wirestate_from_value(ff.q().get_id(), initial_q);
+
+            let mut output = "".to_string();
+
+            // act
+            for i in 0..20 {
+                system.step();
+                output = output + &ff.q().get_value().to_string();
+            }
+
+            // assert
+            assert_eq!(output, expected);
+        }
+
+        #[test]
+        fn normal_and_inverted_output() {
+            // arrange
+            let mut system = System::new();
+            let clock = Clock::new(&system, 4);
+            let ff = JKFF::new(clock.q(), system.high(), system.low());
+
+            let mut output = "".to_string();
+
+            // act
+            output = output + &format!("{}/{} ", ff.q().get_value(), ff.nq().get_value());
+            system.step_until_rising_edge(clock.q());
+            system.step_until_stable();
+            output = output + &format!("{}/{} ", ff.q().get_value(), ff.nq().get_value());
+
+            // assert
+            assert_eq!(output, "0/1 1/0 ");
+        }
+
+        #[rstest]
+        #[case(0, "00000000000000000000")]
+        #[case(1, "11111111111111111111")]
+        fn jk_undefined_with_undefined_behavior_low(
+            #[case] initial_q: i32,
+            #[case] expected: &str,
+        ) {
+            // arrange
+            let mut system = System::new();
+            system.set_undefined_behavior(UndefinedBehavior::Low);
+            let clock = Clock::new(&system, 2);
+            let ff = JKFF::new(clock.q(), system.undefined(), system.undefined());
+            system.set_wirestate_from_value(ff.q().get_id(), initial_q);
+
+            let mut output = "".to_string();
+
+            // act
+            for i in 0..20 {
+                system.step();
+                output = output + &ff.q().get_value().to_string();
+            }
+
+            // assert
+            assert_eq!(output, expected);
+        }
+
+        #[test]
+        fn jk_undefined_with_undefined_behavior_random() {
+            // arrange
+            let mut system = System::new();
+            system.set_undefined_behavior(UndefinedBehavior::Random);
+            let clock = Clock::new(&system, 2);
+            let ff = JKFF::new(clock.q(), system.undefined(), system.undefined());
+
+            let mut outputs: HashSet<String> = HashSet::new();
+
+            // act
+            for _i in 0..20 {
+                let mut output = "".to_string();
+                for j in 0..8 {
+                    system.step();
+                    output = output + &ff.q().get_value().to_string();
+                }
+                outputs.insert(output);
+            }
+
+            // assert
+            assert!(outputs.len() > 1);
         }
     }
 }
