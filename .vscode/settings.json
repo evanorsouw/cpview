@@ -1,0 +1,9 @@
+{
+    "rust-analyzer.server.extraEnv": {
+        "PATH": "C:\\portable\\msys64\\mingw64\\bin;${env:PATH}"
+    },
+    "rust-analyzer.cargo.buildScripts.invocationStrategy": "once",
+    "rust-analyzer.linkedProjects": [
+        "rust/Cargo.toml"
+    ]
+}

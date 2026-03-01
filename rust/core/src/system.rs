@@ -1,7 +1,8 @@
-use super::element::ElementData;
+use super::element::{Element, ElementData};
 use super::wire::{TimedWireState, Wire, WireState};
 use std::cell::Cell;
 use std::cell::RefCell;
+use std::cell::RefMut;
 use std::fmt;
 use std::ops::{Add, AddAssign, Sub};
 use std::rc::Rc;
@@ -101,8 +102,10 @@ pub enum UndefinedBehavior {
 // representing the overal state of a digital system, that is all
 // elements and wires involved in it.
 struct SystemState {
-    elements: RefCell<Vec<ElementData>>,
+    element_data: RefCell<Vec<RefCell<ElementData>>>,
+    element_handlers: RefCell<Vec<Box<dyn Element>>>,
     wire_states: RefCell<Vec<TimedWireState>>,
+    clock_ids: RefCell<Vec<u32>>,
     now: Cell<WallClock>,
     fluctuation: u32,
     undefined_behavior: RefCell<UndefinedBehavior>,
@@ -113,22 +116,24 @@ struct SystemState {
 }
 
 impl SystemState {
-    const ID_LOW: i32 = 0;
-    const ID_HIGH: i32 = 1;
-    const ID_UNDEFINED: i32 = 2;
+    const ID_LOW: u32 = 0;
+    const ID_HIGH: u32 = 1;
+    const ID_UNDEFINED: u32 = 2;
 }
 
 #[derive(Clone)]
 pub struct System {
-    pub state: Rc<SystemState>,
+    pub(crate) state: Rc<SystemState>,
 }
 
 impl System {
     /// Creates a new system with no elements and no wires.
     pub fn new() -> Self {
-        let mut state = SystemState {
-            elements: RefCell::new(Vec::new()),
+        let state = SystemState {
+            element_data: RefCell::new(Vec::new()),
+            element_handlers: RefCell::new(Vec::new()),
             wire_states: RefCell::new(Vec::new()),
+            clock_ids: RefCell::new(Vec::new()),
             now: Cell::new(WallClock::default()),
             fluctuation: 0,
             undefined_behavior: RefCell::new(UndefinedBehavior::Exception),
@@ -154,9 +159,35 @@ impl System {
         }
     }
 
+    pub(crate) fn assert_same_system(&self, rhs: System) {
+        if !self.Equals(rhs) {
+            panic!("cannot use 2 different systems");
+        }
+    }
+
     /// Check if this system is the same as another
-    fn Equals(&self, other: &System) -> bool {
+    fn Equals(&self, other: System) -> bool {
         Rc::ptr_eq(&self.state, &other.state)
+    }
+
+    /// Registers an element with the system.
+    pub(crate) fn add_element(&self, mut data: ElementData, handlers: Box<dyn Element>) -> u32 {
+        let mut element_data = self.state.element_data.borrow_mut();
+        let id = element_data.len() as u32;
+        data.id = id;
+        data.latency = data.latency.max(1);
+        if data.type_name == "clock" {
+            self.state.clock_ids.borrow_mut().push(data.outputs[0]);
+        }
+        element_data.push(RefCell::new(data));
+        self.state.element_handlers.borrow_mut().push(handlers);
+        id
+    }
+
+    pub(crate) fn get_element_data(&self, element_id: u32) -> RefMut<ElementData> {
+        RefMut::map(self.state.element_data.borrow_mut(), |v| {
+            v[element_id as usize].get_mut()
+        })
     }
 
     /// returns a wire that is always logic 0
@@ -180,13 +211,30 @@ impl System {
         *self.state.undefined_behavior.borrow_mut() = behavior;
     }
 
+    pub(crate) fn get_fluctuation(&self) -> u32 {
+        self.state.fluctuation
+    }
+
+    /// Returns the state of a wire by its ID.
+    pub(crate) fn get_wirestate_by_id(&self, id: u32) -> WireState {
+        self.state.wire_states.borrow()[id as usize].get()
+    }
+
+    /// Schedules a wire state change at an absolute time.
+    pub(crate) fn set_wirestate_timed(&self, id: u32, state: WireState, when: WallClock) {
+        if id <= 2 {
+            return;
+        }
+        self.state.wire_states.borrow_mut()[id as usize].set_when(state, when);
+    }
+
     /// Creates a new wire with a defined initial state state.
     /// # Arguments
     /// * `initialstate` the initial state of the wire
     /// # Returns
     /// the allocated wire
-    pub fn create_wire(&self, initialstate: WireState) -> Wire {
-        let id = self.state.wire_states.borrow().len() as i32;
+    pub(crate) fn create_wire_from_state(&self, initialstate: WireState) -> Wire {
+        let id = self.state.wire_states.borrow().len() as u32;
         self.state
             .wire_states
             .borrow_mut()
@@ -194,18 +242,26 @@ impl System {
         Wire::new(self.clone(), id)
     }
 
+    pub fn create_wire_from_value(&self, initial_state: i32) -> Wire {
+        match initial_state {
+            0 => self.create_wire_from_state(WireState::low(true)),
+            1 => self.create_wire_from_state(WireState::high(true)),
+            _ => self.create_wire_from_state(WireState::undefined(true)),
+        }
+    }
+
     /// Creates a new wire initialized as undefined.
     fn create_wire_undefined(&self) -> Wire {
-        self.create_wire(WireState::undefined(false))
+        self.create_wire_from_state(WireState::undefined(false))
     }
 
     /// Returns a wire by index.
-    pub fn get_wire(&self, idx: u32) -> Wire {
-        Wire::new(self.clone(), idx as i32)
+    pub(crate) fn get_wire_by_index(&self, idx: u32) -> Wire {
+        Wire::new(self.clone(), idx)
     }
 
     /// Returns the state of a wire.
-    pub fn get_wirestate(&self, wire: &Wire) -> WireState {
+    pub(crate) fn get_wirestate(&self, wire: &Wire) -> WireState {
         self.state.wire_states.borrow()[wire.get_id() as usize].get()
     }
 
@@ -215,18 +271,18 @@ impl System {
     /// * `state` the new state of the wire
     /// # Panics
     /// Panics if the wire is a fixed wire (id <= 2).
-    fn set_wirestate(&self, wire: &Wire, state: WireState) {
-        if wire.get_id() <= 2 {
+    pub fn set_wirestate(&self, wire_id: u32, state: WireState) {
+        if wire_id <= 2 {
             panic!("set_wirestate cannot change state of fixed wire");
         }
-        self.state.wire_states.borrow_mut()[wire.get_id() as usize].set(state);
+        self.state.wire_states.borrow_mut()[wire_id as usize].set(state);
     }
 
-    fn set_wirestate_with_latency(&self, wire: &Wire, state: WireState, latency: u32) {
-        if wire.get_id() <= 2 {
+    pub fn set_wirestate_with_latency(&self, wire_id: u32, state: WireState, latency: u32) {
+        if wire_id <= 2 {
             panic!("set_wirestate_with_latency cannot change state of fixed wire");
         }
-        self.state.wire_states.borrow_mut()[wire.get_id() as usize]
+        self.state.wire_states.borrow_mut()[wire_id as usize]
             .set_when(state, self.state.now.get() + latency);
     }
 
@@ -235,20 +291,42 @@ impl System {
         self.state.now.get()
     }
 
+    pub fn step(&mut self) {
+        self.step_until(self.now() + 1)
+    }
+
     pub fn step_until(&mut self, target_time: impl Into<WallClock>) {
         let target_time = target_time.into();
         loop {
-            println!("Time: {}", self.now());
             self.update_wire_states_for_time();
             self.process_all_elements();
             let nextnow = self.find_time_when_any_wire_becomes_stable();
             if nextnow >= target_time {
-                println!("Time: {} - break", self.now());
                 break;
             }
             self.state.now.set(nextnow);
         }
         self.state.now.set(target_time);
+    }
+
+    /// Step until all output are stable or until to 1000 steps are made.
+    /// Note that clocks elements are ignored since they never stabilize.
+    /// If the system does not stabilize with 10000 steps, then the combined
+    /// combinatorial latency is longer than the clock interval.
+    /// # Returns
+    /// true when all output are stable, false otherwise
+    pub fn step_until_stable(&mut self) -> bool {
+        for i in 0..10000 {
+            self.update_wire_states_for_time();
+            self.process_all_elements();
+            let nextnow = self.find_time_when_any_wire_becomes_stable();
+            print!("{} ", nextnow);
+            if nextnow >= WallClock::max() {
+                return true;
+            }
+            self.state.now.set(nextnow);
+        }
+        false
     }
 
     fn update_wire_states_for_time(&self) {
@@ -259,43 +337,42 @@ impl System {
     }
 
     fn process_all_elements(&self) {
-        for element in self.state.elements.borrow_mut().iter_mut() {
-            element
-                .traits
-                .process(self, &element.inputs, &element.outputs);
+        let count = self.state.element_data.borrow().len();
+        for i in 0..count {
+            let data = self.get_element_data(i as u32);
+            let handler = &mut self.state.element_handlers.borrow_mut()[i];
+            handler.process(self, data);
         }
     }
 
-    /// Registers an element with the system.
-    pub fn add_element(&self, mut element: ElementData) -> u32 {
-        let id = self.state.elements.borrow().len() as u32;
-        element.id = id;
-        self.state.elements.borrow_mut().push(element);
-        id
-    }
-
-    /// Returns the state of a wire by its ID.
-    pub fn get_wirestate_by_id(&self, id: u32) -> WireState {
-        self.state.wire_states.borrow()[id as usize].get()
-    }
-
-    /// Schedules a wire state change at an absolute time.
-    pub fn set_wirestate_timed(&self, id: u32, state: WireState, when: WallClock) {
-        if id <= 2 {
-            return;
-        }
-        self.state.wire_states.borrow_mut()[id as usize].set_when(state, when);
-    }
-
+    /// get the next wallclock time where all outputs have stabilized
     fn find_time_when_any_wire_becomes_stable(&self) -> WallClock {
         let now = self.now();
         let mut next_stable = WallClock::max();
-        for w in self.state.wire_states.borrow().iter() {
-            let next = w.when_next();
+        let n = self.state.wire_states.borrow().len();
+        for i in 0..n {
+            if self.state.clock_ids.borrow().contains(&(i as u32)) {
+                print!("({}) ", i);
+                continue;
+            }
+            let wire = &self.state.wire_states.borrow()[i];
+            let next = wire.when_next();
+            print!("{}:{} ", i, next);
             if next > now && next < next_stable {
                 next_stable = next;
             }
         }
+        println!();
         next_stable
+    }
+
+    pub fn dump_elements(&self) {
+        let count = self.state.element_data.borrow().len();
+        for i in 0..count {
+            let data = self.get_element_data(i as u32);
+            let state = self.get_wirestate_by_id(data.outputs[0]);
+            print!("{}={} ", data.name, state);
+        }
+        println!();
     }
 }

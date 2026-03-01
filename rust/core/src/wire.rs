@@ -1,4 +1,5 @@
-use super::system::{System, WallClock};
+use crate::gates::{And, Not, Or, Xor};
+use crate::system::{System, WallClock};
 use std::cell::RefCell;
 use std::fmt;
 use std::ops::{BitAnd, BitOr, BitXor};
@@ -6,17 +7,65 @@ use std::rc::Rc;
 
 #[derive(Clone)]
 pub struct Wire {
-    id: i32,
+    id: u32,
     system: System,
 }
 
+pub trait WireExtensions {}
+
 impl Wire {
-    pub fn new(system: System, id: i32) -> Self {
+    pub(crate) fn new(system: System, id: u32) -> Self {
         Self { id, system }
     }
 
-    pub fn get_id(&self) -> i32 {
+    pub fn get_id(&self) -> u32 {
         self.id
+    }
+
+    pub(crate) fn get_system(&self) -> System {
+        self.system.clone()
+    }
+
+    pub fn get_state(&self) -> WireState {
+        self.system.get_wirestate_by_id(self.id)
+    }
+
+    pub fn get_value(&self) -> i32 {
+        self.get_state().get_value()
+    }
+}
+
+impl fmt::Debug for Wire {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}", self.id, self.get_value())
+    }
+}
+
+impl std::ops::Not for Wire {
+    type Output = Wire;
+    fn not(self) -> Wire {
+        Not::new(self.get_system().get_wire_by_index(self.id)).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitAnd<T> for Wire {
+    type Output = Wire;
+    fn bitand(self, rhs: T) -> Wire {
+        And::new2(self, rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitOr<T> for Wire {
+    type Output = Wire;
+    fn bitor(self, rhs: T) -> Wire {
+        Or::new2(self, rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitXor<T> for Wire {
+    type Output = Wire;
+    fn bitxor(self, rhs: T) -> Wire {
+        Xor::new2(self, rhs.into()).q()
     }
 }
 
@@ -188,6 +237,15 @@ impl WireState {
         Self::undefined(active)
     }
 
+    pub fn get_value(&self) -> i32 {
+        if self.is_logic_low() {
+            0
+        } else if self.is_logic_high() {
+            1
+        } else {
+            -1
+        }
+    }
     pub fn is_logic_undefined(&self) -> bool {
         !self.is_logic_low() && !self.is_logic_high()
     }
