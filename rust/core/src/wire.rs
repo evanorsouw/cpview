@@ -86,12 +86,31 @@ pub struct WireState {
 }
 
 impl WireState {
+    /// Construct an instance from a raw value being a combination of bit masks.
     fn from_raw(state: u32) -> Self {
         Self { state }
     }
 
+    /// Set the wirestate from a logic value
+    /// # Arguments
+    /// * `value` the initial state of the wire (0=false, 1=true, -1=undefined)
+    fn from_value(value: i32) -> Self {
+        match value {
+            0 => Self {
+                state: ZERO | ACTIVE,
+            },
+            1 => Self {
+                state: ONE | ACTIVE,
+            },
+            -1 => Self {
+                state: UNDEFINED | ACTIVE,
+            },
+            _ => panic!("invalid value='{}' provided for WireState", value),
+        }
+    }
+
     /// Returns 0 for low, 1 for high, -1 for undefined.
-    pub fn logic_state(&self) -> i32 {
+    pub fn logic_value(&self) -> i32 {
         if self.is_logic_low() {
             0
         } else if self.is_logic_high() {
@@ -365,6 +384,7 @@ impl fmt::Display for WireState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
     #[test]
     fn default_is_active_low() {
@@ -377,40 +397,32 @@ mod tests {
     fn from_bool_true_is_high() {
         let ws = WireState::from(true);
         assert!(ws.is_logic_high());
+        assert!(ws.is_active());
     }
 
     #[test]
     fn from_bool_false_is_low() {
         let ws = WireState::from(false);
         assert!(ws.is_logic_low());
-    }
-
-    #[test]
-    fn high_is_logic_high_and_active() {
-        let ws = WireState::high(true);
-        assert!(ws.is_logic_high());
         assert!(ws.is_active());
     }
 
-    #[test]
-    fn high_passive_is_logic_high_and_not_active() {
-        let ws = WireState::high(false);
+    #[rstest]
+    #[case(false)]
+    #[case(true)]
+    fn high_is_logic_high_and_active(#[case] active: bool) {
+        let ws = WireState::high(active);
         assert!(ws.is_logic_high());
-        assert!(!ws.is_active());
+        assert_eq!(ws.is_active(), active);
     }
 
-    #[test]
-    fn low_is_logic_low_and_active() {
-        let ws = WireState::low(true);
+    #[rstest]
+    #[case(false)]
+    #[case(true)]
+    fn low_is_logic_low_and_active(#[case] active: bool) {
+        let ws = WireState::low(active);
         assert!(ws.is_logic_low());
-        assert!(ws.is_active());
-    }
-
-    #[test]
-    fn open_is_open_and_not_active() {
-        let ws = WireState::open();
-        assert!(ws.is_open());
-        assert!(!ws.is_active());
+        assert_eq!(ws.is_active(), active);
     }
 
     #[test]
@@ -420,11 +432,14 @@ mod tests {
         assert!(ws.is_active());
     }
 
-    #[test]
-    fn undefined_is_undefined() {
-        let ws = WireState::undefined(true);
+    #[rstest]
+    #[case(false)]
+    #[case(true)]
+    fn undefined_is_undefined(#[case] active: bool) {
+        let ws = WireState::undefined(active);
         assert!(ws.is_undefined());
         assert!(ws.is_logic_undefined());
+        assert_eq!(ws.is_active(), active);
     }
 
     #[test]
@@ -461,180 +476,87 @@ mod tests {
     }
 
     #[test]
-    fn logic_state_low_is_0() {
-        assert_eq!(WireState::low(true).logic_state(), 0);
+    fn logic_value_low_is_0() {
+        assert_eq!(WireState::low(true).logic_value(), 0);
     }
 
     #[test]
-    fn logic_state_high_is_1() {
-        assert_eq!(WireState::high(true).logic_state(), 1);
+    fn logic_value_high_is_1() {
+        assert_eq!(WireState::high(true).logic_value(), 1);
     }
 
     #[test]
-    fn logic_state_undefined_is_minus1() {
-        assert_eq!(WireState::undefined(true).logic_state(), -1);
+    fn logic_value_undefined_is_minus1() {
+        assert_eq!(WireState::undefined(true).logic_value(), -1);
     }
 
-    #[test]
-    fn and_high_high_is_high() {
-        let result = WireState::high(true) & WireState::high(true);
-        assert!(result.is_logic_high());
+    #[rstest]
+    #[case(0, 0, 0)]
+    #[case(0, 1, 0)]
+    #[case(0, -1, 0)]
+    #[case(1, 0, 0)]
+    #[case(1, 1, 1)]
+    #[case(1, -1, -1)]
+    #[case(-1, 0, 0)]
+    #[case(-1, 1, -1)]
+    #[case(-1, -1, -1)]
+    fn and_operator(#[case] input1: i32, #[case] input2: i32, #[case] expected_value: i32) {
+        let result = WireState::from_value(input1) & WireState::from_value(input2);
+        assert_eq!(result.get_value(), expected_value);
     }
 
-    #[test]
-    fn and_high_low_is_low() {
-        let result = WireState::high(true) & WireState::low(true);
-        assert!(result.is_logic_low());
+    #[rstest]
+    #[case(0, 0, 0)]
+    #[case(0, 1, 1)]
+    #[case(0, -1, -1)]
+    #[case(1, 0, 1)]
+    #[case(1, 1, 1)]
+    #[case(1, -1, 1)]
+    #[case(-1, 0, -1)]
+    #[case(-1, 1, 1)]
+    #[case(-1, -1, -1)]
+    fn or_operator(#[case] input1: i32, #[case] input2: i32, #[case] expected_value: i32) {
+        let result = WireState::from_value(input1) | WireState::from_value(input2);
+        assert_eq!(result.get_value(), expected_value);
     }
 
-    #[test]
-    fn and_low_low_is_low() {
-        let result = WireState::low(true) & WireState::low(true);
-        assert!(result.is_logic_low());
+    #[rstest]
+    #[case(0, 0, 0)]
+    #[case(0, 1, 1)]
+    #[case(0, -1, -1)]
+    #[case(1, 0, 1)]
+    #[case(1, 1, 0)]
+    #[case(1, -1, -1)]
+    #[case(-1, 0, -1)]
+    #[case(-1, 1, -1)]
+    #[case(-1, -1, -1)]
+    fn xor_operator(#[case] input1: i32, #[case] input2: i32, #[case] expected_value: i32) {
+        let result = WireState::from_value(input1) ^ WireState::from_value(input2);
+        assert_eq!(result.get_value(), expected_value);
     }
 
-    #[test]
-    fn and_undefined_high_is_undefined() {
-        let result = WireState::undefined(true) & WireState::high(true);
-        assert!(result.is_logic_undefined());
+    #[rstest]
+    #[case(0, 1)]
+    #[case(1, 0)]
+    #[case(-1, -1)]
+    fn inverted(#[case] input: i32, #[case] expected_value: i32) {
+        let result = WireState::from_value(input).inverted(true);
+        assert_eq!(result.get_value(), expected_value);
     }
 
-    #[test]
-    fn or_low_low_is_low() {
-        let result = WireState::low(true) | WireState::low(true);
-        assert!(result.is_logic_low());
-    }
-
-    #[test]
-    fn or_high_low_is_high() {
-        let result = WireState::high(true) | WireState::low(true);
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn or_undefined_low_is_undefined() {
-        let result = WireState::undefined(true) | WireState::low(true);
-        assert!(result.is_logic_undefined());
-    }
-
-    #[test]
-    fn xor_high_high_is_low() {
-        let result = WireState::high(true) ^ WireState::high(true);
-        assert!(result.is_logic_low());
-    }
-
-    #[test]
-    fn xor_high_low_is_high() {
-        let result = WireState::high(true) ^ WireState::low(true);
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn xor_low_low_is_low() {
-        let result = WireState::low(true) ^ WireState::low(true);
-        assert!(result.is_logic_low());
-    }
-
-    #[test]
-    fn xor_undefined_any_is_undefined() {
-        let result = WireState::undefined(true) ^ WireState::high(true);
-        assert!(result.is_logic_undefined());
-    }
-
-    #[test]
-    fn inverted_high_is_low() {
-        let result = WireState::high(true).inverted(true);
-        assert!(result.is_logic_low());
-    }
-
-    #[test]
-    fn inverted_low_is_high() {
-        let result = WireState::low(true).inverted(true);
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn inverted_undefined_is_undefined() {
-        let result = WireState::undefined(true).inverted(true);
-        assert!(result.is_logic_undefined());
-    }
-
-    #[test]
-    fn combine_open_with_high_returns_high() {
-        // arrange
-        let open = WireState::open();
-        let high = WireState::high(true);
-        // act
-        let result = open.combine(high);
-        // assert
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn combine_high_with_open_returns_high() {
-        // arrange
-        let high = WireState::high(true);
-        let open = WireState::open();
-        // act
-        let result = high.combine(open);
-        // assert
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn combine_two_active_same_state_returns_that_state() {
-        // arrange
-        let a = WireState::high(true);
-        let b = WireState::high(true);
-        // act
-        let result = a.combine(b);
-        // assert
-        assert!(result.is_logic_high());
-    }
-
-    #[test]
-    fn combine_two_active_opposite_states_returns_shorted() {
-        // arrange
-        let high = WireState::high(true);
-        let low = WireState::low(true);
-        // act
-        let result = high.combine(low);
-        // assert
-        assert!(result.is_short());
-    }
-
-    #[test]
-    fn combine_undefined_with_any_returns_undefined() {
-        // arrange
-        let undef = WireState::undefined(true);
-        let high = WireState::high(true);
-        // act
-        let result = undef.combine(high);
-        // assert
-        assert!(result.is_undefined());
-    }
-
-    #[test]
-    fn combine_shorted_with_any_returns_shorted() {
-        // arrange
-        let short = WireState::shorted();
-        let high = WireState::high(true);
-        // act
-        let result = short.combine(high);
-        // assert
-        assert!(result.is_short());
-    }
-
-    #[test]
-    fn combine_active_with_passive_same_returns_active() {
-        // arrange
-        let active = WireState::high(true);
-        let passive = WireState::high(false);
-        // act
-        let result = active.combine(passive);
-        // assert
-        assert!(result.is_logic_high());
-        assert!(result.is_active());
+    #[rstest]
+    #[case(OPEN,             ONE|ACTIVE,    ONE|ACTIVE  )]
+    #[case(ONE|ACTIVE,       OPEN,          ONE|ACTIVE  )]
+    #[case(ONE|ACTIVE,       ONE|ACTIVE,    ONE|ACTIVE  )]
+    #[case(ONE|ACTIVE,       ZERO|ACTIVE,   SHORT|ACTIVE)]
+    #[case(UNDEFINED|ACTIVE, ONE|ACTIVE,    UNDEFINED|ACTIVE)]
+    #[case(SHORT|ACTIVE,     ONE|ACTIVE,    SHORT|ACTIVE)]
+    #[case(ONE|ACTIVE,       ONE,           ONE|ACTIVE  )]
+    #[case(ONE|ACTIVE,       ZERO,          ONE|ACTIVE  )]
+    #[case(ZERO|ACTIVE,      ONE,           ZERO|ACTIVE  )]
+    fn combine(#[case] input1: u32, #[case] input2: u32, #[case] expected: u32) {
+        let result = WireState::from_raw(input1).combine(WireState::from_raw(input2));
+        assert_eq!(u32::from(result), expected);
     }
 
     #[test]

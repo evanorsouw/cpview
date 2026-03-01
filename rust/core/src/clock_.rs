@@ -75,6 +75,37 @@ impl<T: Into<Wire>> std::ops::BitXor<T> for Clock {
     }
 }
 
+struct ClockElement {
+    interval: u32,
+}
+
+impl Element for ClockElement {
+    fn process(&mut self, system: &System, data: RefMut<ElementData>) {
+        let now = system.now();
+        let ticks_inside = now.ticks() % self.interval as i64;
+        let phase_high = ticks_inside >= (self.interval / 2) as i64;
+        let next_state = if phase_high {
+            WireState::low(true)
+        } else {
+            WireState::high(true)
+        };
+
+        let current = system.get_wirestate_by_id(data.outputs[0]);
+        if current.logic_value() != next_state.logic_value() {
+            let nextstable = WallClock::new(
+                now.ticks() - ticks_inside
+                    + if phase_high {
+                        self.interval as i64
+                    } else {
+                        (self.interval / 2) as i64
+                    },
+            );
+            system.set_wirestate_timed(data.outputs[0], next_state, nextstable);
+        }
+    }
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,35 +227,5 @@ mod tests {
 
         // assert
         assert_eq!(system.get_wirestate(&out).get_value(), expected);
-    }
-}
-
-struct ClockElement {
-    interval: u32,
-}
-
-impl Element for ClockElement {
-    fn process(&mut self, system: &System, data: RefMut<ElementData>) {
-        let now = system.now();
-        let ticks_inside = now.ticks() % self.interval as i64;
-        let phase_high = ticks_inside >= (self.interval / 2) as i64;
-        let next_state = if phase_high {
-            WireState::low(true)
-        } else {
-            WireState::high(true)
-        };
-
-        let current = system.get_wirestate_by_id(data.outputs[0]);
-        if current.logic_state() != next_state.logic_state() {
-            let nextstable = WallClock::new(
-                now.ticks() - ticks_inside
-                    + if phase_high {
-                        self.interval as i64
-                    } else {
-                        (self.interval / 2) as i64
-                    },
-            );
-            system.set_wirestate_timed(data.outputs[0], next_state, nextstable);
-        }
     }
 }

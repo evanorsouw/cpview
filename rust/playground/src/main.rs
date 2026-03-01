@@ -1,5 +1,9 @@
+use std::thread;
+use std::time::Duration;
+
 use digicore::clock_::Clock;
-use digicore::gates::{And, Not, Or, Xor};
+use digicore::flipflops::DFF;
+use digicore::gates::{And, Nand, Nor, Not, Or, Xnor, Xor};
 use digicore::input::Input;
 use digicore::system::System;
 
@@ -10,17 +14,18 @@ fn main() {
     irq.set(0);
     //irq.set(1);
     //let g1 = Not::named("N1", clk.clone());
-    let g5 = Or::named2("ox", clk.q(), irq.q());
-    let g6 = And::named2("ax", clk.q(), irq.q());
-    let g7 = Xor::named2("xx", clk, irq);
+    let g1 = Nor::named2("g1", clk.q(), irq.q());
+    let g2 = Nand::named2("g2", clk.q(), irq.q());
+    let g3 = Xnor::named2("g3", clk.q(), irq);
 
-    // loop {
-    //     system.step();
-    //}
-    system.step_until(150);
-    system.dump_elements();
-    system.step_until_stable();
-    system.dump_elements();
+    let ff1 = DFF::named_from_clock("ff", clk.clone());
+    let d = ff1.nq();
+    ff1.set_d(d);
 
-    println!("Hello, world!");
+    loop {
+        system.step_rising_edge(clk.q());
+        system.dump_elements();
+        thread::sleep(Duration::from_secs(1));
+    }
+    println!("Done!");
 }

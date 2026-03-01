@@ -1,8 +1,7 @@
 use super::element::{Element, ElementData};
 use super::wire::{TimedWireState, Wire, WireState};
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::cell::RefMut;
+use rand::RngExt;
+use std::cell::{Cell, RefCell, RefMut};
 use std::fmt;
 use std::ops::{Add, AddAssign, Sub};
 use std::rc::Rc;
@@ -94,8 +93,7 @@ impl fmt::Display for WallClock {
 
 #[derive(Clone, Debug)]
 pub enum UndefinedBehavior {
-    Exception,
-    Ignore,
+    Low,
     Random,
 }
 
@@ -136,7 +134,7 @@ impl System {
             clock_ids: RefCell::new(Vec::new()),
             now: Cell::new(WallClock::default()),
             fluctuation: 0,
-            undefined_behavior: RefCell::new(UndefinedBehavior::Exception),
+            undefined_behavior: RefCell::new(UndefinedBehavior::Random),
             wire_exports: std::collections::HashMap::new(),
             vector_exports: std::collections::HashMap::new(),
             wire_imports: std::collections::HashMap::new(),
@@ -191,17 +189,17 @@ impl System {
     }
 
     /// returns a wire that is always logic 0
-    fn low(&self) -> Wire {
+    pub(crate) fn low(&self) -> Wire {
         Wire::new(self.clone(), SystemState::ID_LOW)
     }
 
     /// returns a wire that is always logic 1
-    fn high(&self) -> Wire {
+    pub(crate) fn high(&self) -> Wire {
         Wire::new(self.clone(), SystemState::ID_HIGH)
     }
 
     /// returns a wire that always has an undefined level.
-    fn undefined(&self) -> Wire {
+    pub(crate) fn undefined(&self) -> Wire {
         Wire::new(self.clone(), SystemState::ID_UNDEFINED)
     }
 
@@ -263,6 +261,21 @@ impl System {
     /// Returns the state of a wire.
     pub(crate) fn get_wirestate(&self, wire: &Wire) -> WireState {
         self.state.wire_states.borrow()[wire.get_id() as usize].get()
+    }
+
+    pub(crate) fn get_random_bit(&self) -> bool {
+        match &*self.state.undefined_behavior.borrow() {
+            UndefinedBehavior::Low => false,
+            UndefinedBehavior::Random => rand::rng().random::<bool>(),
+        }
+    }
+
+    pub(crate) fn get_random_wirestate(&self) -> WireState {
+        if self.get_random_bit() {
+            WireState::high(true)
+        } else {
+            WireState::low(false)
+        }
     }
 
     /// Sets the state of a wire. Cannot change the state of fixed wires (id <= 2).
@@ -327,6 +340,25 @@ impl System {
             self.state.now.set(nextnow);
         }
         false
+    }
+
+    pub fn step_rising_edge(&mut self, clk: impl Into<Wire>) -> bool {
+        let clk = clk.into();
+        let wire_id = clk.get_id();
+        let is_clock = self.state.clock_ids.borrow().contains(&wire_id);
+        if !is_clock {
+            return false;
+        }
+        loop {
+            let when_next = self.state.wire_states.borrow()[wire_id as usize].when_next();
+            self.step_until(when_next);
+            let clock_is_now_high = self.state.wire_states.borrow()[wire_id as usize]
+                .get()
+                .is_logic_high();
+            if clock_is_now_high {
+                return true;
+            }
+        }
     }
 
     fn update_wire_states_for_time(&self) {

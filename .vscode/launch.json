@@ -30,6 +30,36 @@
         "settings set target.inline-breakpoint-strategy always",
         "settings set target.process.thread.step-avoid-regexp \"\""
       ]
-    }
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug tests in flipflops.rs",
+      "cargo": {
+        "args": [
+          "test",
+          "--no-run",
+          "--lib",
+          "--manifest-path",
+          "${workspaceFolder}/rust/core/Cargo.toml"
+        ],
+        "filter": {
+          "name": "digicore",
+          "kind": "lib"
+        }
+      },
+      "args": [
+        "flipflops",
+        "--test-threads=1"
+      ],
+      "cwd": "${workspaceFolder}/rust",
+      "sourceLanguages": [
+        "rust"
+      ],
+      "initCommands": [
+        "settings set target.inline-breakpoint-strategy always",
+        "settings set target.process.thread.step-avoid-regexp \"\""
+      ]
+    }    
   ]
 }
