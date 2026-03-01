@@ -34,6 +34,33 @@
     {
       "type": "lldb",
       "request": "launch",
+      "name": "Debug playground",
+      "cargo": {
+        "args": [
+          "build",
+          "--bin",
+          "playground",
+          "--manifest-path",
+          "${workspaceFolder}/rust/playground/Cargo.toml"
+        ],
+        "filter": {
+          "name": "playground",
+          "kind": "bin"
+        }
+      },
+      "args": [],
+      "cwd": "${workspaceFolder}/rust",
+      "sourceLanguages": [
+        "rust"
+      ],
+      "initCommands": [
+        "settings set target.inline-breakpoint-strategy always",
+        "settings set target.process.thread.step-avoid-regexp \"\""
+      ]
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
       "name": "Debug tests in flipflops.rs",
       "cargo": {
         "args": [
@@ -60,6 +87,6 @@
         "settings set target.inline-breakpoint-strategy always",
         "settings set target.process.thread.step-avoid-regexp \"\""
       ]
-    }    
+    }
   ]
 }

@@ -48,33 +48,6 @@ impl Clock {
     }
 }
 
-impl Into<Wire> for Clock {
-    fn into(self) -> Wire {
-        self.q()
-    }
-}
-
-impl<T: Into<Wire>> std::ops::BitAnd<T> for Clock {
-    type Output = Wire;
-    fn bitand(self, rhs: T) -> Wire {
-        And::new2(self.q(), rhs.into()).q()
-    }
-}
-
-impl<T: Into<Wire>> std::ops::BitOr<T> for Clock {
-    type Output = Wire;
-    fn bitor(self, rhs: T) -> Wire {
-        Or::new2(self.q(), rhs.into()).q()
-    }
-}
-
-impl<T: Into<Wire>> std::ops::BitXor<T> for Clock {
-    type Output = Wire;
-    fn bitxor(self, rhs: T) -> Wire {
-        Xor::new2(self.q(), rhs.into()).q()
-    }
-}
-
 struct ClockElement {
     interval: u32,
 }
@@ -105,6 +78,32 @@ impl Element for ClockElement {
     }
 }
 
+impl Into<Wire> for Clock {
+    fn into(self) -> Wire {
+        self.q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitAnd<T> for Clock {
+    type Output = Wire;
+    fn bitand(self, rhs: T) -> Wire {
+        And::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitOr<T> for Clock {
+    type Output = Wire;
+    fn bitor(self, rhs: T) -> Wire {
+        Or::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitXor<T> for Clock {
+    type Output = Wire;
+    fn bitxor(self, rhs: T) -> Wire {
+        Xor::new2(self.q(), rhs.into()).q()
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -112,16 +111,12 @@ mod tests {
     use crate::input::Input;
     use rstest::rstest;
 
-    fn state(system: &System, clock: &Clock) -> WireState {
-        system.get_wirestate(&clock.q())
-    }
-
     #[test]
     fn initial_state_is_low() {
         let system = System::new();
         let clock = Clock::new(&system, 4);
 
-        assert!(state(&system, &clock).is_logic_low());
+        assert!(clock.q().get_state().is_logic_low());
     }
 
     #[test]
@@ -190,7 +185,7 @@ mod tests {
         system.step_until_stable();
 
         // assert
-        assert_eq!(system.get_wirestate(&out).get_value(), expected);
+        assert_eq!(out.get_value(), expected);
     }
 
     #[rstest]
@@ -208,7 +203,7 @@ mod tests {
         system.step_until_stable();
 
         // assert
-        assert_eq!(system.get_wirestate(&out).get_value(), expected);
+        assert_eq!(out.get_value(), expected);
     }
 
     #[rstest]
@@ -226,6 +221,6 @@ mod tests {
         system.step_until_stable();
 
         // assert
-        assert_eq!(system.get_wirestate(&out).get_value(), expected);
+        assert_eq!(out.get_value(), expected);
     }
 }

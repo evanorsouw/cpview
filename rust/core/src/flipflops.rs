@@ -91,7 +91,7 @@ impl Element for DFFElement {
         if clk.is_rising() {
             let mut d = system.get_wirestate_by_id(data.inputs[0]);
             if d.is_logic_undefined() {
-                d = system.get_random_wirestate();
+                d = system.get_undefined_wirestate();
             }
             let current_q = system.get_wirestate_by_id(data.outputs[0]);
             if current_q.logic_value() != d.logic_value() {
@@ -101,6 +101,7 @@ impl Element for DFFElement {
                         + (rand::rng().random_range(0..system.get_fluctuation().max(1)) as i64),
                 );
                 system.set_wirestate_timed(data.outputs[0], d, nextstable);
+                system.set_wirestate_timed(data.outputs[1], d.inverted(true), nextstable);
             }
         }
     }
@@ -109,9 +110,15 @@ impl Element for DFFElement {
 #[cfg(test)]
 mod tests {
     mod flipflops {
-        use std::ops::Add;
+        use std::{collections::HashSet, ops::Add};
 
-        use crate::{clock_::Clock, flipflops::DFF, system::System, wire::WireState};
+        use crate::{
+            clock_::Clock,
+            flipflops::DFF,
+            input::Input,
+            system::{System, UndefinedBehavior},
+            wire::WireState,
+        };
 
         use super::*;
         use rstest::rstest;
@@ -134,6 +141,105 @@ mod tests {
 
             // assert
             assert_eq!(output, "00001100110011001100");
+        }
+
+        #[test]
+        fn normal_and_inverted_output() {
+            // arrange
+            let mut system = System::new();
+            let clock = Clock::new(&system, 4);
+            let d = Input::new(&system, 0);
+            let ff = DFF::new(d.q(), clock.q());
+
+            let mut output = "".to_string();
+
+            // act
+            output = output + &format!("{}/{} ", &ff.q().get_value(), &ff.nq().get_value());
+            d.set(1);
+            system.step_until_stable();
+            system.step_until_rising_edge(clock.q());
+            system.step_until_stable();
+            output = output + &format!("{}/{} ", &ff.q().get_value(), &ff.nq().get_value());
+
+            // assert
+            assert_eq!(output, "0/1 1/0 ");
+        }
+
+        #[test]
+        fn set_d() {
+            // arrange
+            let mut system = System::new();
+            let clock = Clock::new(&system, 2);
+            let ff = DFF::new(system.low(), clock);
+
+            let mut output = "".to_string();
+
+            // act
+            for i in 0..8 {
+                if i == 3 {
+                    ff.clone().set_d(system.high());
+                }
+                system.step();
+                output = output + &ff.q().get_value().to_string();
+            }
+
+            // assert
+            assert_eq!(output, "00001111");
+        }
+
+        #[test]
+        fn d_undefined_with_undefined_behavior_random() {
+            // arrange
+            let mut system = System::new();
+            system.set_undefined_behavior(UndefinedBehavior::Random);
+            let clock = Clock::new(&system, 2);
+            let ff = DFF::new(system.low(), clock);
+
+            let mut outputs: HashSet<String> = HashSet::new();
+
+            // act
+            for _i in 0..20 {
+                let mut output = "".to_string();
+                for j in 0..8 {
+                    if j == 3 {
+                        ff.clone().set_d(system.undefined());
+                    }
+                    system.step();
+                    output = output + &ff.q().get_value().to_string();
+                }
+                outputs.insert(output);
+            }
+
+            // assert
+            assert!(outputs.len() > 1);
+        }
+
+        #[test]
+        fn d_undefined_with_undefined_behavior_low() {
+            // arrange
+            let mut system = System::new();
+            system.set_undefined_behavior(UndefinedBehavior::Low);
+            let clock = Clock::new(&system, 2);
+            let ff = DFF::new(system.low(), clock);
+
+            let mut outputs: HashSet<String> = HashSet::new();
+
+            // act
+            for _i in 0..20 {
+                let mut output = "".to_string();
+                for j in 0..8 {
+                    if j == 3 {
+                        ff.clone().set_d(system.undefined());
+                    }
+                    system.step();
+                    output = output + &ff.q().get_value().to_string();
+                }
+                outputs.insert(output);
+            }
+
+            // assert
+            assert!(outputs.len() == 1);
+            assert_eq!(outputs.iter().next().unwrap(), "00000000");
         }
     }
 }

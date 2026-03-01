@@ -205,7 +205,7 @@ impl System {
 
     /// set the undefined behavior when running a system that encounters
     /// an input that is undefined (open/shorted).
-    fn when_undefined(&self, behavior: UndefinedBehavior) {
+    pub fn set_undefined_behavior(&self, behavior: UndefinedBehavior) {
         *self.state.undefined_behavior.borrow_mut() = behavior;
     }
 
@@ -213,7 +213,11 @@ impl System {
         self.state.fluctuation
     }
 
-    /// Returns the state of a wire by its ID.
+    /// Returns the state of a wire by its id.
+    /// # Arguments
+    /// * `id` a wire id.
+    /// # Returns
+    /// The current [`WireState`] for selected wire.    
     pub(crate) fn get_wirestate_by_id(&self, id: u32) -> WireState {
         self.state.wire_states.borrow()[id as usize].get()
     }
@@ -240,6 +244,14 @@ impl System {
         Wire::new(self.clone(), id)
     }
 
+    /// Creates a new wire initialized.
+    /// # Arguments
+    /// * `initial_state` the initial state of this wire:
+    ///   * 0 => active low
+    ///   * 1 => active high 
+    ///   * -1 => active undefined
+    /// # Returns
+    /// Creates a new wire in this system that has the initial value of `undefined`.
     pub fn create_wire_from_value(&self, initial_state: i32) -> Wire {
         match initial_state {
             0 => self.create_wire_from_state(WireState::low(true)),
@@ -248,30 +260,34 @@ impl System {
         }
     }
 
-    /// Creates a new wire initialized as undefined.
-    fn create_wire_undefined(&self) -> Wire {
-        self.create_wire_from_state(WireState::undefined(false))
-    }
-
     /// Returns a wire by index.
+    /// # Arguments
+    /// * `idx` the 0-based index of the wire as it is known in the system.
+    /// # Returns
+    /// The associated wire.
     pub(crate) fn get_wire_by_index(&self, idx: u32) -> Wire {
         Wire::new(self.clone(), idx)
     }
 
-    /// Returns the state of a wire.
-    pub(crate) fn get_wirestate(&self, wire: &Wire) -> WireState {
-        self.state.wire_states.borrow()[wire.get_id() as usize].get()
-    }
-
-    pub(crate) fn get_random_bit(&self) -> bool {
+    /// Get a bit representing an undefined input.
+    /// Depending on the configured system's undefined behavour via
+    /// [`Self::set_undefined_behavior`].
+    /// # Returns
+    /// * [`UndefinedBehavior::Low`]` => always false
+    /// * [`UndefinedBehavior::Random`] => randomly true or false
+    /// random bit.
+    pub(crate) fn get_undefined_bit(&self) -> bool {
         match &*self.state.undefined_behavior.borrow() {
             UndefinedBehavior::Low => false,
             UndefinedBehavior::Random => rand::rng().random::<bool>(),
         }
     }
 
-    pub(crate) fn get_random_wirestate(&self) -> WireState {
-        if self.get_random_bit() {
+    /// Get a bit representing an undefined input.
+    /// Depending on the configure undefined behavour, you get either always low, or
+    /// random state.
+    pub(crate) fn get_undefined_wirestate(&self) -> WireState {
+        if self.get_undefined_bit() {
             WireState::high(true)
         } else {
             WireState::low(false)
@@ -304,10 +320,17 @@ impl System {
         self.state.now.get()
     }
 
+    /// Increment the system wallclock by 1 and update all element
+    /// outputs accordingly.
     pub fn step(&mut self) {
         self.step_until(self.now() + 1)
     }
 
+    /// Step the system until the wallclock reaches a specific moment.
+    /// When this call returns the system wallclock has reached the
+    /// given moment in time.
+    /// # Arguments
+    /// * `target_time` the moment in time to step to.
     pub fn step_until(&mut self, target_time: impl Into<WallClock>) {
         let target_time = target_time.into();
         loop {
@@ -322,18 +345,20 @@ impl System {
         self.state.now.set(target_time);
     }
 
-    /// Step until all output are stable or until to 1000 steps are made.
+    /// Step until all outputs are stable or until 10_000 staps are made.
     /// Note that clocks elements are ignored since they never stabilize.
-    /// If the system does not stabilize with 10000 steps, then the combined
+    /// If the system does not stabilize with 10_000 step() calls, then the combined
     /// combinatorial latency is longer than the clock interval.
+    /// When the system returns the system wallclock has incremented to the
+    /// moment in time that all outputs are stable.
     /// # Returns
-    /// true when all output are stable, false otherwise
+    /// true when all output are stable, false when it did not stabilize.
     pub fn step_until_stable(&mut self) -> bool {
-        for i in 0..10000 {
+        let start = self.now();
+        while self.now() - start < 10000 {
             self.update_wire_states_for_time();
             self.process_all_elements();
             let nextnow = self.find_time_when_any_wire_becomes_stable();
-            print!("{} ", nextnow);
             if nextnow >= WallClock::max() {
                 return true;
             }
@@ -342,7 +367,30 @@ impl System {
         false
     }
 
-    pub fn step_rising_edge(&mut self, clk: impl Into<Wire>) -> bool {
+    /// Step the system until the clock makes a rising transition then waits until
+    /// all outputs stabilize.
+    /// # Arguments
+    /// * `clk` the output from a clock element.
+    /// # Returns
+    /// true when a rising edge was found and everything stabilized thereafter.
+    /// false then `clk` was not a clock element or the system did not stabilize.
+    pub fn step_until_stable_rising_edge(&mut self, clk: impl Into<Wire>) -> bool {
+        if !self.step_until_rising_edge(clk) {
+            return false;
+        }
+        return self.step_until_stable();
+    }
+
+    /// Step the system until the clock makes a rising transition. At this
+    /// moment, the clock's output is visible, but the effects of it may
+    /// not have rippled through. Call [`Self::step_until_stable`] afterwards
+    /// or use [`Self::step_until_stable_rising_edge`] to do this in one call.
+    /// # Arguments
+    /// * `clk` the output from a clock element.
+    /// # Returns
+    /// true when a rising edge was found and everything stabilized thereafter.
+    /// false then `clk` was not a clock element or the system did not stabilize.
+    pub fn step_until_rising_edge(&mut self, clk: impl Into<Wire>) -> bool {
         let clk = clk.into();
         let wire_id = clk.get_id();
         let is_clock = self.state.clock_ids.borrow().contains(&wire_id);
@@ -356,9 +404,45 @@ impl System {
                 .get()
                 .is_logic_high();
             if clock_is_now_high {
+                self.step();
                 return true;
             }
         }
+    }
+
+    /// Step the system until the clock makes a transition then waits until
+    /// all outputs stabilize.
+    /// # Arguments
+    /// * `clk` the output from a clock element.
+    /// # Returns
+    /// true when an edge was found and everything stabilized thereafter.
+    /// false when `clk` was not a clock element or the system did not stabilize.
+    pub fn step_until_stable_edge(&mut self, clk: impl Into<Wire>) -> bool {
+        if !self.step_until_edge(clk) {
+            return false;
+        }
+        return self.step_until_stable();
+    }
+
+    /// Step the system until the clock makes a transition. At this
+    /// moment, the clock's output is visible, but the effects of it may
+    /// not have rippled through. Call [`Self::step_until_stable`] afterwards
+    /// or use [`Self::step_until_stable_edge`] to do this in one call.
+    /// # Arguments
+    /// * `clk` the output from a clock element.
+    /// # Returns
+    /// true when an edge was found, false then `clk` was not a clock element.
+    pub fn step_until_edge(&mut self, clk: impl Into<Wire>) -> bool {
+        let clk = clk.into();
+        let wire_id = clk.get_id();
+        let is_clock = self.state.clock_ids.borrow().contains(&wire_id);
+        if !is_clock {
+            return false;
+        }
+        let when_next = self.state.wire_states.borrow()[wire_id as usize].when_next();
+        self.step_until(when_next);
+        self.step();
+        return true;
     }
 
     fn update_wire_states_for_time(&self) {
@@ -377,33 +461,39 @@ impl System {
         }
     }
 
-    /// get the next wallclock time where all outputs have stabilized
+    /// Get the next wallclock time where all outputs have stabilized.
+    /// This method ignores outputs from clock elements.
+    /// # Returns
+    /// The wallclock time when at least 1 output stabilizes.
     fn find_time_when_any_wire_becomes_stable(&self) -> WallClock {
         let now = self.now();
         let mut next_stable = WallClock::max();
         let n = self.state.wire_states.borrow().len();
         for i in 0..n {
             if self.state.clock_ids.borrow().contains(&(i as u32)) {
-                print!("({}) ", i);
                 continue;
             }
             let wire = &self.state.wire_states.borrow()[i];
             let next = wire.when_next();
-            print!("{}:{} ", i, next);
             if next > now && next < next_stable {
                 next_stable = next;
             }
         }
-        println!();
         next_stable
     }
 
     pub fn dump_elements(&self) {
+        print!("@{}: ", self.state.now.get().ticks());
         let count = self.state.element_data.borrow().len();
         for i in 0..count {
             let data = self.get_element_data(i as u32);
             let state = self.get_wirestate_by_id(data.outputs[0]);
-            print!("{}={} ", data.name, state);
+            if data.type_name == "dff" {
+                let state2 = self.get_wirestate_by_id(data.outputs[1]);
+                print!("{}={}/{} ", data.name, state, state2);
+            } else {
+                print!("{}={} ", data.name, state);
+            }
         }
         println!();
     }
