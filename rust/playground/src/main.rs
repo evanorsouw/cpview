@@ -5,6 +5,7 @@ use digicore::clock_::Clock;
 use digicore::flipflops::DFF;
 use digicore::gates::{And, Nand, Nor, Not, Or, Xnor, Xor};
 use digicore::input::Input;
+use digicore::reset::Reset;
 use digicore::system::System;
 
 fn main() {
@@ -14,11 +15,12 @@ fn main() {
     irq.set(0);
     //irq.set(1);
 
-    let ff1 = DFF::named_from_clock("ff", clk.clone());
-    let d = ff1.nq();
-    let ff1 = ff1.set_d(d);
-    let delay = !(!ff1.q());
+    let ff1 = DFF::as_toggle(clk.clone());
 
+    let reset = Reset::named(&system, "res", clk.q(), 10);
+
+    let x = ff1 & reset;
+    
     loop {
         system.step_until_edge(clk.q());
         println!("{}", system.dump_elements());
