@@ -4,15 +4,24 @@ use crate::wire::{Wire, WireState};
 use rand::RngExt;
 use std::cell::RefMut;
 
+/// A NOT gate (inverter). Output is the logical complement of the input.
 pub struct Not {
     system: System,
     element_id: u32,
 }
 
 impl Not {
+    /// Construct a nameless Not instance.
+    /// # Arguments
+    /// * `input` the input wire
     pub fn new(input: impl Into<Wire>) -> Self {
         Self::named("", input)
     }
+
+    /// Construct a named Not instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `input` the input wire
     pub fn named(name: &str, input: impl Into<Wire>) -> Self {
         let input = input.into();
         let system = input.get_system();
@@ -37,10 +46,12 @@ impl Not {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         let id = self.system.get_element_data(self.element_id).outputs[0];
         self.system.get_wire_by_index(id)
@@ -70,15 +81,33 @@ impl Element for NotElement {
     }
 }
 
+/// A 2-input AND gate. Output is high only when all inputs are high.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 0 |
+/// |  0 |  1 | 0 |
+/// |  1 |  0 | 0 |
+/// |  1 |  1 | 1 |
 pub struct And {
     system: System,
     element_id: u32,
 }
 
 impl And {
+    /// Construct a nameless 2-input And instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input And instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -105,10 +134,12 @@ impl And {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
@@ -144,15 +175,33 @@ impl Element for AndElement {
     }
 }
 
+/// A 2-input OR gate. Output is high when at least one input is high.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 0 |
+/// |  0 |  1 | 1 |
+/// |  1 |  0 | 1 |
+/// |  1 |  1 | 1 |
 pub struct Or {
     system: System,
     element_id: u32,
 }
 
 impl Or {
+    /// Construct a nameless 2-input Or instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input Or instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -179,10 +228,12 @@ impl Or {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
@@ -218,15 +269,33 @@ impl Element for OrElement {
     }
 }
 
+/// A 2-input XOR gate. Output is high when inputs differ.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 0 |
+/// |  0 |  1 | 1 |
+/// |  1 |  0 | 1 |
+/// |  1 |  1 | 0 |
 pub struct Xor {
     system: System,
     element_id: u32,
 }
 
 impl Xor {
+    /// Construct a nameless 2-input Xor instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input Xor instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -253,10 +322,12 @@ impl Xor {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
@@ -292,15 +363,33 @@ impl Element for XorElement {
     }
 }
 
+/// A 2-input NAND gate. Output is low only when all inputs are high.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 1 |
+/// |  0 |  1 | 1 |
+/// |  1 |  0 | 1 |
+/// |  1 |  1 | 0 |
 pub struct Nand {
     system: System,
     element_id: u32,
 }
 
 impl Nand {
+    /// Construct a nameless 2-input Nand instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input Nand instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -327,10 +416,12 @@ impl Nand {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
@@ -367,15 +458,33 @@ impl Element for NandElement {
     }
 }
 
+/// A 2-input NOR gate. Output is high only when all inputs are low.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 1 |
+/// |  0 |  1 | 0 |
+/// |  1 |  0 | 0 |
+/// |  1 |  1 | 0 |
 pub struct Nor {
     system: System,
     element_id: u32,
 }
 
 impl Nor {
+    /// Construct a nameless 2-input Nor instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input Nor instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -402,10 +511,12 @@ impl Nor {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
@@ -442,15 +553,33 @@ impl Element for NorElement {
     }
 }
 
+/// A 2-input XNOR gate. Output is high when inputs are equal.
+///
+/// | i1 | i2 | Q |
+/// |----|----|---|
+/// |  0 |  0 | 1 |
+/// |  0 |  1 | 0 |
+/// |  1 |  0 | 0 |
+/// |  1 |  1 | 1 |
 pub struct Xnor {
     system: System,
     element_id: u32,
 }
 
 impl Xnor {
+    /// Construct a nameless 2-input Xnor instance.
+    /// # Arguments
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn new2(i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         Self::named2("", i1, i2)
     }
+
+    /// Construct a named 2-input Xnor instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `i1` the first input wire
+    /// * `i2` the second input wire
     pub fn named2(name: &str, i1: impl Into<Wire>, i2: impl Into<Wire>) -> Self {
         let i1 = i1.into();
         let i2 = i2.into();
@@ -477,10 +606,12 @@ impl Xnor {
         }
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])

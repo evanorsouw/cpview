@@ -1,9 +1,12 @@
 use crate::element::{Element, ElementData};
+use crate::gates::{And, Or, Xor};
 use crate::system::{System, WallClock};
 use crate::wire::{Wire, WireState};
 use rand::RngExt;
 use std::cell::RefMut;
 
+/// A D flip-flop that captures the value of its D input on the rising edge of the clock.
+/// Q tracks D one clock cycle at a time; nQ is always the complement of Q.
 #[derive(Clone)]
 pub struct DFF {
     system: System,
@@ -11,20 +14,48 @@ pub struct DFF {
 }
 
 impl DFF {
+    /// Construct a nameless DFF instance.
+    /// # Arguments
+    /// * `d` the data input wire
+    /// * `clk` the clock input wire; the flip-flop samples `d` on every rising edge
     pub fn new(d: impl Into<Wire>, clk: impl Into<Wire>) -> Self {
         Self::named("", d, clk)
     }
 
+    /// Construct a nameless DFF with D wired to low, useful when the d wire is not
+    /// yet available and is set at a later stage via [`Self::set_d`]
+    /// # Arguments
+    /// * `clk` the clock input wire
     pub fn from_clock(clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         Self::named("", clk.get_system().low(), clk)
     }
 
+    /// Construct a nameless DFF with D wired to [`Self::nq`] so that the outputs
+    /// toggle with each clock.
+    /// # Arguments
+    /// * `clk` the clock input wire
+    pub fn as_toggle(clk: impl Into<Wire>) -> Self {
+        let clk = clk.into();
+        let dff = Self::named("", clk.get_system().low(), clk);
+        let nq = dff.nq();
+        dff.set_d(nq)
+    }
+
+    /// Construct a named DFF with D wired to low, useful as a counter seed.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `clk` the clock input wire
     pub fn named_from_clock(name: &str, clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         Self::named(name, clk.get_system().low(), clk)
     }
 
+    /// Construct a named DFF instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `d` the data input wire
+    /// * `clk` the clock input wire; the flip-flop samples `d` on every rising edge
     pub fn named(name: &str, d: impl Into<Wire>, clk: impl Into<Wire>) -> Self {
         let d = d.into();
         let clk = clk.into();
@@ -52,6 +83,9 @@ impl DFF {
         }
     }
 
+    /// Replace the D input wire. Returns self to allow chaining.
+    /// # Arguments
+    /// * `d` the new data input wire
     pub fn set_d(self, d: impl Into<Wire>) -> Self {
         let d = d.into();
         let system = self.system.clone();
@@ -62,15 +96,18 @@ impl DFF {
         self.clone()
     }
 
+    /// Get the assigned name for this element.
     pub fn get_name(&self) -> String {
         self.system.get_element_data(self.element_id).name.clone()
     }
 
+    /// Get the Q output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
     }
 
+    /// Get the inverted Q output of this element.
     pub fn nq(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[1])
@@ -80,6 +117,27 @@ impl DFF {
 impl Into<Wire> for DFF {
     fn into(self) -> Wire {
         self.q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitAnd<T> for DFF {
+    type Output = Wire;
+    fn bitand(self, rhs: T) -> Wire {
+        And::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitOr<T> for DFF {
+    type Output = Wire;
+    fn bitor(self, rhs: T) -> Wire {
+        Or::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitXor<T> for DFF {
+    type Output = Wire;
+    fn bitxor(self, rhs: T) -> Wire {
+        Xor::new2(self.q(), rhs.into()).q()
     }
 }
 
@@ -107,6 +165,9 @@ impl Element for DFFElement {
     }
 }
 
+/// A T (toggle) flip-flop whose output toggles on the rising clock edge when T is high,
+/// holds when T is low.
+/// nQ is always the complement of Q.
 #[derive(Clone)]
 pub struct TFF {
     system: System,
@@ -114,22 +175,38 @@ pub struct TFF {
 }
 
 impl TFF {
+    /// Construct a nameless TFF instance.
+    /// # Arguments
+    /// * `clk` the clock input wire; output is sampled on every rising edge
+    /// * `t` the toggle input wire; high toggles, low holds
     pub fn new(clk: impl Into<Wire>, t: impl Into<Wire>) -> Self {
         Self::named("", clk, t)
     }
 
+    /// Construct a nameless TFF with T wired to undefined.
+    /// # Arguments
+    /// * `clk` the clock input wire
     pub fn from_clock(clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let t = clk.get_system().undefined();
         Self::named("", clk, t)
     }
 
+    /// Construct a named TFF with T wired to undefined.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `clk` the clock input wire
     pub fn named_from_clock(name: &str, clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let t = clk.get_system().undefined();
         Self::named(name, clk, t)
     }
 
+    /// Construct a named TFF instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `clk` the clock input wire; output is sampled on every rising edge
+    /// * `t` the toggle input wire; high toggles, low holds
     pub fn named(name: &str, clk: impl Into<Wire>, t: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let t = t.into();
@@ -157,6 +234,9 @@ impl TFF {
         }
     }
 
+    /// Replace the T input wire. Returns self to allow chaining.
+    /// # Arguments
+    /// * `t` the new toggle input wire
     pub fn set_t(self, t: impl Into<Wire>) -> Self {
         let t = t.into();
         let system = self.system.clone();
@@ -167,11 +247,13 @@ impl TFF {
         self.clone()
     }
 
+    /// Get the Q output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
     }
 
+    /// Get the inverted Q output of this element.
     pub fn nq(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[1])
@@ -181,6 +263,27 @@ impl TFF {
 impl Into<Wire> for TFF {
     fn into(self) -> Wire {
         self.q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitAnd<T> for TFF {
+    type Output = Wire;
+    fn bitand(self, rhs: T) -> Wire {
+        And::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitOr<T> for TFF {
+    type Output = Wire;
+    fn bitor(self, rhs: T) -> Wire {
+        Or::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitXor<T> for TFF {
+    type Output = Wire;
+    fn bitxor(self, rhs: T) -> Wire {
+        Xor::new2(self.q(), rhs.into()).q()
     }
 }
 
@@ -215,6 +318,14 @@ impl Element for TFFElement {
     }
 }
 
+/// A JK flip-flop. nQ is always the complement of Q.
+///
+/// | J | K | Q      |
+/// |---|---|--------|
+/// | 0 | 0 | hold   |
+/// | 0 | 1 | reset  |
+/// | 1 | 0 | set    |
+/// | 1 | 1 | toggle |
 #[derive(Clone)]
 pub struct JKFF {
     system: System,
@@ -222,10 +333,18 @@ pub struct JKFF {
 }
 
 impl JKFF {
+    /// Construct a nameless JKFF instance.
+    /// # Arguments
+    /// * `clk` the clock input wire; inputs are sampled on every rising edge of this clock
+    /// * `j` the J (set) input wire
+    /// * `k` the K (reset) input wire
     pub fn new(clk: impl Into<Wire>, j: impl Into<Wire>, k: impl Into<Wire>) -> Self {
         Self::named("", clk, j, k)
     }
 
+    /// Construct a nameless JKFF with J and K wired to undefined.
+    /// # Arguments
+    /// * `clk` the clock input wire
     pub fn from_clock(clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let j = clk.get_system().undefined();
@@ -233,6 +352,10 @@ impl JKFF {
         Self::named("", clk, j, k)
     }
 
+    /// Construct a named JKFF with J and K wired to undefined.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `clk` the clock input wire
     pub fn named_from_clock(name: &str, clk: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let j = clk.get_system().undefined();
@@ -240,6 +363,12 @@ impl JKFF {
         Self::named(name, clk, j, k)
     }
 
+    /// Construct a named JKFF instance.
+    /// # Arguments
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `clk` the clock input wire; inputs are sampled on every rising edge
+    /// * `j` the J (set) input wire
+    /// * `k` the K (reset) input wire
     pub fn named(name: &str, clk: impl Into<Wire>, j: impl Into<Wire>, k: impl Into<Wire>) -> Self {
         let clk = clk.into();
         let j = j.into();
@@ -269,6 +398,9 @@ impl JKFF {
         }
     }
 
+    /// Replace the J input wire. Returns self to allow chaining.
+    /// # Arguments
+    /// * `j` the new J (set) input wire
     pub fn set_j(self, j: impl Into<Wire>) -> Self {
         let j = j.into();
         let system = self.system.clone();
@@ -279,6 +411,9 @@ impl JKFF {
         self.clone()
     }
 
+    /// Replace the K input wire. Returns self to allow chaining.
+    /// # Arguments
+    /// * `k` the new K (reset) input wire
     pub fn set_k(self, k: impl Into<Wire>) -> Self {
         let k = k.into();
         let system = self.system.clone();
@@ -289,11 +424,13 @@ impl JKFF {
         self.clone()
     }
 
+    /// Get the Q output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
     }
 
+    /// Get the inverted Q output of this element.
     pub fn nq(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[1])
@@ -303,6 +440,27 @@ impl JKFF {
 impl Into<Wire> for JKFF {
     fn into(self) -> Wire {
         self.q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitAnd<T> for JKFF {
+    type Output = Wire;
+    fn bitand(self, rhs: T) -> Wire {
+        And::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitOr<T> for JKFF {
+    type Output = Wire;
+    fn bitor(self, rhs: T) -> Wire {
+        Or::new2(self.q(), rhs.into()).q()
+    }
+}
+
+impl<T: Into<Wire>> std::ops::BitXor<T> for JKFF {
+    type Output = Wire;
+    fn bitxor(self, rhs: T) -> Wire {
+        Xor::new2(self.q(), rhs.into()).q()
     }
 }
 

@@ -4,8 +4,8 @@ use crate::system::{System, WallClock};
 use crate::wire::{Wire, WireState};
 use std::cell::RefMut;
 
-/// Note: the file is names clock_.rs because clock.rs causes issues with the editor's module system.
-/// The trailing underscore is a workaround.
+// Note: the file is names clock_.rs because clock.rs causes issues with the editor's module system.
+// The trailing underscore is a workaround.
 
 /// A clock whose output toggles periodically based on its interval.
 /// An interval of 100 means a full cycle every 100 ticks: 50 low, 50 high.
@@ -17,9 +17,19 @@ pub struct Clock {
 }
 
 impl Clock {
+    /// Construct a nameless Clock instance
+    /// # Arguments
+    /// * `system` the system to which this instance will belong
+    /// * `interval` the number of ticks for a full clock cycle, the minimum interval is 2
     pub fn new(system: &System, interval: u32) -> Self {
         Self::named(system, "", interval)
     }
+
+    /// Construct a named Clock instance
+    /// # Arguments
+    /// * `system` the system to which this instance will belong
+    /// * `name` the name for this instance, primarily for diagnostic purposes.
+    /// * `interval` the number of ticks for a full clock cycle, the minimum interval is 2.
     pub fn named(system: &System, name: &str, interval: u32) -> Self {
         let interval = interval.max(2);
         let output = system.create_wire_from_state(WireState::low(true));
@@ -42,6 +52,12 @@ impl Clock {
         }
     }
 
+    /// Get the assigned name for this element
+    pub fn get_name(&self) -> String {
+        self.system.get_element_data(self.element_id).name.clone()
+    }
+
+    /// Get the output of this element.
     pub fn q(&self) -> Wire {
         self.system
             .get_wire_by_index(self.system.get_element_data(self.element_id).outputs[0])
